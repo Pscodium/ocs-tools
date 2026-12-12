@@ -4,6 +4,11 @@ Todas as mudanças relevantes do OCS Tools. Formato baseado em [Keep a Changelog
 
 ## [Não lançado]
 
+## [0.4.1] — 2026-12-12
+
+### Corrigido
+- Build de publicação da 0.4.0, que falhou no CI. Esta é a primeira versão publicada com o Conta-gotas e o Fixar na tela (novidades listadas na 0.4.0).
+
 ## [0.4.0] — 2026-12-12
 
 ### Adicionado
@@ -53,7 +58,8 @@ Primeira versão: a base do app em segundo plano, com atualização automática.
 - Opção "Iniciar com o Windows" no menu da bandeja (desligada por padrão).
 - Versão atual exibida no menu da bandeja.
 
-[Não lançado]: https://github.com/Pscodium/ocs-tools/compare/v0.4.0...HEAD
+[Não lançado]: https://github.com/Pscodium/ocs-tools/compare/v0.4.1...HEAD
+[0.4.1]: https://github.com/Pscodium/ocs-tools/compare/v0.4.0...v0.4.1
 [0.4.0]: https://github.com/Pscodium/ocs-tools/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/Pscodium/ocs-tools/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/Pscodium/ocs-tools/compare/v0.1.1...v0.2.0
