@@ -4,6 +4,8 @@ Todas as mudanças relevantes do OCS Tools. Formato baseado em [Keep a Changelog
 
 ## [Não lançado]
 
+## [0.3.0] — 2026-12-12
+
 ### Adicionado
 - Ferramenta **Portas** ("Portas em uso" na paleta): lista portas TCP/UDP com processo e PID, filtro por porta, PID, processo ou endereço, opção de mostrar só portas em escuta e botão para encerrar o processo (com confirmação). Atualiza com F5 ou ao voltar para a janela; Esc fecha.
 - Encerrar processo do sistema ou de outro usuário mostra uma mensagem clara em vez de pedir permissão de administrador.
@@ -41,7 +43,8 @@ Primeira versão: a base do app em segundo plano, com atualização automática.
 - Opção "Iniciar com o Windows" no menu da bandeja (desligada por padrão).
 - Versão atual exibida no menu da bandeja.
 
-[Não lançado]: https://github.com/Pscodium/ocs-tools/compare/v0.2.0...HEAD
+[Não lançado]: https://github.com/Pscodium/ocs-tools/compare/v0.3.0...HEAD
+[0.3.0]: https://github.com/Pscodium/ocs-tools/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/Pscodium/ocs-tools/compare/v0.1.1...v0.2.0
 [0.1.1]: https://github.com/Pscodium/ocs-tools/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/Pscodium/ocs-tools/releases/tag/v0.1.0

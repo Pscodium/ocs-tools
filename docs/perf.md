@@ -41,6 +41,7 @@ Princípio 6: **medir, não supor.** Toda etapa e toda release adicionam linhas 
 | 2026-12-12 | v0.2.0 (build isolada) | idle (após checagem do updater) | 2.9 | 5 | 0 | 1 |
 | 2026-12-12 | etapa 3 (build isolada, release) | ports aberto | 382.9 | 160.7 | 0.026 | 7 |
 | 2026-12-12 | etapa 3 (build isolada, release) | idle após 3 aberturas do ports, após checagem | 3.6 | 8.6 | 0 | 1 |
+| 2026-12-12 | v0.3.0 (build isolada) | idle (após checagem do updater) | 2.5 | 4.7 | 0 | 1 |
 
 > v0.1.1: mudança só no frontend da paleta (JS 50,5 → 34,9 KB); caminho de idle inalterado, sem nova medição de idle.
 
@@ -62,5 +63,6 @@ Princípio 6: **medir, não supor.** Toda etapa e toda release adicionam linhas 
 | 2026-12-11 | v0.1.0 | 1.43 | — |
 | 2026-12-12 | v0.1.1 | 1.43 | — |
 | 2026-12-12 | v0.2.0 | 1.46 | — |
+| 2026-12-12 | v0.3.0 | 1.48 | — |
 
 Binário `ocs-tools.exe` de release: 3.2 MB na etapa 0, 4.0 MB na etapa 1, 4.15 MB na etapa 3 com `netstat2` (profile release com `lto`, `opt-level = "s"`, `strip`, `panic = "abort"`).
