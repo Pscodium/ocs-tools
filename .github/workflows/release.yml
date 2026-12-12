@@ -52,6 +52,7 @@ jobs:
         shell: bash # bash -e: para no primeiro comando que falhar (pwsh só olha o último)
         run: |
           pnpm check
+          pnpm test:ui
           pnpm build
           cargo fmt --manifest-path src-tauri/Cargo.toml --check
           cargo clippy --manifest-path src-tauri/Cargo.toml --all-targets -- -D warnings
