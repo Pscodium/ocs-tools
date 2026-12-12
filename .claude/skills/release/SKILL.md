@@ -56,7 +56,8 @@ pnpm tauri build
 ```
 - Conferir artefatos em `src-tauri/target/release/bundle/` (NSIS `.exe` e/ou `.msi`).
 - **Tamanho do instalador < 10 MB** (princípio 4). Acima disso: avisar antes de seguir.
-- Sem a chave de assinatura local, o build pode falhar só na etapa de assinatura do updater; isso é aceitável localmente (o CI assina). Qualquer outro erro bloqueia.
+- O build local não gera artefatos do updater (isso vem de `tauri.release.conf.json`, só no CI), então não precisa da chave privada. Qualquer erro bloqueia.
+- Conferir também `node scripts/changelog-section.mjs X.Y.Z` (o CI falha se a seção estiver vazia).
 
 ## 6. Medição de perf
 Rodar o binário de release, fechar tudo, esperar ~10 s e:
@@ -78,9 +79,8 @@ git push origin master && git push origin vX.Y.Z
 gh run watch $(gh run list --workflow release.yml --limit 1 --json databaseId -q '.[0].databaseId')
 ```
 Depois do CI verde:
-- `gh release view vX.Y.Z` → título deve ser **OCS Tools vX.Y.Z**, corpo = seção do CHANGELOG, assets: instalador, `.sig` e `latest.json`.
-- Se o corpo estiver vazio: `gh release edit vX.Y.Z --notes-file <seção extraída>`.
-- A release sai como **draft** pelo CI; publicar (`gh release edit vX.Y.Z --draft=false`) só após confirmação do usuário.
+- `gh release view vX.Y.Z` → título deve ser **OCS Tools vX.Y.Z**, corpo = seção do CHANGELOG (o CI extrai com `scripts/changelog-section.mjs`), assets: instalador, `.sig` e `latest.json`.
+- A release sai como **draft** pelo CI; publicar (`gh release edit vX.Y.Z --draft=false`) só após confirmação do usuário. Só depois de publicada o updater dos usuários enxerga a versão.
 
 ## 9. Relatório final
 Versão, link da release, tamanho do instalador, RAM/CPU idle medidos, resultado dos testes.

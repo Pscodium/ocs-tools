@@ -30,6 +30,10 @@ Princípio 6: **medir, não supor.** Toda etapa e toda release adicionam linhas 
 | 2026-12-11 | etapa 0 (sem trim) | idle após fechar paleta | 26.9 | 4.8 | 0 | 1 |
 | 2026-12-11 | etapa 0 (com trim, ADR 0004) | idle (só tray) | 12.8 | 2 | 0 | 1 |
 | 2026-12-11 | etapa 0 (com trim, ADR 0004) | idle após fechar paleta (3 ciclos) | 6.7–7.7 | 4.9–5.1 | 0–0.009 | 1 |
+| 2026-12-11 | etapa 1 | idle antes da checagem do updater | 13.6 | 2.2 | 0 | 1 |
+| 2026-12-11 | etapa 1 (sem trim pós-check) | idle após checagem do updater (30 s) | 22.6 | 4.2 | 0 | 1 |
+| 2026-12-11 | etapa 1 (com trim pós-check) | idle após checagem do updater | 2.5 | 3.7 | 0 | 1 |
+| 2026-12-11 | etapa 1 | idle após fechar paleta | 8.7 | 5.8 | 0 | 1 |
 
 > Working set com a paleta aberta soma páginas compartilhadas dos 6 processos WebView2 (superestima). O que importa é voltar a 1 processo ao fechar.
 
@@ -37,5 +41,6 @@ Princípio 6: **medir, não supor.** Toda etapa e toda release adicionam linhas 
 | Data | Versão | NSIS (MB) | MSI (MB) |
 |---|---|---|---|
 | 2026-12-11 | etapa 0 (0.0.0) | 1.16 | — |
+| 2026-12-11 | etapa 1 (updater + autostart + dialog) | 1.43 | — |
 
-Binário `ocs-tools.exe` de release: 3.2 MB (profile release com `lto`, `opt-level = "s"`, `strip`, `panic = "abort"`).
+Binário `ocs-tools.exe` de release: 3.2 MB na etapa 0, 4.0 MB na etapa 1 (profile release com `lto`, `opt-level = "s"`, `strip`, `panic = "abort"`).

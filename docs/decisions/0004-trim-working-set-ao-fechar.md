@@ -20,4 +20,5 @@ Quando a última janela é destruída (`WindowEvent::Destroyed` sem outras janel
 - Negativas: na próxima abertura, algumas páginas voltam por soft fault (custo de microssegundos; reavaliar quando medirmos os 150 ms da paleta na etapa 2).
 - Custo em idle: nenhum (roda uma vez por fechamento, sem timer).
 - Como reverter: remover a chamada em `core/windows.rs::on_destroyed`.
+- Etapa 1: também aplicado ao fim da checagem do updater, quando não há janela aberta (22,6 MB → 2,5 MB).
 - Regra: toda janela nova (ferramentas, settings) deve chamar `on_destroyed` no `Destroyed`.
