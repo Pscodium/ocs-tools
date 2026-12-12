@@ -7,7 +7,15 @@
     "strict": true,
     "noEmit": true,
     "skipLibCheck": true,
-    "types": ["svelte"]
+    "types": [
+      "svelte"
+    ]
   },
-  "include": ["ui/**/*.ts", "ui/**/*.svelte"]
+  "include": [
+    "ui/**/*.ts",
+    "ui/**/*.svelte"
+  ],
+  "exclude": [
+    "ui/**/*.test.ts"
+  ]
 }

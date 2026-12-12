@@ -18,10 +18,17 @@ fn main() {
             tauri_plugin_autostart::MacosLauncher::LaunchAgent,
             None,
         ))
+        .plugin(tauri_plugin_global_shortcut::Builder::new().build())
+        .invoke_handler(tauri::generate_handler![
+            core::palette::registry_list,
+            core::palette::run_command,
+        ])
         .setup(|app| {
             let settings = core::settings::SettingsState::load(app.handle())?;
             app.manage(settings);
+            app.manage(core::registry::Registry::builtin().map_err(|e| e.to_string())?);
             core::autostart::sync(app.handle());
+            core::hotkeys::register(app.handle()); // antes da tray: o menu mostra o atalho
             core::tray::create(app.handle())?;
             core::updater::schedule_startup_check(app.handle());
 

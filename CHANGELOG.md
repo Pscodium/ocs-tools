@@ -4,6 +4,15 @@ Todas as mudanças relevantes do OCS Tools. Formato baseado em [Keep a Changelog
 
 ## [Não lançado]
 
+### Adicionado
+- Atalho global `Ctrl+Alt+Space` para abrir e fechar a paleta, configurável em `settings.json` (o menu da bandeja mostra o atalho ativo).
+- Paleta com busca: digite parte do nome (sem precisar de acentos), navegue com as setas e execute com Enter ou clique.
+- Comandos na paleta: "Procurar atualizações", "Abrir arquivo de configurações" e "Sair do OCS Tools".
+
+### Alterado
+- O atalho padrão deixou de ser `Alt+Space`, que conflita com o menu de janela do Windows. Configurações antigas são migradas automaticamente.
+- A paleta aparece imediatamente ao apertar o atalho, já com o fundo escuro, sem piscar em branco.
+
 ## [0.1.1] — 2026-12-12
 
 ### Desempenho

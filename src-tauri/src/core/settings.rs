@@ -10,27 +10,53 @@ use tauri::{AppHandle, Manager};
 
 pub const FILE_NAME: &str = "settings.json";
 
+/// Versão do formato. Subir quando um default gravado precisar ser migrado.
+pub const SCHEMA: u32 = 1;
+
+pub const DEFAULT_PALETTE_HOTKEY: &str = "Ctrl+Alt+Space";
+
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(default, rename_all = "camelCase")]
 pub struct Settings {
-    /// Atalho global da paleta (registrado na etapa 2).
+    /// Arquivos sem o campo são da v0.1.x (schema 0). O `default` no campo
+    /// vence o `Default` da struct: ausente = 0, não `SCHEMA`.
+    #[serde(default)]
+    pub schema: u32,
+    /// Atalho global da paleta.
     pub palette_hotkey: String,
-    /// Iniciar com o sistema (etapa 1). Desligado por padrão.
+    /// Iniciar com o sistema. Desligado por padrão.
     pub autostart: bool,
 }
 
 impl Default for Settings {
     fn default() -> Self {
         Self {
-            palette_hotkey: "Alt+Space".into(),
+            schema: SCHEMA,
+            palette_hotkey: DEFAULT_PALETTE_HOTKEY.into(),
             autostart: false,
         }
     }
 }
 
+/// Atualiza arquivos antigos. Retorna `true` se algo mudou (precisa gravar).
+fn migrate(settings: &mut Settings) -> bool {
+    if settings.schema >= SCHEMA {
+        return false;
+    }
+    // 0 → 1: a v0.1.x gravava "Alt+Space" sem nunca registrar o atalho. Ele conflita
+    // com o menu de janela do Windows, então o default virou Ctrl+Alt+Space (ADR 0006).
+    if settings.palette_hotkey == "Alt+Space" {
+        settings.palette_hotkey = DEFAULT_PALETTE_HOTKEY.into();
+    }
+    settings.schema = SCHEMA;
+    true
+}
+
 #[derive(Debug, PartialEq, Eq)]
 pub enum LoadOutcome {
     Loaded,
+    /// Arquivo antigo atualizado e regravado.
+    Migrated,
     /// Arquivo não existia: defaults gravados.
     Created,
     /// Arquivo inválido: defaults em memória, arquivo do usuário preservado.
@@ -40,10 +66,17 @@ pub enum LoadOutcome {
 /// Lê o arquivo; se não existir, grava os defaults. JSON inválido nunca é sobrescrito.
 pub fn load_or_init(path: &Path) -> io::Result<(Settings, LoadOutcome)> {
     match fs::read_to_string(path) {
-        Ok(raw) => Ok(match serde_json::from_str(&raw) {
-            Ok(settings) => (settings, LoadOutcome::Loaded),
-            Err(err) => (Settings::default(), LoadOutcome::Invalid(err.to_string())),
-        }),
+        Ok(raw) => match serde_json::from_str::<Settings>(&raw) {
+            Ok(mut settings) => {
+                if migrate(&mut settings) {
+                    save(path, &settings)?;
+                    Ok((settings, LoadOutcome::Migrated))
+                } else {
+                    Ok((settings, LoadOutcome::Loaded))
+                }
+            }
+            Err(err) => Ok((Settings::default(), LoadOutcome::Invalid(err.to_string()))),
+        },
         Err(err) if err.kind() == io::ErrorKind::NotFound => {
             let settings = Settings::default();
             save(path, &settings)?;
@@ -71,6 +104,10 @@ pub struct SettingsState {
 }
 
 impl SettingsState {
+    pub fn path(&self) -> &Path {
+        &self.path
+    }
+
     pub fn get(&self) -> Settings {
         self.current
             .lock()
@@ -131,11 +168,38 @@ mod tests {
     fn partial_file_fills_defaults() {
         let path = temp_file();
         fs::create_dir_all(path.parent().unwrap()).unwrap();
-        fs::write(&path, r#"{ "autostart": true }"#).unwrap();
+        fs::write(&path, r#"{ "schema": 1, "autostart": true }"#).unwrap();
         let (s, outcome) = load_or_init(&path).unwrap();
         assert_eq!(outcome, LoadOutcome::Loaded);
         assert!(s.autostart);
-        assert_eq!(s.palette_hotkey, "Alt+Space");
+        assert_eq!(s.palette_hotkey, DEFAULT_PALETTE_HOTKEY);
+    }
+
+    #[test]
+    fn v0_1_file_migrates_old_default_hotkey() {
+        let path = temp_file();
+        fs::create_dir_all(path.parent().unwrap()).unwrap();
+        fs::write(
+            &path,
+            r#"{ "paletteHotkey": "Alt+Space", "autostart": true }"#,
+        )
+        .unwrap();
+        let (s, outcome) = load_or_init(&path).unwrap();
+        assert_eq!(outcome, LoadOutcome::Migrated);
+        assert_eq!(s.palette_hotkey, DEFAULT_PALETTE_HOTKEY);
+        assert!(s.autostart);
+        assert_eq!(s.schema, SCHEMA);
+        // regravado: próxima leitura não migra de novo
+        assert_eq!(load_or_init(&path).unwrap().1, LoadOutcome::Loaded);
+    }
+
+    #[test]
+    fn migration_keeps_custom_hotkey() {
+        let path = temp_file();
+        fs::create_dir_all(path.parent().unwrap()).unwrap();
+        fs::write(&path, r#"{ "paletteHotkey": "Super+K" }"#).unwrap();
+        let (s, _) = load_or_init(&path).unwrap();
+        assert_eq!(s.palette_hotkey, "Super+K");
     }
 
     #[test]
@@ -165,6 +229,7 @@ mod tests {
     fn save_then_load_roundtrip() {
         let path = temp_file();
         let s = Settings {
+            schema: SCHEMA,
             palette_hotkey: "Ctrl+Space".into(),
             autostart: true,
         };

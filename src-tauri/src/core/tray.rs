@@ -4,7 +4,7 @@ use tauri::{
     AppHandle, Manager,
 };
 
-use super::{autostart, settings::SettingsState, updater, windows};
+use super::{autostart, hotkeys, settings::SettingsState, updater, windows};
 
 const MENU_OPEN_PALETTE: &str = "open-palette";
 const MENU_AUTOSTART: &str = "autostart";
@@ -17,7 +17,12 @@ pub fn create(app: &AppHandle) -> tauri::Result<()> {
     let autostart_on = app.state::<SettingsState>().get().autostart;
 
     let header = MenuItem::with_id(app, "version", version, false, None::<&str>)?;
-    let open = MenuItem::with_id(app, MENU_OPEN_PALETTE, "Abrir paleta", true, None::<&str>)?;
+    // `\t` alinha o atalho à direita no menu do Windows (só texto, não registra nada).
+    let open_label = match hotkeys::palette_label() {
+        hk if hk.is_empty() => "Abrir paleta".to_string(),
+        hk => format!("Abrir paleta\t{hk}"),
+    };
+    let open = MenuItem::with_id(app, MENU_OPEN_PALETTE, open_label, true, None::<&str>)?;
     let autostart_item = CheckMenuItem::with_id(
         app,
         MENU_AUTOSTART,

@@ -1,0 +1,12 @@
+{
+  "id": "dev.ocs.core",
+  "name": "OCS Tools",
+  "version": "1.0.0",
+  "description": "Comandos do próprio app",
+  "commands": [
+    { "id": "check-updates", "title": "Procurar atualizações", "mode": "no-view" },
+    { "id": "open-settings-file", "title": "Abrir arquivo de configurações", "mode": "no-view" },
+    { "id": "quit", "title": "Sair do OCS Tools", "mode": "no-view" }
+  ],
+  "permissions": []
+}

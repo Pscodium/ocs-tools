@@ -1,3 +1,14 @@
+use std::{io, os::windows::process::CommandExt, path::Path, process::Command};
+
+/// `explorer /select,"<caminho>"`. `raw_arg` porque o explorer não entende o
+/// quoting padrão do Rust quando o caminho tem espaços.
+pub fn reveal_in_explorer(path: &Path) -> io::Result<()> {
+    Command::new("explorer")
+        .raw_arg(format!("/select,\"{}\"", path.display()))
+        .spawn()
+        .map(|_| ())
+}
+
 // Declaração direta da kernel32 para não puxar `windows-sys` por duas funções.
 #[link(name = "kernel32")]
 extern "system" {

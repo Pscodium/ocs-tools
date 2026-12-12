@@ -1,4 +1,8 @@
 pub mod autostart;
+pub mod hotkeys;
+pub mod palette;
+pub mod perf;
+pub mod registry;
 pub mod settings;
 pub mod tray;
 pub mod updater;
