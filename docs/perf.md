@@ -34,6 +34,7 @@ Princípio 6: **medir, não supor.** Toda etapa e toda release adicionam linhas 
 | 2026-12-11 | etapa 1 (sem trim pós-check) | idle após checagem do updater (30 s) | 22.6 | 4.2 | 0 | 1 |
 | 2026-12-11 | etapa 1 (com trim pós-check) | idle após checagem do updater | 2.5 | 3.7 | 0 | 1 |
 | 2026-12-11 | etapa 1 | idle após fechar paleta | 8.7 | 5.8 | 0 | 1 |
+| 2026-12-11 | v0.1.0 | idle (após checagem do updater) | 2.4 | 3.7 | 0 | 1 |
 
 > Working set com a paleta aberta soma páginas compartilhadas dos 6 processos WebView2 (superestima). O que importa é voltar a 1 processo ao fechar.
 
@@ -42,5 +43,6 @@ Princípio 6: **medir, não supor.** Toda etapa e toda release adicionam linhas 
 |---|---|---|---|
 | 2026-12-11 | etapa 0 (0.0.0) | 1.16 | — |
 | 2026-12-11 | etapa 1 (updater + autostart + dialog) | 1.43 | — |
+| 2026-12-11 | v0.1.0 | 1.43 | — |
 
 Binário `ocs-tools.exe` de release: 3.2 MB na etapa 0, 4.0 MB na etapa 1 (profile release com `lto`, `opt-level = "s"`, `strip`, `panic = "abort"`).
