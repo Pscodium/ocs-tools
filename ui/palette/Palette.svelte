@@ -1,11 +1,13 @@
 <script lang="ts">
-  import { getCurrentWindow } from "@tauri-apps/api/window";
+  // Só `core` (invoke): o módulo `window` puxa ~30 KB de classes que a paleta não usa.
+  import { invoke } from "@tauri-apps/api/core";
 
   let query = $state("");
 
   function onKeydown(e: KeyboardEvent) {
     // Fechar destrói a janela (e a webview) no backend; nada fica escondido.
-    if (e.key === "Escape") getCurrentWindow().close();
+    // Mesmo comando que `getCurrentWindow().close()` usa; liberado em capabilities/palette.json.
+    if (e.key === "Escape") invoke("plugin:window|close", { label: "palette" });
   }
 </script>
 
