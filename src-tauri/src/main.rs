@@ -1,0 +1,36 @@
+// Sem console no Windows em release.
+#![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
+
+mod core;
+mod platform;
+
+use tauri::{Manager, RunEvent};
+
+fn main() {
+    tauri::Builder::default()
+        // Precisa ser o primeiro plugin: a segunda execução só repassa os args e sai.
+        .plugin(tauri_plugin_single_instance::init(|app, argv, _cwd| {
+            core::windows::handle_args(app, &argv, true);
+        }))
+        .setup(|app| {
+            let settings = core::settings::SettingsState::load(app.handle())?;
+            app.manage(settings);
+            core::tray::create(app.handle())?;
+
+            let argv: Vec<String> = std::env::args().collect();
+            core::windows::handle_args(app.handle(), &argv, false);
+            Ok(())
+        })
+        .build(tauri::generate_context!())
+        .expect("falha ao iniciar o ocs-tools")
+        .run(|_app, event| {
+            // Fechar a última janela não encerra o app: ele vive na tray.
+            // `app.exit(code)` (menu Sair) chega com `code: Some(_)` e passa.
+            if let RunEvent::ExitRequested {
+                code: None, api, ..
+            } = event
+            {
+                api.prevent_exit();
+            }
+        });
+}

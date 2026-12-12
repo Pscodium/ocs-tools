@@ -1,0 +1,22 @@
+import { defineConfig } from "vite";
+import { svelte } from "@sveltejs/vite-plugin-svelte";
+import { resolve } from "node:path";
+
+// Multi-page: cada janela (paleta, settings, ferramentas) é uma entrada própria,
+// para que cada webview carregue só o JS que usa.
+export default defineConfig({
+  root: "ui",
+  plugins: [svelte()],
+  clearScreen: false,
+  server: { port: 1420, strictPort: true },
+  build: {
+    outDir: "../dist",
+    emptyOutDir: true,
+    target: "es2022",
+    rollupOptions: {
+      input: {
+        palette: resolve(import.meta.dirname, "ui/palette/index.html"),
+      },
+    },
+  },
+});
