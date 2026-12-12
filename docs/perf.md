@@ -25,7 +25,17 @@ Princípio 6: **medir, não supor.** Toda etapa e toda release adicionam linhas 
 ## Medições
 | Data | Versão | Cenário | Working set (MB) | Private (MB) | CPU (%) | Procs |
 |---|---|---|---|---|---|---|
+| 2026-12-11 | etapa 0 (sem trim) | idle (só tray) | 15.8 | 2 | 0 | 1 |
+| 2026-12-11 | etapa 0 (sem trim) | paleta aberta | 347.2 | 142 | 0.052 | 7 |
+| 2026-12-11 | etapa 0 (sem trim) | idle após fechar paleta | 26.9 | 4.8 | 0 | 1 |
+| 2026-12-11 | etapa 0 (com trim, ADR 0004) | idle (só tray) | 12.8 | 2 | 0 | 1 |
+| 2026-12-11 | etapa 0 (com trim, ADR 0004) | idle após fechar paleta (3 ciclos) | 6.7–7.7 | 4.9–5.1 | 0–0.009 | 1 |
+
+> Working set com a paleta aberta soma páginas compartilhadas dos 6 processos WebView2 (superestima). O que importa é voltar a 1 processo ao fechar.
 
 ## Tamanho do instalador
 | Data | Versão | NSIS (MB) | MSI (MB) |
 |---|---|---|---|
+| 2026-12-11 | etapa 0 (0.0.0) | 1.16 | — |
+
+Binário `ocs-tools.exe` de release: 3.2 MB (profile release com `lto`, `opt-level = "s"`, `strip`, `panic = "abort"`).

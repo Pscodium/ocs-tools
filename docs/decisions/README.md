@@ -9,3 +9,4 @@ Antes de propor algo que contradiga uma decisão **Aceita**, ler o ADR e propor 
 | [0001](0001-tauri-v2-e-svelte.md) | Tauri v2 + frontend leve (Svelte/Solid), sem React | Aceita | 2026-12-11 |
 | [0002](0002-janelas-lazy-destruidas.md) | Janelas e recursos criados sob demanda e destruídos ao fechar | Aceita | 2026-12-11 |
 | [0003](0003-nativas-usam-contrato-de-plugin.md) | Ferramentas nativas usam o mesmo contrato dos plugins | Aceita | 2026-12-11 |
+| [0004](0004-trim-working-set-ao-fechar.md) | Trim do working set quando a última janela é destruída | Aceita | 2026-12-11 |
