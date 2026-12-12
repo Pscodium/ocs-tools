@@ -137,7 +137,7 @@ meu-plugin/
 | **ocs-drop** | Prateleira flutuante: arrasta arquivos pra dentro, depois arrasta pra fora em outro lugar | 🟠 Médio–difícil |
 
 Notas por ferramenta:
-- **ports:** usar `netstat2` com `sysinfo` para obter o nome do processo. Matar um processo de outro usuário pode exigir elevação; nesse caso, mostrar o erro com clareza em vez de pedir admin. Atualização só manual ou enquanto a janela está aberta, **nunca** em background.
+- **ports:** `netstat2` para os sockets; nome do processo e kill via Win32 em `platform/` (sem `sysinfo`, ADR 0008). Matar um processo de outro usuário pode exigir elevação; nesse caso, mostrar o erro com clareza em vez de pedir admin. Atualização só manual ou enquanto a janela está aberta, **nunca** em background.
 - **pick:** capturar o monitor uma única vez (`xcap`) e desenhar a lupa a partir desse frame congelado, o que é mais simples e barato que capturar ao vivo. Cuidar de DPI scaling e de múltiplos monitores (principal fonte de bugs).
 - **pin:** compartilha o **overlay de seleção de área** com o pick e o ruler. Fazer esse componente uma vez só (`ui/shared/region-select`). A imagem fica em memória enquanto o pin está aberto e é liberada ao fechar.
 - **share:** o `axum` sobe só quando há um arquivo compartilhado e cai ao fechar ou após um timeout configurável (padrão de 10 min). Usar um token aleatório na URL. O firewall do Windows vai pedir permissão na primeira execução; documentar isso. Detectar o IP da LAN certo quando houver várias interfaces (VPN da empresa!) e permitir escolher.
@@ -163,7 +163,7 @@ Cada etapa termina com medição em `docs/perf.md` e um commit/tag.
 0. ✅ **Esqueleto:** Tauri v2, tray, single-instance, settings.json, medição de baseline em idle.
 1. ✅ **Distribuição primeiro:** CI com release no GitHub, updater funcionando de ponta a ponta (v0.1.0 → v0.1.1) e autostart.
 2. ✅ **Paleta + registry:** launcher com busca fuzzy simples nas ferramentas, atalhos globais configuráveis.
-3. **ocs-ports** (primeira ferramenta, valida o fluxo janela lazy → destruição).
+3. ✅ **ocs-ports** (primeira ferramenta, valida o fluxo janela lazy → destruição).
 4. **Overlay de seleção compartilhado**, seguido de **ocs-pick** e **ocs-pin**.
 5. **ocs-share.**
 6. **ocs-ruler** (manual).
