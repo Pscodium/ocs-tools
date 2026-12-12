@@ -15,6 +15,8 @@ const OPEN_BY_SPEC: Record<string, string> = {
   palette: "palette",
   "palette-tool": "palette",
   ports: "dev.ocs.ports",
+  pick: "dev.ocs.pick",
+  pin: "dev.ocs.pin",
 };
 
 function openTarget(specs: string[]): string {
