@@ -27,7 +27,7 @@ e2e/
 Script na raiz: `pnpm e2e` → `pnpm build:isolated` (debug, `tauri.isolated.conf.json`: identifier `dev.ocs.tools.isolated`, binário `ocs-tools-isolated.exe`, roda ao lado do app instalado e com settings próprias) + `pnpm -C e2e test`.
 
 ## Requisitos no app (implementar se ainda não existir)
-1. **Abrir por argumento:** `--open=<palette|tool-id>` (forma com `=`: o msedgedriver prefixa `--` em args soltos). O app sobe sem janela (só tray) e o WebDriver precisa de uma webview. No `wdio.conf.ts`: `'tauri:options': { application, args: ['--open=palette'] }`.
+1. **Abrir por argumento:** `--open=<palette|tool-id>` (forma com `=`: o msedgedriver prefixa `--` em args soltos). O app sobe sem janela (só tray) e o WebDriver precisa de uma webview. No `wdio.conf.ts`, o alvo vem de `OPEN_BY_SPEC` (nome do spec → `palette` ou id da ferramenta) e vai em `tauri:options.args` no `beforeSession`. Spec novo de ferramenta = nova entrada ali.
 2. **Destruição verificada por fora**: `webviewProcessCount()` conta processos `msedgewebview2.exe` filhos do app (0 = nenhuma webview viva). Depois que a última janela fecha a sessão do driver acaba, então o teste de destruição é sempre o **último** do spec. Para recursos Rust (servidor do share, captura), se precisar inspecionar por dentro, criar comandos só de teste atrás de uma feature cargo `e2e`, **nunca** no binário de release.
 3. Seletores estáveis via `data-testid` na UI. Nada de seletor por texto/CSS de layout.
 
@@ -51,4 +51,6 @@ Overlays (pick, ruler, região do pin) têm partes que o WebDriver não cobre be
 ## Regras
 - Etapa do roadmap com e2e falhando **não** está concluída.
 - Nada de `sleep` fixo: usar `waitUntil` / `waitForDisplayed`.
+- WebdriverIO v10: `$()` é estrito (falha se casar mais de um elemento) → `const [first] = await $$(...)`; contar com `(await $$(...)).length`; não existe `executeAsync`.
+- Quando a sessão do driver morre (a janela dela fechou, ex.: paleta → ferramenta), checar por fora: `appWindowTitle()`, `webviewProcessCount()`.
 - E2E não substitui teste unitário de Rust (registry, manifest/permissões, settings): esses ficam em `cargo test`.

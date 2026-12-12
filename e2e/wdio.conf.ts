@@ -1,7 +1,7 @@
 import { spawn, type ChildProcess } from "node:child_process";
 import { createConnection } from "node:net";
 import { homedir } from "node:os";
-import { resolve } from "node:path";
+import { basename, resolve } from "node:path";
 import { APP_PATH, killApp } from "./helpers/app.ts";
 
 const PORT = 4444;
@@ -9,6 +9,20 @@ const tauriDriverPath = resolve(homedir(), ".cargo/bin/tauri-driver.exe");
 const nativeDriverPath = resolve(import.meta.dirname, ".bin/msedgedriver.exe");
 
 let tauriDriver: ChildProcess | undefined;
+
+/** O que cada spec abre (`--open=<alvo>`). Uma sessão por spec. */
+const OPEN_BY_SPEC: Record<string, string> = {
+  palette: "palette",
+  "palette-tool": "palette",
+  ports: "dev.ocs.ports",
+};
+
+function openTarget(specs: string[]): string {
+  const name = basename(specs[0] ?? "").replace(/\.e2e\.ts$/, "");
+  const target = OPEN_BY_SPEC[name];
+  if (!target) throw new Error(`spec '${name}' sem alvo em OPEN_BY_SPEC (wdio.conf.ts)`);
+  return target;
+}
 
 function waitForPort(port: number, timeoutMs = 10_000): Promise<void> {
   const deadline = Date.now() + timeoutMs;
@@ -37,8 +51,9 @@ export const config: WebdriverIO.Config = {
   port: PORT,
   capabilities: [
     {
-      // O app sobe sem janela (só tray); `--open=palette` cria a webview que o driver controla.
-      "tauri:options": { application: APP_PATH, args: ["--open=palette"] },
+      // O app sobe sem janela (só tray); `--open=<alvo>` (definido em beforeSession)
+      // cria a webview que o driver controla.
+      "tauri:options": { application: APP_PATH, args: [] },
     } as WebdriverIO.Capabilities,
   ],
   logLevel: "warn",
@@ -47,7 +62,9 @@ export const config: WebdriverIO.Config = {
   mochaOpts: { ui: "bdd", timeout: 60_000 },
   waitforTimeout: 10_000,
 
-  beforeSession: async () => {
+  beforeSession: async (_config, capabilities, specs) => {
+    const options = (capabilities as Record<string, { args: string[] }>)["tauri:options"];
+    options.args = [`--open=${openTarget(specs)}`];
     killApp();
     tauriDriver = spawn(tauriDriverPath, ["--native-driver", nativeDriverPath], {
       stdio: ["ignore", "inherit", "inherit"],

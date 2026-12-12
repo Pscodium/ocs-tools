@@ -38,3 +38,8 @@ export function killApp(): void {
     // não estava rodando
   }
 }
+
+/** Título da janela principal do app (o que o Windows mostra), ou "" se nenhuma. */
+export function appWindowTitle(): string {
+  return powershell(`(Get-Process -Name '${APP_NAME}' -ErrorAction SilentlyContinue | Select-Object -First 1).MainWindowTitle`);
+}

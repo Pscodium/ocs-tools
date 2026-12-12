@@ -25,7 +25,8 @@ Cuidados aprendidos:
 | Área | Spec | Abre | Ação principal | Destruição verificada | Status |
 |---|---|---|---|---|---|
 | paleta | `specs/palette.e2e.ts` | ✅ `--open=palette` | ✅ lista, busca fuzzy, setas, vazio | ✅ 0 processos WebView2 após Esc | ✅ 5/5 (2026-12-12) |
-| ports | `specs/ports.e2e.ts` | — | — | — | ⏳ etapa 3 |
+| paleta → ferramenta | `specs/palette-tool.e2e.ts` | ✅ `--open=palette` | ✅ "portas" + Enter abre a janela "Portas" | ✅ paleta fecha (título do processo) | ✅ 1/1 (2026-12-12) |
+| ports | `specs/ports.e2e.ts` | ✅ `--open=dev.ocs.ports` | ✅ lista, acha listener de teste com PID, kill com confirmação, PID 4 recusado | ✅ 0 processos WebView2 após Esc | ✅ 5/5 (2026-12-12) |
 | pick | `specs/pick.e2e.ts` | — | — | — | ⏳ etapa 4 |
 | pin | `specs/pin.e2e.ts` | — | — | — | ⏳ etapa 4 |
 | share | `specs/share.e2e.ts` | — | — | — | ⏳ etapa 5 |
@@ -44,15 +45,20 @@ Preencher conforme as ferramentas forem criadas. Rodar antes de cada release que
 ### Updater e autostart — etapa 1
 - [x] v0.1.0 instalada detecta v0.1.1 (manual pela tray), mostra changelog, atualiza e reinicia na nova versão — 2026-12-12.
 - [x] Download sem 403: `latest.json` usa links públicos `github.com/.../releases/download/...` (bug da v0.1.1, corrigido em `fix-updater-urls.mjs`).
-- [ ] Checagem automática ~30 s após iniciar mostra o prompt sem interação.
+- [x] Checagem automática ~30 s após iniciar mostra o prompt sem interação (v0.1.1 → v0.2.0, 2026-12-12).
 - [ ] "Iniciar com o Windows": marcar cria `OCS Tools` em `HKCU\Software\Microsoft\Windows\CurrentVersion\Run`; desmarcar remove; estado sobrevive a reinício do app.
 
 ### Paleta — etapa 2
-- [ ] `Ctrl+Alt+Space` abre a paleta; apertar de novo fecha.
-- [ ] Clicar fora fecha a paleta (perde o foco).
-- [ ] Menu da tray mostra "Abrir paleta  Ctrl+Alt+Space".
-- [ ] Enter em "Abrir arquivo de configurações" abre o Explorer com o `settings.json` selecionado.
-- [ ] Atualizar da v0.1.x migra `"paletteHotkey": "Alt+Space"` para `Ctrl+Alt+Space` (`schema: 1`).
+- [x] `Ctrl+Alt+Space` abre a paleta; apertar de novo fecha.
+- [x] Clicar fora fecha a paleta (perde o foco).
+- [x] Menu da tray mostra "Abrir paleta  Ctrl+Alt+Space".
+- [x] Enter em "Abrir arquivo de configurações" abre o Explorer com o `settings.json` selecionado.
+- [x] Atualizar da v0.1.x migra `"paletteHotkey": "Alt+Space"` para `Ctrl+Alt+Space` (`schema: 1`) — v0.2.0, 2026-12-12.
+
+### ports — etapa 3
+- [ ] Paleta → "Portas em uso" abre a janela; Esc fecha.
+- [ ] Matar processo de outro usuário / serviço (ex.: porta de um serviço do Windows) mostra a mensagem de acesso negado, sem pedir admin.
+- [ ] Alternar para outra janela e voltar atualiza a lista.
 
 ### Overlays (pick / ruler / pin) — etapa 4+
 - [ ] Monitor com escala 100%, 125% e 150%: coordenadas e lupa corretas.
