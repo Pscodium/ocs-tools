@@ -1,0 +1,15 @@
+{
+  "id": "dev.ocs.ports",
+  "name": "Portas",
+  "version": "1.0.0",
+  "description": "Portas TCP/UDP em uso, com o processo de cada uma",
+  "commands": [
+    {
+      "id": "open",
+      "title": "Portas em uso",
+      "mode": "view",
+      "window": { "width": 860, "height": 560 }
+    }
+  ],
+  "permissions": ["process:list", "process:kill"]
+}

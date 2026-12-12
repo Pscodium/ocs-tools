@@ -29,8 +29,10 @@ pub fn registry_list(
 }
 
 /// Executa um comando escolhido na paleta. A paleta é destruída antes (fluxo do CLAUDE.md).
+/// Async de propósito: criar uma webview dentro de um comando síncrono trava no
+/// Windows (o comando roda na thread principal, que a criação da webview espera).
 #[tauri::command]
-pub fn run_command(
+pub async fn run_command(
     app: AppHandle,
     window: WebviewWindow,
     registry: State<'_, Registry>,
@@ -38,19 +40,21 @@ pub fn run_command(
     command_id: String,
 ) -> Result<(), String> {
     ensure_palette(&window)?;
-    let (_, cmd) = registry
+    let (tool, cmd) = registry
         .find(&tool_id, &command_id)
         .ok_or_else(|| format!("comando desconhecido: {tool_id}/{command_id}"))?;
-    let mode = cmd.mode;
-    let _ = window.close();
 
-    match (tool_id.as_str(), mode) {
+    let result = match (tool_id.as_str(), cmd.mode) {
         (CORE_TOOL, _) => run_core(&app, &command_id),
-        // Ferramentas com janela própria chegam na etapa 3 (ports).
-        (_, Mode::View | Mode::Overlay | Mode::NoView) => {
-            Err(format!("execução de '{tool_id}' ainda não suportada"))
-        }
-    }
+        // A ferramenta abre antes da paleta fechar: assim a paleta não é a
+        // "última janela" e o trim de memória não roda no meio da abertura.
+        (_, Mode::View) => windows::open_tool(&app, tool, cmd),
+        (_, Mode::NoView | Mode::Overlay) => Err(format!(
+            "modo de '{tool_id}/{command_id}' ainda não suportado"
+        )),
+    };
+    let _ = window.close();
+    result
 }
 
 fn run_core(app: &AppHandle, command_id: &str) -> Result<(), String> {

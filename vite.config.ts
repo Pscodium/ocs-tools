@@ -16,6 +16,7 @@ export default defineConfig({
     rollupOptions: {
       input: {
         palette: resolve(import.meta.dirname, "ui/palette/index.html"),
+        ports: resolve(import.meta.dirname, "ui/tools/ports/index.html"),
       },
     },
   },

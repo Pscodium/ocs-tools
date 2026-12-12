@@ -1,8 +1,10 @@
 // Sem console no Windows em release.
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
+mod api;
 mod core;
 mod platform;
+mod tools;
 
 use tauri::{Manager, RunEvent};
 
@@ -22,6 +24,8 @@ fn main() {
         .invoke_handler(tauri::generate_handler![
             core::palette::registry_list,
             core::palette::run_command,
+            tools::ports::ports_list,
+            tools::ports::ports_kill,
         ])
         .setup(|app| {
             let settings = core::settings::SettingsState::load(app.handle())?;

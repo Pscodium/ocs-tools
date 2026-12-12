@@ -201,7 +201,10 @@ pub struct Registry {
 }
 
 /// Manifests das ferramentas nativas, embutidos no binário.
-const BUILTIN_MANIFESTS: &[&str] = &[include_str!("../../manifests/core.json")];
+const BUILTIN_MANIFESTS: &[&str] = &[
+    include_str!("../../manifests/core.json"),
+    include_str!("../../manifests/ports.json"),
+];
 
 impl Registry {
     pub fn builtin() -> Result<Self, ManifestError> {
@@ -223,8 +226,12 @@ impl Registry {
         Ok(())
     }
 
+    pub fn tool(&self, tool_id: &str) -> Option<&Tool> {
+        self.tools.iter().find(|t| t.manifest.id == tool_id)
+    }
+
     pub fn find(&self, tool_id: &str, command_id: &str) -> Option<(&Tool, &CommandSpec)> {
-        let tool = self.tools.iter().find(|t| t.manifest.id == tool_id)?;
+        let tool = self.tool(tool_id)?;
         let cmd = tool.manifest.commands.iter().find(|c| c.id == command_id)?;
         Some((tool, cmd))
     }

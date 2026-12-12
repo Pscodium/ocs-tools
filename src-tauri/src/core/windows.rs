@@ -11,16 +11,37 @@ use tauri::{
     WindowEvent,
 };
 
-use super::perf;
+use super::{
+    perf,
+    registry::{CommandSpec, Mode, Registry, Tool},
+};
 
 pub const PALETTE: &str = "palette";
+const TOOL_PREFIX: &str = "tool:";
+const BACKGROUND: Color = Color(0x1b, 0x1c, 0x1f, 0xff);
+
+/// Label da janela de uma ferramenta. `.` não é permitido em labels; `_` não
+/// existe em ids de ferramenta (ver `registry::is_slug`), então a troca é reversível.
+pub fn tool_label(tool_id: &str) -> String {
+    format!("{TOOL_PREFIX}{}", tool_id.replace('.', "_"))
+}
+
+pub fn tool_id_from_label(label: &str) -> Option<String> {
+    label
+        .strip_prefix(TOOL_PREFIX)
+        .map(|id| id.replace('_', "."))
+}
 
 /// Trata `--open <alvo>` da linha de comando (primeira execução ou repassado
 /// pelo single-instance). Segunda execução sem argumento abre a paleta.
 pub fn handle_args(app: &AppHandle, argv: &[String], second_instance: bool) {
     match open_target(argv) {
         Some(PALETTE) => open_palette(app),
-        Some(other) => eprintln!("--open {other}: alvo desconhecido"),
+        Some(tool_id) => {
+            if let Err(err) = open_tool_by_id(app, tool_id) {
+                eprintln!("--open {tool_id}: {err}");
+            }
+        }
         None if second_instance => open_palette(app),
         None => {}
     }
@@ -66,7 +87,7 @@ pub fn open_palette(app: &AppHandle) {
             .always_on_top(true)
             .skip_taskbar(true)
             .center()
-            .background_color(Color(0x1b, 0x1c, 0x1f, 0xff))
+            .background_color(BACKGROUND)
             .on_page_load(move |window, payload| {
                 if payload.event() == PageLoadEvent::Started {
                     perf::mark(window.app_handle(), PALETTE, "page-started");
@@ -104,6 +125,50 @@ pub fn open_palette(app: &AppHandle) {
     }
 }
 
+/// `--open <tool-id>`: abre o primeiro comando com janela da ferramenta.
+fn open_tool_by_id(app: &AppHandle, tool_id: &str) -> Result<(), String> {
+    let registry = app.state::<Registry>();
+    let tool = registry.tool(tool_id).ok_or("ferramenta desconhecida")?;
+    let cmd = tool
+        .manifest
+        .commands
+        .iter()
+        .find(|c| c.mode == Mode::View)
+        .ok_or("ferramenta sem comando com janela")?;
+    open_tool(app, tool, cmd)
+}
+
+/// Janela de uma ferramenta nativa: `ui/tools/<último segmento do id>/index.html`.
+/// Uma por ferramenta; criada sob demanda e destruída ao fechar (ADR 0002).
+pub fn open_tool(app: &AppHandle, tool: &Tool, cmd: &CommandSpec) -> Result<(), String> {
+    let label = tool_label(&tool.manifest.id);
+    if let Some(window) = app.get_webview_window(&label) {
+        let _ = window.set_focus();
+        return Ok(());
+    }
+    let size = cmd.window.ok_or("comando sem 'window' no manifest")?;
+    let slug = tool.manifest.id.rsplit('.').next().unwrap_or_default();
+    let url = WebviewUrl::App(format!("tools/{slug}/index.html").into());
+
+    let window = WebviewWindowBuilder::new(app, &label, url)
+        .title(&tool.manifest.name)
+        .inner_size(size.width, size.height)
+        .min_inner_size(480.0, 320.0)
+        .center()
+        .background_color(BACKGROUND)
+        .focused(true)
+        .build()
+        .map_err(|e| format!("falha ao abrir '{}': {e}", tool.manifest.name))?;
+
+    let handle = app.clone();
+    window.on_window_event(move |event| {
+        if let WindowEvent::Destroyed = event {
+            on_destroyed(&handle, &label);
+        }
+    });
+    Ok(())
+}
+
 /// Toda janela chama isto ao ser destruída. Se era a última, devolve a
 /// memória ociosa ao SO para voltar ao patamar de idle (ADR 0004).
 fn on_destroyed(app: &AppHandle, label: &str) {
@@ -127,6 +192,17 @@ mod tests {
             open_target(&args(&["ocs-tools.exe", "--open", "palette"])),
             Some("palette")
         );
+    }
+
+    #[test]
+    fn tool_label_roundtrip() {
+        let label = super::tool_label("dev.ocs.ports");
+        assert_eq!(label, "tool:dev_ocs_ports");
+        assert_eq!(
+            super::tool_id_from_label(&label).as_deref(),
+            Some("dev.ocs.ports")
+        );
+        assert_eq!(super::tool_id_from_label("palette"), None);
     }
 
     #[test]

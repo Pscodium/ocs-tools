@@ -26,3 +26,34 @@ pub fn reveal_in_file_manager(path: &Path) -> io::Result<()> {
         ))
     }
 }
+
+/// PID → nome do executável de todos os processos visíveis. Uma chamada,
+/// feita só quando a ferramenta de portas pede (nunca em background).
+pub fn process_names() -> std::collections::HashMap<u32, String> {
+    #[cfg(windows)]
+    return windows::process_names();
+
+    #[cfg(not(windows))]
+    std::collections::HashMap::new()
+}
+
+#[derive(Debug, PartialEq, Eq)]
+pub enum KillError {
+    /// Processo de outro usuário ou do sistema: exigiria elevação.
+    AccessDenied,
+    /// Já terminou.
+    NotFound,
+    Other(String),
+}
+
+/// Encerra um processo. Não pede elevação: devolve o erro para a UI explicar.
+pub fn kill_process(pid: u32) -> Result<(), KillError> {
+    #[cfg(windows)]
+    return windows::kill_process(pid);
+
+    #[cfg(not(windows))]
+    {
+        let _ = pid;
+        Err(KillError::Other("ainda não suportado neste SO".into()))
+    }
+}

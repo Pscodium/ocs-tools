@@ -1,6 +1,5 @@
 <script lang="ts">
-  // Só `core` (invoke): o módulo `window` puxa ~30 KB de classes que a paleta não usa.
-  import { invoke } from "@tauri-apps/api/core";
+  import { closeSelf, invoke } from "../shared/tauri";
   import { search } from "./fuzzy";
 
   interface Entry {
@@ -34,11 +33,6 @@
     list?.children[selected]?.scrollIntoView({ block: "nearest" });
   });
 
-  function close() {
-    // Destrói a janela (e a webview) no backend; nada fica escondido.
-    invoke("plugin:window|close", { label: "palette" });
-  }
-
   function run(entry: Entry | undefined) {
     if (!entry) return;
     invoke("run_command", { toolId: entry.toolId, commandId: entry.commandId }).catch(
@@ -49,7 +43,8 @@
   function onKeydown(e: KeyboardEvent) {
     switch (e.key) {
       case "Escape":
-        close();
+        // Destrói a janela (e a webview) no backend; nada fica escondido.
+        closeSelf();
         break;
       case "ArrowDown":
         e.preventDefault();

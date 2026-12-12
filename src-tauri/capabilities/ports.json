@@ -1,0 +1,7 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "tool-ports",
+  "description": "ocs-ports: listar portas e encerrar processos. O backend confere de novo as permissions do manifest (api::require).",
+  "windows": ["tool:dev_ocs_ports"],
+  "permissions": ["core:window:allow-close", "allow-ports-list", "allow-ports-kill"]
+}
