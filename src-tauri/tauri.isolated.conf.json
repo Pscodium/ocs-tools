@@ -1,0 +1,6 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "OCS Tools Isolado",
+  "mainBinaryName": "ocs-tools-isolated",
+  "identifier": "dev.ocs.tools.isolated"
+}

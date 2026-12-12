@@ -1,0 +1,19 @@
+{
+  "name": "ocs-tools-e2e",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "driver": "node scripts/setup-driver.mjs",
+    "test": "node scripts/setup-driver.mjs && wdio run wdio.conf.ts"
+  },
+  "devDependencies": {
+    "@types/mocha": "^10.0.10",
+    "@wdio/cli": "^10.2.0",
+    "@wdio/globals": "^10.2.0",
+    "@wdio/local-runner": "^10.2.0",
+    "@wdio/mocha-framework": "^10.2.0",
+    "@wdio/spec-reporter": "^10.2.0",
+    "tsx": "^4.23.15",
+    "typescript": "^5.9.0"
+  }
+}
