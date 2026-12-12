@@ -1,0 +1,11 @@
+# Decisões (ADRs)
+
+Memória de longo prazo das grandes decisões. Template e regras na skill `decision` (`.claude/skills/decision/SKILL.md`).
+
+Antes de propor algo que contradiga uma decisão **Aceita**, ler o ADR e propor substituí-lo.
+
+| # | Decisão | Status | Data |
+|---|---|---|---|
+| [0001](0001-tauri-v2-e-svelte.md) | Tauri v2 + frontend leve (Svelte/Solid), sem React | Aceita | 2026-12-11 |
+| [0002](0002-janelas-lazy-destruidas.md) | Janelas e recursos criados sob demanda e destruídos ao fechar | Aceita | 2026-12-11 |
+| [0003](0003-nativas-usam-contrato-de-plugin.md) | Ferramentas nativas usam o mesmo contrato dos plugins | Aceita | 2026-12-11 |
