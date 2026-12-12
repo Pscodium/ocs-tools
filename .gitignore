@@ -40,3 +40,6 @@ e2e/logs/
 .env
 .env.*
 .claude/settings.local.json
+
+# build paralelo quando o binário principal está em uso
+src-tauri/target-alt/
