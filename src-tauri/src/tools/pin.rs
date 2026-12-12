@@ -131,7 +131,7 @@ mod tests {
     fn crop_copies_the_right_rows() {
         let c = crop(&frame(), 1, 0, 2, 2).unwrap();
         assert_eq!((c.width, c.height), (2, 2));
-        let reds: Vec<u8> = c.rgba.chunks_exact(4).map(|p| p[0]).collect();
+        let reds: Vec<u8> = c.rgba.as_chunks::<4>().0.iter().map(|p| p[0]).collect();
         assert_eq!(reds, [1, 2, 4, 5]);
     }
 

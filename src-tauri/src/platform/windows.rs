@@ -234,7 +234,7 @@ pub fn capture_screen(x: i32, y: i32, width: u32, height: u32) -> io::Result<Fra
                     DIB_RGB_COLORS,
                 );
                 if lines == h {
-                    for px in buf.chunks_exact_mut(4) {
+                    for px in buf.as_chunks_mut::<4>().0 {
                         px.swap(0, 2); // BGRA → RGBA
                         px[3] = 255;
                     }
@@ -328,7 +328,7 @@ mod tests {
         let frame = capture_screen(0, 0, 16, 8).unwrap();
         assert_eq!((frame.width, frame.height), (16, 8));
         assert_eq!(frame.rgba.len(), 16 * 8 * 4);
-        assert!(frame.rgba.chunks_exact(4).all(|px| px[3] == 255));
+        assert!(frame.rgba.as_chunks::<4>().0.iter().all(|px| px[3] == 255));
     }
 
     #[test]
