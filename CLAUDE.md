@@ -161,7 +161,7 @@ Notas por ferramenta:
 Cada etapa termina com medição em `docs/perf.md` e um commit/tag.
 
 0. ✅ **Esqueleto:** Tauri v2, tray, single-instance, settings.json, medição de baseline em idle.
-1. **Distribuição primeiro:** CI com release no GitHub, updater funcionando de ponta a ponta (v0.1.0 → v0.1.1) e autostart.
+1. ✅ **Distribuição primeiro:** CI com release no GitHub, updater funcionando de ponta a ponta (v0.1.0 → v0.1.1) e autostart.
 2. **Paleta + registry:** launcher com busca fuzzy simples nas ferramentas, atalhos globais configuráveis.
 3. **ocs-ports** (primeira ferramenta, valida o fluxo janela lazy → destruição).
 4. **Overlay de seleção compartilhado**, seguido de **ocs-pick** e **ocs-pin**.

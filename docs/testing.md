@@ -38,6 +38,12 @@ Preencher conforme as ferramentas forem criadas. Rodar antes de cada release que
 - [ ] Segunda execução do `.exe` abre a paleta da instância existente.
 - [ ] Atalho global da paleta funciona após reiniciar o app.
 
+### Updater e autostart — etapa 1
+- [x] v0.1.0 instalada detecta v0.1.1 (manual pela tray), mostra changelog, atualiza e reinicia na nova versão — 2026-12-12.
+- [x] Download sem 403: `latest.json` usa links públicos `github.com/.../releases/download/...` (bug da v0.1.1, corrigido em `fix-updater-urls.mjs`).
+- [ ] Checagem automática ~30 s após iniciar mostra o prompt sem interação.
+- [ ] "Iniciar com o Windows": marcar cria `OCS Tools` em `HKCU\Software\Microsoft\Windows\CurrentVersion\Run`; desmarcar remove; estado sobrevive a reinício do app.
+
 ### Overlays (pick / ruler / pin) — etapa 4+
 - [ ] Monitor com escala 100%, 125% e 150%: coordenadas e lupa corretas.
 - [ ] Dois monitores com escalas diferentes; monitor secundário à esquerda (coordenadas negativas).
