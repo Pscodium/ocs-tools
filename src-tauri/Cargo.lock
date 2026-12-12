@@ -2680,7 +2680,7 @@ dependencies = [
 
 [[package]]
 name = "ocs-tools"
-version = "0.3.0"
+version = "0.4.0"
 dependencies = [
  "netstat2",
  "serde",

@@ -4,6 +4,8 @@ Todas as mudanças relevantes do OCS Tools. Formato baseado em [Keep a Changelog
 
 ## [Não lançado]
 
+## [0.4.0] — 2026-12-12
+
 ### Adicionado
 - **Conta-gotas** ("Pegar cor da tela" na paleta ou `Ctrl+Alt+C`): congela o monitor do cursor e mostra uma lupa com a cor do pixel. Clique ou Enter copia em HEX, RGB ou HSL (Tab troca o formato, que fica salvo); setas ajustam 1 px (Shift: 10). Histórico das 10 últimas cores no canto da tela, clicável.
 - **Fixar na tela** ("Fixar área da tela" na paleta ou `Ctrl+Alt+P`): arraste para escolher uma área (Shift deixa quadrada) e ela vira uma janela flutuante sempre por cima. Arrastar move, roda do mouse dá zoom, Ctrl+roda muda a opacidade, `0` volta a 100% e Esc fecha. Vários pins ao mesmo tempo.
@@ -51,7 +53,8 @@ Primeira versão: a base do app em segundo plano, com atualização automática.
 - Opção "Iniciar com o Windows" no menu da bandeja (desligada por padrão).
 - Versão atual exibida no menu da bandeja.
 
-[Não lançado]: https://github.com/Pscodium/ocs-tools/compare/v0.3.0...HEAD
+[Não lançado]: https://github.com/Pscodium/ocs-tools/compare/v0.4.0...HEAD
+[0.4.0]: https://github.com/Pscodium/ocs-tools/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/Pscodium/ocs-tools/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/Pscodium/ocs-tools/compare/v0.1.1...v0.2.0
 [0.1.1]: https://github.com/Pscodium/ocs-tools/compare/v0.1.0...v0.1.1
