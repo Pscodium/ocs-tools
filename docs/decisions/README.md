@@ -14,3 +14,4 @@ Antes de propor algo que contradiga uma decisão **Aceita**, ler o ADR e propor 
 | [0006](0006-atalho-ctrl-alt-space-e-registry.md) | Atalho padrão Ctrl+Alt+Space, registry por manifest e comandos restritos à paleta | Aceita | 2026-12-12 |
 | [0007](0007-abertura-da-paleta-moldura-imediata.md) | Abertura da paleta: moldura imediata, conteúdo em ~330 ms | Aceita | 2026-12-12 |
 | [0008](0008-ports-netstat2-ffi-e-janela-de-ferramenta.md) | ocs-ports: netstat2 + Win32 direto (sem sysinfo), janela de ferramenta, checagem de permissão | Aceita | 2026-12-12 |
+| [0009](0009-overlays-captura-gdi-e-frame-por-ipc-binario.md) | Overlays: captura GDI direta (sem xcap), monitor do cursor, frame por IPC binário, atalhos Ctrl+Alt | Aceita | 2026-12-12 |

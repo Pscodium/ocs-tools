@@ -27,8 +27,8 @@ Cuidados aprendidos:
 | paleta | `specs/palette.e2e.ts` | ✅ `--open=palette` | ✅ lista, busca fuzzy, setas, vazio | ✅ 0 processos WebView2 após Esc | ✅ 5/5 (2026-12-12) |
 | paleta → ferramenta | `specs/palette-tool.e2e.ts` | ✅ `--open=palette` | ✅ "portas" + Enter abre a janela "Portas" | ✅ paleta fecha (título do processo) | ✅ 1/1 (2026-12-12) |
 | ports | `specs/ports.e2e.ts` | ✅ `--open=dev.ocs.ports` | ✅ lista, acha listener de teste com PID, kill com confirmação, PID 4 recusado | ✅ 0 processos WebView2 após Esc | ✅ 5/5 (2026-12-12) |
-| pick | `specs/pick.e2e.ts` | — | — | — | ⏳ etapa 4 |
-| pin | `specs/pin.e2e.ts` | — | — | — | ⏳ etapa 4 |
+| pick | `specs/pick.e2e.ts` | ✅ `--open=dev.ocs.pick` | ✅ frame desenhado, lupa com a cor sob o cursor, Tab cicla HEX/RGB/HSL, clique copia (confere o clipboard) | ✅ | ✅ |
+| pin | `specs/pin.e2e.ts` | ✅ `--open=dev.ocs.pin` | ✅ arrastar cria o pin e fecha o overlay | ✅ | ✅ |
 | share | `specs/share.e2e.ts` | — | — | — | ⏳ etapa 5 |
 | ruler | `specs/ruler.e2e.ts` | — | — | — | ⏳ etapa 6 |
 | plugins | `specs/plugins.e2e.ts` | — | — | — | ⏳ etapa 7 |
@@ -62,8 +62,20 @@ Preencher conforme as ferramentas forem criadas. Rodar antes de cada release que
 
 ### Overlays (pick / ruler / pin) — etapa 4+
 - [ ] Monitor com escala 100%, 125% e 150%: coordenadas e lupa corretas.
-- [ ] Dois monitores com escalas diferentes; monitor secundário à esquerda (coordenadas negativas).
+- [ ] Dois monitores com escalas diferentes; monitor secundário à esquerda (coordenadas negativas). O overlay abre no monitor do cursor (ADR 0009).
 - [ ] Esc fecha e a captura é liberada (RAM volta ao idle).
+- [ ] Abrir pela paleta: a paleta **não** aparece congelada no frame.
+- [ ] Atalhos globais `Ctrl+Alt+C` (pick) e `Ctrl+Alt+P` (pin) abrem o overlay; `settings.hotkeys` troca ou desliga (`""`).
+
+### pick — etapa 4
+- [ ] Cor copiada bate com a do pixel (comparar com um app de referência), inclusive em 125%/150%.
+- [ ] Setas movem 1 px (Shift: 10); Enter copia; botão direito cancela.
+- [ ] Histórico: as 10 últimas cores aparecem no canto e clicar numa copia no formato atual. Persiste entre aberturas.
+
+### pin — etapa 4
+- [ ] O pin nasce exatamente sobre a área escolhida, nítido (1:1 em pixels físicos).
+- [ ] Arrastar move; roda = zoom; Ctrl+roda = opacidade; `0` volta a 100%; Esc fecha.
+- [ ] Vários pins ao mesmo tempo; fechar um não afeta os outros. Fechar o último volta ao idle.
 
 ### share — etapa 5
 - [ ] Prompt do firewall do Windows na primeira execução.

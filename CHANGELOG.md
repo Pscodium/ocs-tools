@@ -4,6 +4,14 @@ Todas as mudanças relevantes do OCS Tools. Formato baseado em [Keep a Changelog
 
 ## [Não lançado]
 
+### Adicionado
+- **Conta-gotas** ("Pegar cor da tela" na paleta ou `Ctrl+Alt+C`): congela o monitor do cursor e mostra uma lupa com a cor do pixel. Clique ou Enter copia em HEX, RGB ou HSL (Tab troca o formato, que fica salvo); setas ajustam 1 px (Shift: 10). Histórico das 10 últimas cores no canto da tela, clicável.
+- **Fixar na tela** ("Fixar área da tela" na paleta ou `Ctrl+Alt+P`): arraste para escolher uma área (Shift deixa quadrada) e ela vira uma janela flutuante sempre por cima. Arrastar move, roda do mouse dá zoom, Ctrl+roda muda a opacidade, `0` volta a 100% e Esc fecha. Vários pins ao mesmo tempo.
+- Atalhos das ferramentas configuráveis em `settings.json` (`"hotkeys": { "dev.ocs.pick/pick": "Ctrl+Shift+X" }`; `""` desliga).
+
+### Corrigido
+- A comunicação entre as janelas e o app usava um caminho lento de reserva por causa da política de segurança do conteúdo; agora usa o canal direto (o frame da tela chega em ~70 ms em vez de ~4,6 s).
+
 ## [0.3.0] — 2026-12-12
 
 ### Adicionado

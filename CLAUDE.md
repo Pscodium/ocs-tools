@@ -29,7 +29,7 @@ Faz parte da família `ocs-` (ocs-screen, ocs-clipboard, ocs-ask). Pode reaprove
   - Motivos: os plugins oficiais cobrem quase toda a infraestrutura necessária (`updater`, `autostart`, `global-shortcut`, `single-instance`, `clipboard-manager`, `dialog`, `fs`, `shell`), a tray é nativa e as janelas podem ser criadas e destruídas sob demanda.
   - Webview: WebView2 no Windows (já vem no sistema), WebKit no macOS/Linux.
 - **Frontend:** Svelte 5 ou Solid com Vite. **Nada de React**, por causa do tamanho do bundle e do custo de montagem. CSS puro com variáveis, sem framework de UI pesado.
-- **Rust (backend):** `tokio` apenas onde for preciso (servidor do share). Outras crates: `xcap` (captura de tela), `netstat2` + `sysinfo` (portas e processos), `axum` (servidor do share), `qrcode`, `local-ip-address`, `serde`/`serde_json`.
+- **Rust (backend):** `tokio` apenas onde for preciso (servidor do share). Outras crates: captura de tela por GDI direto em `platform/` (sem `xcap`, ADR 0009), `netstat2` + `sysinfo` (portas e processos), `axum` (servidor do share), `qrcode`, `local-ip-address`, `serde`/`serde_json`.
 - **Plataforma prioritária:** Windows 10/11. O código deve ser escrito de forma portável, com o que for específico do sistema isolado em `src-tauri/src/platform/`. Suporte a macOS e Linux vem depois.
 
 > Se em algum momento a meta de RAM ficar inviável por causa da webview, a alternativa estudada é uma UI nativa em `egui`/`wgpu` só para os overlays (ruler, pick). Não migrar sem medir antes.
@@ -70,7 +70,7 @@ ocs-tools/
 2. O atalho da paleta (padrão `Ctrl+Alt+Space`, configurável em `settings.json`; ver ADR 0006) cria a janela da paleta, que lista as ferramentas do `registry`.
 3. Quando o usuário escolhe uma ferramenta, a janela ou overlay dela é criado. A paleta é destruída.
 4. Quando a ferramenta fecha, a janela é destruída e os recursos Rust associados (servidor, captura) são liberados (drop).
-5. Ferramentas também podem ter **atalho global próprio** (por exemplo `Ctrl+Shift+C` para o pick) e ser acionadas pela tray.
+5. Ferramentas também podem ter **atalho global próprio** (`hotkeys[].default` no manifest, sobrescrito por `settings.hotkeys`; ex.: `Ctrl+Alt+C` para o pick, ADR 0009) e ser acionadas pela tray.
 
 ---
 
@@ -138,7 +138,7 @@ meu-plugin/
 
 Notas por ferramenta:
 - **ports:** `netstat2` para os sockets; nome do processo e kill via Win32 em `platform/` (sem `sysinfo`, ADR 0008). Matar um processo de outro usuário pode exigir elevação; nesse caso, mostrar o erro com clareza em vez de pedir admin. Atualização só manual ou enquanto a janela está aberta, **nunca** em background.
-- **pick:** capturar o monitor uma única vez (`xcap`) e desenhar a lupa a partir desse frame congelado, o que é mais simples e barato que capturar ao vivo. Cuidar de DPI scaling e de múltiplos monitores (principal fonte de bugs).
+- **pick:** capturar o monitor uma única vez (GDI `BitBlt`, ADR 0009) e desenhar a lupa a partir desse frame congelado, o que é mais simples e barato que capturar ao vivo. Cuidar de DPI scaling e de múltiplos monitores (principal fonte de bugs).
 - **pin:** compartilha o **overlay de seleção de área** com o pick e o ruler. Fazer esse componente uma vez só (`ui/shared/region-select`). A imagem fica em memória enquanto o pin está aberto e é liberada ao fechar.
 - **share:** o `axum` sobe só quando há um arquivo compartilhado e cai ao fechar ou após um timeout configurável (padrão de 10 min). Usar um token aleatório na URL. O firewall do Windows vai pedir permissão na primeira execução; documentar isso. Detectar o IP da LAN certo quando houver várias interfaces (VPN da empresa!) e permitir escolher.
 - **ruler:** a v1 é manual (clique e arraste, mostrando largura e altura, com shift para travar o eixo). Auto-detecção de bordas fica para depois.
@@ -164,7 +164,7 @@ Cada etapa termina com medição em `docs/perf.md` e um commit/tag.
 1. ✅ **Distribuição primeiro:** CI com release no GitHub, updater funcionando de ponta a ponta (v0.1.0 → v0.1.1) e autostart.
 2. ✅ **Paleta + registry:** launcher com busca fuzzy simples nas ferramentas, atalhos globais configuráveis.
 3. ✅ **ocs-ports** (primeira ferramenta, valida o fluxo janela lazy → destruição).
-4. **Overlay de seleção compartilhado**, seguido de **ocs-pick** e **ocs-pin**.
+4. ✅ **Overlay de seleção compartilhado**, seguido de **ocs-pick** e **ocs-pin**.
 5. **ocs-share.**
 6. **ocs-ruler** (manual).
 7. **Sistema de plugins:** manifest, loader, permissões, `@ocs/sdk`, tela de plugins e um plugin de exemplo. Migrar as nativas para o mesmo registry, se ainda não estiverem.
