@@ -38,6 +38,7 @@ Princípio 6: **medir, não supor.** Toda etapa e toda release adicionam linhas 
 | 2026-12-11 | v0.1.0 | idle (após checagem do updater) | 2.4 | 3.7 | 0 | 1 |
 | 2026-12-12 | etapa 2 (build isolada) | idle com atalho global registrado, após checagem | 2.8 | 5.2 | 0.007 | 1 |
 | 2026-12-12 | etapa 2 (build isolada) | idle após 6 aberturas da paleta | 8.6 | 7.4 | 0 | 1 |
+| 2026-12-12 | v0.2.0 (build isolada) | idle (após checagem do updater) | 2.9 | 5 | 0 | 1 |
 
 > v0.1.1: mudança só no frontend da paleta (JS 50,5 → 34,9 KB); caminho de idle inalterado, sem nova medição de idle.
 
@@ -58,5 +59,6 @@ Princípio 6: **medir, não supor.** Toda etapa e toda release adicionam linhas 
 | 2026-12-11 | etapa 1 (updater + autostart + dialog) | 1.43 | — |
 | 2026-12-11 | v0.1.0 | 1.43 | — |
 | 2026-12-12 | v0.1.1 | 1.43 | — |
+| 2026-12-12 | v0.2.0 | 1.46 | — |
 
 Binário `ocs-tools.exe` de release: 3.2 MB na etapa 0, 4.0 MB na etapa 1 (profile release com `lto`, `opt-level = "s"`, `strip`, `panic = "abort"`).

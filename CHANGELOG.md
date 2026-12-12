@@ -4,6 +4,8 @@ Todas as mudanças relevantes do OCS Tools. Formato baseado em [Keep a Changelog
 
 ## [Não lançado]
 
+## [0.2.0] — 2026-12-12
+
 ### Adicionado
 - Atalho global `Ctrl+Alt+Space` para abrir e fechar a paleta, configurável em `settings.json` (o menu da bandeja mostra o atalho ativo).
 - Paleta com busca: digite parte do nome (sem precisar de acentos), navegue com as setas e execute com Enter ou clique.
@@ -12,6 +14,9 @@ Todas as mudanças relevantes do OCS Tools. Formato baseado em [Keep a Changelog
 ### Alterado
 - O atalho padrão deixou de ser `Alt+Space`, que conflita com o menu de janela do Windows. Configurações antigas são migradas automaticamente.
 - A paleta aparece imediatamente ao apertar o atalho, já com o fundo escuro, sem piscar em branco.
+
+### Corrigido
+- A atualização automática podia falhar com "403 Forbidden" ao baixar a nova versão em redes com muitos acessos ao GitHub.
 
 ## [0.1.1] — 2026-12-12
 
@@ -32,6 +37,7 @@ Primeira versão: a base do app em segundo plano, com atualização automática.
 - Opção "Iniciar com o Windows" no menu da bandeja (desligada por padrão).
 - Versão atual exibida no menu da bandeja.
 
-[Não lançado]: https://github.com/Pscodium/ocs-tools/compare/v0.1.1...HEAD
+[Não lançado]: https://github.com/Pscodium/ocs-tools/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/Pscodium/ocs-tools/compare/v0.1.1...v0.2.0
 [0.1.1]: https://github.com/Pscodium/ocs-tools/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/Pscodium/ocs-tools/releases/tag/v0.1.0
