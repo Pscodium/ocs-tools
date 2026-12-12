@@ -64,14 +64,31 @@ pub fn save(path: &Path, settings: &Settings) -> io::Result<()> {
     fs::rename(&tmp, path)
 }
 
-/// Estado gerenciado pelo Tauri. Os campos são lidos a partir da etapa 1/2.
-#[allow(dead_code)]
+/// Estado gerenciado pelo Tauri.
 pub struct SettingsState {
-    pub path: PathBuf,
-    pub current: Mutex<Settings>,
+    path: PathBuf,
+    current: Mutex<Settings>,
 }
 
 impl SettingsState {
+    pub fn get(&self) -> Settings {
+        self.current
+            .lock()
+            .unwrap_or_else(|e| e.into_inner())
+            .clone()
+    }
+
+    /// Altera em memória e grava no disco. Se a gravação falhar, a memória
+    /// volta ao valor anterior para não divergir do arquivo.
+    pub fn update(&self, change: impl FnOnce(&mut Settings)) -> io::Result<()> {
+        let mut guard = self.current.lock().unwrap_or_else(|e| e.into_inner());
+        let mut next = guard.clone();
+        change(&mut next);
+        save(&self.path, &next)?;
+        *guard = next;
+        Ok(())
+    }
+
     pub fn load(app: &AppHandle) -> Result<Self, Box<dyn std::error::Error>> {
         let path = app.path().app_config_dir()?.join(FILE_NAME);
         let (settings, outcome) = load_or_init(&path)?;
@@ -130,6 +147,18 @@ mod tests {
         assert_eq!(s, Settings::default());
         assert!(matches!(outcome, LoadOutcome::Invalid(_)));
         assert_eq!(fs::read_to_string(&path).unwrap(), "{ quebrado");
+    }
+
+    #[test]
+    fn state_update_persists() {
+        let path = temp_file();
+        let state = SettingsState {
+            path: path.clone(),
+            current: Mutex::new(Settings::default()),
+        };
+        state.update(|s| s.autostart = true).unwrap();
+        assert!(state.get().autostart);
+        assert!(load_or_init(&path).unwrap().0.autostart);
     }
 
     #[test]

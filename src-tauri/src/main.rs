@@ -12,10 +12,18 @@ fn main() {
         .plugin(tauri_plugin_single_instance::init(|app, argv, _cwd| {
             core::windows::handle_args(app, &argv, true);
         }))
+        .plugin(tauri_plugin_dialog::init())
+        .plugin(tauri_plugin_updater::Builder::new().build())
+        .plugin(tauri_plugin_autostart::init(
+            tauri_plugin_autostart::MacosLauncher::LaunchAgent,
+            None,
+        ))
         .setup(|app| {
             let settings = core::settings::SettingsState::load(app.handle())?;
             app.manage(settings);
+            core::autostart::sync(app.handle());
             core::tray::create(app.handle())?;
+            core::updater::schedule_startup_check(app.handle());
 
             let argv: Vec<String> = std::env::args().collect();
             core::windows::handle_args(app.handle(), &argv, false);

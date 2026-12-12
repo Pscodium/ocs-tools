@@ -16,6 +16,17 @@
       "csp": "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:"
     }
   },
+  "plugins": {
+    "updater": {
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDgyQTY2RDY4MTg0QUUzRTMKUldUajQwb1lhRzJtZ25zeHRFMzVtVnpIU3J3c0RZNzFwUmxJYWdncFlENXIyM3RCZS9ubFFVWkUK",
+      "endpoints": [
+        "https://github.com/Pscodium/ocs-tools/releases/latest/download/latest.json"
+      ],
+      "windows": {
+        "installMode": "passive"
+      }
+    }
+  },
   "bundle": {
     "active": true,
     "targets": ["nsis"],
