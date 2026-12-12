@@ -11,3 +11,5 @@ Antes de propor algo que contradiga uma decisão **Aceita**, ler o ADR e propor 
 | [0003](0003-nativas-usam-contrato-de-plugin.md) | Ferramentas nativas usam o mesmo contrato dos plugins | Aceita | 2026-12-11 |
 | [0004](0004-trim-working-set-ao-fechar.md) | Trim do working set quando a última janela é destruída | Aceita | 2026-12-11 |
 | [0005](0005-updater-tls-nativo-e-dialogos-nativos.md) | Updater com TLS do sistema e prompts em diálogo nativo | Aceita | 2026-12-11 |
+| [0006](0006-atalho-ctrl-alt-space-e-registry.md) | Atalho padrão Ctrl+Alt+Space, registry por manifest e comandos restritos à paleta | Aceita | 2026-12-12 |
+| [0007](0007-abertura-da-paleta-moldura-imediata.md) | Abertura da paleta: moldura imediata, conteúdo em ~330 ms | Aceita | 2026-12-12 |

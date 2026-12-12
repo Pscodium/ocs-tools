@@ -12,16 +12,19 @@ Procedimento de e2e: skill `e2e` (`.claude/skills/e2e/SKILL.md`).
 
 ## Setup e2e (Windows)
 1. `cargo install tauri-driver --locked`
-2. Descobrir a versão do WebView2:
-   `reg query "HKLM\SOFTWARE\WOW6432Node\Microsoft\EdgeUpdate\Clients\{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}" /v pv`
-3. Baixar o `msedgedriver` da mesma versão e colocar em `e2e/.bin/` ou no PATH.
-4. `pnpm -C e2e install`
-5. `pnpm e2e`
+2. `pnpm -C e2e install`
+3. `pnpm e2e` → gera a build isolada de debug (`tauri.isolated.conf.json`: identifier e binário próprios, roda ao lado do app instalado) e roda os specs. O `e2e/scripts/setup-driver.mjs` baixa sozinho o `msedgedriver` da mesma versão do WebView2 para `e2e/.bin/`.
+
+Cuidados aprendidos:
+- `pnpm -C e2e setup` roda o comando **embutido** do pnpm (mexe em PNPM_HOME/PATH). O script do driver se chama `driver`: `pnpm -C e2e run driver`.
+- O msedgedriver prefixa `--` em args soltos (`palette` vira `--palette`). Por isso o app aceita `--open=palette`.
+- Depois do Esc a webview some e a sessão do driver acaba: o teste de destruição é sempre o último do spec. A destruição é conferida contando processos `msedgewebview2.exe` filhos do app (`helpers/app.ts`).
+- Unit tests do frontend: `pnpm test:ui` (`node --test`, sem dependências).
 
 ## Cobertura e2e
 | Área | Spec | Abre | Ação principal | Destruição verificada | Status |
 |---|---|---|---|---|---|
-| smoke (paleta) | `specs/smoke.e2e.ts` | — | — | — | ⏳ etapa 2 |
+| paleta | `specs/palette.e2e.ts` | ✅ `--open=palette` | ✅ lista, busca fuzzy, setas, vazio | ✅ 0 processos WebView2 após Esc | ✅ 5/5 (2026-12-12) |
 | ports | `specs/ports.e2e.ts` | — | — | — | ⏳ etapa 3 |
 | pick | `specs/pick.e2e.ts` | — | — | — | ⏳ etapa 4 |
 | pin | `specs/pin.e2e.ts` | — | — | — | ⏳ etapa 4 |
@@ -43,6 +46,13 @@ Preencher conforme as ferramentas forem criadas. Rodar antes de cada release que
 - [x] Download sem 403: `latest.json` usa links públicos `github.com/.../releases/download/...` (bug da v0.1.1, corrigido em `fix-updater-urls.mjs`).
 - [ ] Checagem automática ~30 s após iniciar mostra o prompt sem interação.
 - [ ] "Iniciar com o Windows": marcar cria `OCS Tools` em `HKCU\Software\Microsoft\Windows\CurrentVersion\Run`; desmarcar remove; estado sobrevive a reinício do app.
+
+### Paleta — etapa 2
+- [ ] `Ctrl+Alt+Space` abre a paleta; apertar de novo fecha.
+- [ ] Clicar fora fecha a paleta (perde o foco).
+- [ ] Menu da tray mostra "Abrir paleta  Ctrl+Alt+Space".
+- [ ] Enter em "Abrir arquivo de configurações" abre o Explorer com o `settings.json` selecionado.
+- [ ] Atualizar da v0.1.x migra `"paletteHotkey": "Alt+Space"` para `Ctrl+Alt+Space` (`schema: 1`).
 
 ### Overlays (pick / ruler / pin) — etapa 4+
 - [ ] Monitor com escala 100%, 125% e 150%: coordenadas e lupa corretas.

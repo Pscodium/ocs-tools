@@ -16,7 +16,7 @@ Faz parte da família `ocs-` (ocs-screen, ocs-clipboard, ocs-ask). Pode reaprove
    - RAM em idle: **< 25 MB** (meta ideal < 15 MB).
    - Nenhuma janela ou webview viva enquanto nada estiver aberto.
 2. **Tudo é lazy.** Janelas, webviews, servidores, capturas de tela e plugins só existem enquanto estão em uso. Quando a janela fecha, os recursos são **destruídos**, não apenas escondidos. Qualquer exceção precisa ser justificada aqui.
-3. **Abrir rápido.** A paleta deve aparecer em menos de 150 ms depois do atalho. O tempo de cold start do binário deve ficar abaixo de 300 ms.
+3. **Abrir rápido.** A moldura da paleta deve aparecer em menos de 150 ms depois do atalho; o conteúdo pode levar até ~350 ms enquanto o WebView2 sobe do zero (ADR 0007). O tempo de cold start do binário deve ficar abaixo de 300 ms.
 4. **Binário pequeno.** A meta é um instalador com menos de 10 MB.
 5. **Toda feature nova precisa responder:** "isso custa alguma coisa quando o usuário não está usando?" Se a resposta for sim, a feature precisa ser redesenhada.
 6. **Medir e não supor.** Toda etapa termina com uma medição de RAM e CPU em idle, registrada em `docs/perf.md`.
@@ -67,7 +67,7 @@ ocs-tools/
 
 ### Fluxo
 1. O app sobe e cria **apenas** a tray e os atalhos globais. Nenhuma janela.
-2. O atalho da paleta (padrão `Alt+Space`, configurável) cria a janela da paleta, que lista as ferramentas do `registry`.
+2. O atalho da paleta (padrão `Ctrl+Alt+Space`, configurável em `settings.json`; ver ADR 0006) cria a janela da paleta, que lista as ferramentas do `registry`.
 3. Quando o usuário escolhe uma ferramenta, a janela ou overlay dela é criado. A paleta é destruída.
 4. Quando a ferramenta fecha, a janela é destruída e os recursos Rust associados (servidor, captura) são liberados (drop).
 5. Ferramentas também podem ter **atalho global próprio** (por exemplo `Ctrl+Shift+C` para o pick) e ser acionadas pela tray.
@@ -162,7 +162,7 @@ Cada etapa termina com medição em `docs/perf.md` e um commit/tag.
 
 0. ✅ **Esqueleto:** Tauri v2, tray, single-instance, settings.json, medição de baseline em idle.
 1. ✅ **Distribuição primeiro:** CI com release no GitHub, updater funcionando de ponta a ponta (v0.1.0 → v0.1.1) e autostart.
-2. **Paleta + registry:** launcher com busca fuzzy simples nas ferramentas, atalhos globais configuráveis.
+2. ✅ **Paleta + registry:** launcher com busca fuzzy simples nas ferramentas, atalhos globais configuráveis.
 3. **ocs-ports** (primeira ferramenta, valida o fluxo janela lazy → destruição).
 4. **Overlay de seleção compartilhado**, seguido de **ocs-pick** e **ocs-pin**.
 5. **ocs-share.**

@@ -9,34 +9,32 @@ Guia completo e estado da cobertura em `docs/testing.md`. Esta skill é o proced
 
 ## Stack
 - **tauri-driver** (`cargo install tauri-driver --locked`) como proxy WebDriver.
-- **msedgedriver** com a **mesma versão do WebView2** instalado (Windows). Versão do WebView2: `reg query "HKLM\SOFTWARE\WOW6432Node\Microsoft\EdgeUpdate\Clients\{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}" /v pv`. Baixar o driver correspondente e colocar no PATH ou em `e2e/.bin/` (ignorado no git).
+- **msedgedriver** com a **mesma versão do WebView2** instalado. `e2e/scripts/setup-driver.mjs` lê a versão no registro e baixa para `e2e/.bin/` (ignorado no git); roda sozinho antes dos testes. Manual: `pnpm -C e2e run driver` (**nunca** `pnpm -C e2e setup`: é um comando embutido do pnpm que mexe no PATH).
 - **WebdriverIO + Mocha** em `e2e/` (pacote próprio, devDependencies só ali — não entra no bundle do app).
 - macOS não é suportado pelo tauri-driver; e2e roda em Windows (local e CI).
 
 ## Estrutura (salvar sempre no projeto)
 ```
 e2e/
-├─ package.json          # scripts: "test": "wdio run wdio.conf.ts"
-├─ wdio.conf.ts          # sobe tauri-driver no onPrepare, mata no onComplete
-├─ helpers/              # app.ts (abrir ferramenta, contar janelas), selectors.ts
+├─ package.json          # "test": baixa driver + wdio run wdio.conf.ts
+├─ wdio.conf.ts          # sobe tauri-driver no beforeSession, mata app+driver no afterSession
+├─ scripts/setup-driver.mjs
+├─ helpers/app.ts        # APP_PATH, webviewProcessCount(), killApp()
 └─ specs/
-   ├─ smoke.e2e.ts       # app sobe, paleta abre, fecha e é destruída
+   ├─ palette.e2e.ts     # lista, busca, setas, vazio, Esc destrói
    └─ <tool>.e2e.ts      # um spec por ferramenta (ports, pick, pin, share, ruler, drop)
 ```
-Script na raiz: `pnpm e2e` → build debug + `pnpm -C e2e test`.
+Script na raiz: `pnpm e2e` → `pnpm build:isolated` (debug, `tauri.isolated.conf.json`: identifier `dev.ocs.tools.isolated`, binário `ocs-tools-isolated.exe`, roda ao lado do app instalado e com settings próprias) + `pnpm -C e2e test`.
 
 ## Requisitos no app (implementar se ainda não existir)
-1. **Abrir por argumento:** `ocs-tools.exe --open <palette|tool-id>`. O app sobe sem janela (só tray), e o WebDriver precisa de uma webview; o mesmo caminho serve o single-instance (segunda execução abre a paleta). No `wdio.conf.ts`: `'tauri:options': { application, args: ['--open', 'palette'] }`.
-2. **Comandos de inspeção só para teste**, atrás da feature cargo `e2e` (`#[cfg(feature = "e2e")]`), **nunca** no binário de release:
-   - `e2e_window_count` → número de janelas/webviews vivas.
-   - `e2e_resources` → recursos Rust ativos (servidor share, captura em memória).
-   Build de teste: `pnpm tauri build --debug --no-bundle -- --features e2e`.
+1. **Abrir por argumento:** `--open=<palette|tool-id>` (forma com `=`: o msedgedriver prefixa `--` em args soltos). O app sobe sem janela (só tray) e o WebDriver precisa de uma webview. No `wdio.conf.ts`: `'tauri:options': { application, args: ['--open=palette'] }`.
+2. **Destruição verificada por fora**: `webviewProcessCount()` conta processos `msedgewebview2.exe` filhos do app (0 = nenhuma webview viva). Depois que a última janela fecha a sessão do driver acaba, então o teste de destruição é sempre o **último** do spec. Para recursos Rust (servidor do share, captura), se precisar inspecionar por dentro, criar comandos só de teste atrás de uma feature cargo `e2e`, **nunca** no binário de release.
 3. Seletores estáveis via `data-testid` na UI. Nada de seletor por texto/CSS de layout.
 
 ## O que todo spec de ferramenta deve cobrir
 1. Abrir pela paleta (busca pelo nome → Enter) e pelo `--open <tool>`.
 2. Ação principal da ferramenta (ex.: ports lista ≥1 porta; share gera URL com token e QR).
-3. Fechar (Esc / botão) e **verificar destruição**: `e2e_window_count` volta ao estado base e `e2e_resources` fica vazio. Isso é o teste do princípio "tudo é lazy" — nunca pular.
+3. Fechar (Esc / botão) e **verificar destruição**: `webviewProcessCount()` volta a 0 (e recursos Rust liberados, quando houver). Isso é o teste do princípio "tudo é lazy" — nunca pular.
 4. Casos de erro relevantes com mensagem clara (ex.: matar processo sem permissão).
 
 Overlays (pick, ruler, região do pin) têm partes que o WebDriver não cobre bem (captura de tela, DPI, multi-monitor): automatizar o que der (abrir, Esc fecha, destruição) e manter o **checklist manual** em `docs/testing.md`.

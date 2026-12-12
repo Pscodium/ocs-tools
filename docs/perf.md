@@ -7,7 +7,8 @@ Princípio 6: **medir, não supor.** Toda etapa e toda release adicionam linhas 
 |---|---|---|
 | RAM idle (só tray, working set do processo + filhos) | < 25 MB | < 15 MB |
 | CPU idle | ~0% | 0% |
-| Atalho → paleta visível | < 150 ms | — |
+| Atalho → moldura da paleta visível | < 150 ms | — |
+| Atalho → conteúdo da paleta (WebView2 a frio) | ≤ ~350 ms (ADR 0007) | — |
 | Cold start do binário | < 300 ms | — |
 | Instalador | < 10 MB | — |
 
@@ -20,7 +21,7 @@ Princípio 6: **medir, não supor.** Toda etapa e toda release adicionam linhas 
    O script soma o processo principal e os filhos (WebView2) e imprime uma linha pronta para a tabela. Com tudo fechado, **"Procs" deve ser 1** — mais que isso indica webview viva.
 3. **Com ferramenta aberta:** `-Note "ports aberto"` (informativo, não tem meta).
 4. **Instalador:** tamanho do arquivo em `src-tauri/target/release/bundle/nsis/`.
-5. **Abertura da paleta / cold start:** (método a definir na etapa 2 — provavelmente timestamp no atalho vs. evento `DOMContentLoaded` logado).
+5. **Abertura da paleta:** rodar com `OCS_PERF=1` no ambiente. Cada abertura grava em `%LOCALAPPDATA%\<identifier>\logs\perf.log` o tempo desde o pedido de abertura até `window-built` (WebView2 criado), `page-started` e `palette` (página carregada e janela visível). Para medir lado a lado com o app instalado, usar a build isolada: `pnpm tauri build --no-bundle --config src-tauri/tauri.isolated.conf.json` (identifier `dev.ocs.tools.isolated`, binário `ocs-tools-isolated.exe`, `-Name ocs-tools-isolated` no `measure-idle.ps1`).
 
 ## Medições
 | Data | Versão | Cenário | Working set (MB) | Private (MB) | CPU (%) | Procs |
@@ -35,10 +36,20 @@ Princípio 6: **medir, não supor.** Toda etapa e toda release adicionam linhas 
 | 2026-12-11 | etapa 1 (com trim pós-check) | idle após checagem do updater | 2.5 | 3.7 | 0 | 1 |
 | 2026-12-11 | etapa 1 | idle após fechar paleta | 8.7 | 5.8 | 0 | 1 |
 | 2026-12-11 | v0.1.0 | idle (após checagem do updater) | 2.4 | 3.7 | 0 | 1 |
+| 2026-12-12 | etapa 2 (build isolada) | idle com atalho global registrado, após checagem | 2.8 | 5.2 | 0.007 | 1 |
+| 2026-12-12 | etapa 2 (build isolada) | idle após 6 aberturas da paleta | 8.6 | 7.4 | 0 | 1 |
 
 > v0.1.1: mudança só no frontend da paleta (JS 50,5 → 34,9 KB); caminho de idle inalterado, sem nova medição de idle.
 
 > Working set com a paleta aberta soma páginas compartilhadas dos 6 processos WebView2 (superestima). O que importa é voltar a 1 processo ao fechar.
+
+## Abertura da paleta (meta < 150 ms)
+| Data | Versão | moldura visível (ms) | window-built (ms) | page-started (ms) | conteúdo (ms) | Observação |
+|---|---|---|---|---|---|---|
+| 2026-12-12 | etapa 2, janela nasce invisível | 323–374 | 284–341 | 294–352 | 319–380 | ~300 ms são o WebView2 subindo do zero dentro do `build()`; a página leva ~25–35 ms. Fora da meta. |
+| 2026-12-12 | etapa 2, janela nasce visível (ADR 0007) | **5–12** | 293–320 | 305–330 | 325–349 | Moldura escura imediata, sem flash branco (amostragem de pixel). Conteúdo igual. |
+
+"Moldura visível" foi medido com uma thread temporária consultando `IsWindowVisible` (experimento, fora do código); o resto vem do `perf.log`.
 
 ## Tamanho do instalador
 | Data | Versão | NSIS (MB) | MSI (MB) |
