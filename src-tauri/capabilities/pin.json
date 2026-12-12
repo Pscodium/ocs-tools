@@ -1,0 +1,16 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "tool-pin",
+  "description": "ocs-pin: overlay de seleção (tool:dev_ocs_pin) e janelas fixadas (tool:dev_ocs_pin:N). O backend confere as permissions do manifest (api::require).",
+  "windows": ["tool:dev_ocs_pin", "tool:dev_ocs_pin:*"],
+  "permissions": [
+    "core:window:allow-close",
+    "core:window:allow-show",
+    "core:window:allow-set-focus",
+    "core:window:allow-set-size",
+    "core:window:allow-start-dragging",
+    "allow-screen-frame",
+    "allow-pin-create",
+    "allow-pin-image"
+  ]
+}

@@ -57,3 +57,41 @@ pub fn kill_process(pid: u32) -> Result<(), KillError> {
         Err(KillError::Other("ainda não suportado neste SO".into()))
     }
 }
+
+/// Pixels RGBA (alpha sempre 255) de uma área da tela, em pixels físicos.
+pub struct Frame {
+    pub width: u32,
+    pub height: u32,
+    pub rgba: Vec<u8>,
+}
+
+/// Captura uma área da tela uma única vez (coordenadas físicas da área de
+/// trabalho virtual). Chamado só quando um overlay abre.
+pub fn capture_screen(x: i32, y: i32, width: u32, height: u32) -> io::Result<Frame> {
+    #[cfg(windows)]
+    return windows::capture_screen(x, y, width, height);
+
+    #[cfg(not(windows))]
+    {
+        let _ = (x, y, width, height);
+        Err(io::Error::new(
+            io::ErrorKind::Unsupported,
+            "ainda não suportado neste SO",
+        ))
+    }
+}
+
+/// Coloca texto na área de transferência.
+pub fn set_clipboard_text(text: &str) -> io::Result<()> {
+    #[cfg(windows)]
+    return windows::set_clipboard_text(text);
+
+    #[cfg(not(windows))]
+    {
+        let _ = text;
+        Err(io::Error::new(
+            io::ErrorKind::Unsupported,
+            "ainda não suportado neste SO",
+        ))
+    }
+}

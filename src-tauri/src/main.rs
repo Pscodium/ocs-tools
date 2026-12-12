@@ -26,7 +26,15 @@ fn main() {
             core::palette::run_command,
             tools::ports::ports_list,
             tools::ports::ports_kill,
+            tools::pin::pin_create,
+            tools::pin::pin_image,
+            api::screen::screen_frame,
+            api::clipboard::clipboard_write_text,
+            api::storage::storage_get,
+            api::storage::storage_set,
         ])
+        .manage(api::screen::Captures::default())
+        .manage(tools::pin::Pins::default())
         .setup(|app| {
             let settings = core::settings::SettingsState::load(app.handle())?;
             app.manage(settings);

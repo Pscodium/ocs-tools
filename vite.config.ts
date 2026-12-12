@@ -17,6 +17,9 @@ export default defineConfig({
       input: {
         palette: resolve(import.meta.dirname, "ui/palette/index.html"),
         ports: resolve(import.meta.dirname, "ui/tools/ports/index.html"),
+        pick: resolve(import.meta.dirname, "ui/tools/pick/index.html"),
+        pin: resolve(import.meta.dirname, "ui/tools/pin/index.html"),
+        pinView: resolve(import.meta.dirname, "ui/tools/pin/view.html"),
       },
     },
   },

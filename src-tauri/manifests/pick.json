@@ -1,0 +1,9 @@
+{
+  "id": "dev.ocs.pick",
+  "name": "Conta-gotas",
+  "version": "1.0.0",
+  "description": "Pega a cor de qualquer ponto da tela e copia em HEX, RGB ou HSL",
+  "commands": [{ "id": "pick", "title": "Pegar cor da tela", "mode": "overlay" }],
+  "hotkeys": [{ "command": "pick", "default": "Ctrl+Alt+C" }],
+  "permissions": ["screen:capture", "clipboard:write", "storage"]
+}

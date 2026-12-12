@@ -44,18 +44,27 @@ pub async fn run_command(
         .find(&tool_id, &command_id)
         .ok_or_else(|| format!("comando desconhecido: {tool_id}/{command_id}"))?;
 
-    let result = match (tool_id.as_str(), cmd.mode) {
-        (CORE_TOOL, _) => run_core(&app, &command_id),
-        // A ferramenta abre antes da paleta fechar: assim a paleta não é a
-        // "última janela" e o trim de memória não roda no meio da abertura.
-        (_, Mode::View) => windows::open_tool(&app, tool, cmd),
-        (_, Mode::NoView | Mode::Overlay) => Err(format!(
-            "modo de '{tool_id}/{command_id}' ainda não suportado"
-        )),
-    };
+    if tool_id == CORE_TOOL {
+        let result = run_core(&app, &command_id);
+        let _ = window.close();
+        return result;
+    }
+    if cmd.mode == Mode::Overlay {
+        // O overlay captura a tela: a paleta precisa sumir antes, inclusive a
+        // animação de saída do DWM, senão aparece congelada no frame.
+        let _ = window.close();
+        std::thread::sleep(PALETTE_FADE);
+        return windows::launch(&app, tool, cmd);
+    }
+    // A janela abre antes da paleta fechar: assim a paleta não é a
+    // "última janela" e o trim de memória não roda no meio da abertura.
+    let result = windows::launch(&app, tool, cmd);
     let _ = window.close();
     result
 }
+
+/// Tempo para a paleta sair da tela antes de uma captura.
+const PALETTE_FADE: std::time::Duration = std::time::Duration::from_millis(150);
 
 fn run_core(app: &AppHandle, command_id: &str) -> Result<(), String> {
     match command_id {

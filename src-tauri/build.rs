@@ -7,6 +7,12 @@ fn main() {
             "run_command",
             "ports_list",
             "ports_kill",
+            "pin_create",
+            "pin_image",
+            "screen_frame",
+            "clipboard_write_text",
+            "storage_get",
+            "storage_set",
         ]),
     ))
     .expect("falha no tauri-build");

@@ -1,0 +1,9 @@
+{
+  "id": "dev.ocs.pin",
+  "name": "Fixar na tela",
+  "version": "1.0.0",
+  "description": "Seleciona uma área da tela e a mantém flutuando por cima das janelas",
+  "commands": [{ "id": "pin", "title": "Fixar área da tela", "mode": "overlay" }],
+  "hotkeys": [{ "command": "pin", "default": "Ctrl+Alt+P" }],
+  "permissions": ["screen:capture", "window"]
+}

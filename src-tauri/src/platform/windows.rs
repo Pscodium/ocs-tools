@@ -2,7 +2,7 @@ use std::{
     collections::HashMap, io, os::windows::process::CommandExt, path::Path, process::Command,
 };
 
-use super::KillError;
+use super::{Frame, KillError};
 
 /// `explorer /select,"<caminho>"`. `raw_arg` porque o explorer não entende o
 /// quoting padrão do Rust quando o caminho tem espaços.
@@ -25,6 +25,75 @@ extern "system" {
     fn TerminateProcess(process: isize, exit_code: u32) -> i32;
     fn CloseHandle(handle: isize) -> i32;
     fn WaitForSingleObject(handle: isize, millis: u32) -> u32;
+    fn GlobalAlloc(flags: u32, bytes: usize) -> isize;
+    fn GlobalLock(mem: isize) -> *mut u16;
+    fn GlobalUnlock(mem: isize) -> i32;
+    fn GlobalFree(mem: isize) -> isize;
+}
+
+#[link(name = "user32")]
+extern "system" {
+    fn GetDC(hwnd: isize) -> isize;
+    fn ReleaseDC(hwnd: isize, hdc: isize) -> i32;
+    fn OpenClipboard(hwnd: isize) -> i32;
+    fn CloseClipboard() -> i32;
+    fn EmptyClipboard() -> i32;
+    fn SetClipboardData(format: u32, mem: isize) -> isize;
+}
+
+#[link(name = "gdi32")]
+extern "system" {
+    fn CreateCompatibleDC(hdc: isize) -> isize;
+    fn CreateCompatibleBitmap(hdc: isize, width: i32, height: i32) -> isize;
+    fn SelectObject(hdc: isize, object: isize) -> isize;
+    #[allow(clippy::too_many_arguments)]
+    fn BitBlt(
+        dst: isize,
+        x: i32,
+        y: i32,
+        width: i32,
+        height: i32,
+        src: isize,
+        src_x: i32,
+        src_y: i32,
+        rop: u32,
+    ) -> i32;
+    fn GetDIBits(
+        hdc: isize,
+        bitmap: isize,
+        start: u32,
+        lines: u32,
+        bits: *mut u8,
+        info: *mut BitmapInfo,
+        usage: u32,
+    ) -> i32;
+    fn DeleteObject(object: isize) -> i32;
+    fn DeleteDC(hdc: isize) -> i32;
+}
+
+const SRCCOPY: u32 = 0x00CC_0020;
+/// Inclui janelas em camadas (transparentes) na captura.
+const CAPTUREBLT: u32 = 0x4000_0000;
+const DIB_RGB_COLORS: u32 = 0;
+const BI_RGB: u32 = 0;
+const CF_UNICODETEXT: u32 = 13;
+const GMEM_MOVEABLE: u32 = 0x0002;
+
+/// `BITMAPINFO` com `BITMAPINFOHEADER` (wingdi.h).
+#[repr(C)]
+struct BitmapInfo {
+    size: u32,
+    width: i32,
+    height: i32,
+    planes: u16,
+    bit_count: u16,
+    compression: u32,
+    size_image: u32,
+    x_pels_per_meter: i32,
+    y_pels_per_meter: i32,
+    clr_used: u32,
+    clr_important: u32,
+    colors: [u32; 1],
 }
 
 const TH32CS_SNAPPROCESS: u32 = 0x2;
@@ -121,6 +190,126 @@ pub fn trim_working_set() {
     }
 }
 
+/// BitBlt da tela para um bitmap em memória e leitura dos pixels. O app é
+/// per-monitor DPI aware (tao), então as coordenadas são pixels físicos.
+pub fn capture_screen(x: i32, y: i32, width: u32, height: u32) -> io::Result<Frame> {
+    let (w, h) = (width as i32, height as i32);
+    if w <= 0 || h <= 0 {
+        return Err(io::Error::new(io::ErrorKind::InvalidInput, "área vazia"));
+    }
+    let gdi_err = |what: &str| io::Error::other(format!("{what} falhou"));
+
+    // SAFETY: handles GDI criados aqui e liberados no fim, em qualquer caminho.
+    // `buf` tem exatamente w*h*4 bytes, o que GetDIBits escreve para 32 bpp.
+    unsafe {
+        let screen = GetDC(0);
+        if screen == 0 {
+            return Err(gdi_err("GetDC"));
+        }
+        let mem = CreateCompatibleDC(screen);
+        let bitmap = CreateCompatibleBitmap(screen, w, h);
+        let result = if mem == 0 || bitmap == 0 {
+            Err(gdi_err("CreateCompatibleBitmap"))
+        } else {
+            let old = SelectObject(mem, bitmap);
+            let copied = BitBlt(mem, 0, 0, w, h, screen, x, y, SRCCOPY | CAPTUREBLT) != 0;
+            // GetDIBits exige o bitmap fora de qualquer DC.
+            SelectObject(mem, old);
+            if copied {
+                let mut info: BitmapInfo = std::mem::zeroed();
+                info.size = (std::mem::size_of::<BitmapInfo>() - 4) as u32;
+                info.width = w;
+                info.height = -h; // negativo = linhas de cima para baixo
+                info.planes = 1;
+                info.bit_count = 32;
+                info.compression = BI_RGB;
+                let mut buf = vec![0u8; width as usize * height as usize * 4];
+                let lines = GetDIBits(
+                    mem,
+                    bitmap,
+                    0,
+                    height,
+                    buf.as_mut_ptr(),
+                    &mut info,
+                    DIB_RGB_COLORS,
+                );
+                if lines == h {
+                    for px in buf.chunks_exact_mut(4) {
+                        px.swap(0, 2); // BGRA → RGBA
+                        px[3] = 255;
+                    }
+                    Ok(Frame {
+                        width,
+                        height,
+                        rgba: buf,
+                    })
+                } else {
+                    Err(gdi_err("GetDIBits"))
+                }
+            } else {
+                Err(gdi_err("BitBlt"))
+            }
+        };
+        if bitmap != 0 {
+            DeleteObject(bitmap);
+        }
+        if mem != 0 {
+            DeleteDC(mem);
+        }
+        ReleaseDC(0, screen);
+        result
+    }
+}
+
+/// `CF_UNICODETEXT`. Outro app pode estar com o clipboard aberto: tenta por ~100 ms.
+pub fn set_clipboard_text(text: &str) -> io::Result<()> {
+    let wide: Vec<u16> = text.encode_utf16().chain(std::iter::once(0)).collect();
+    let mut opened = false;
+    for _ in 0..10 {
+        // SAFETY: sem janela dona (0); fechado no fim.
+        if unsafe { OpenClipboard(0) } != 0 {
+            opened = true;
+            break;
+        }
+        std::thread::sleep(std::time::Duration::from_millis(10));
+    }
+    if !opened {
+        return Err(io::Error::last_os_error());
+    }
+    // SAFETY: memória global alocada com o tamanho de `wide`; depois do
+    // SetClipboardData bem-sucedido ela passa a ser do sistema.
+    let result = unsafe {
+        if EmptyClipboard() == 0 {
+            Err(io::Error::last_os_error())
+        } else {
+            let mem = GlobalAlloc(GMEM_MOVEABLE, wide.len() * 2);
+            if mem == 0 {
+                Err(io::Error::last_os_error())
+            } else {
+                let ptr = GlobalLock(mem);
+                if ptr.is_null() {
+                    let err = io::Error::last_os_error();
+                    GlobalFree(mem);
+                    Err(err)
+                } else {
+                    std::ptr::copy_nonoverlapping(wide.as_ptr(), ptr, wide.len());
+                    GlobalUnlock(mem);
+                    if SetClipboardData(CF_UNICODETEXT, mem) == 0 {
+                        let err = io::Error::last_os_error();
+                        GlobalFree(mem);
+                        Err(err)
+                    } else {
+                        Ok(())
+                    }
+                }
+            }
+        }
+    };
+    // SAFETY: aberto acima.
+    unsafe { CloseClipboard() };
+    result
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -132,6 +321,19 @@ mod tests {
             .get(&std::process::id())
             .expect("processo atual na lista");
         assert!(me.to_lowercase().ends_with(".exe"), "{me}");
+    }
+
+    #[test]
+    fn captures_screen_area_as_opaque_rgba() {
+        let frame = capture_screen(0, 0, 16, 8).unwrap();
+        assert_eq!((frame.width, frame.height), (16, 8));
+        assert_eq!(frame.rgba.len(), 16 * 8 * 4);
+        assert!(frame.rgba.chunks_exact(4).all(|px| px[3] == 255));
+    }
+
+    #[test]
+    fn capture_rejects_empty_area() {
+        assert!(capture_screen(0, 0, 0, 10).is_err());
     }
 
     #[test]

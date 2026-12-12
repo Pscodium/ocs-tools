@@ -204,6 +204,8 @@ pub struct Registry {
 const BUILTIN_MANIFESTS: &[&str] = &[
     include_str!("../../manifests/core.json"),
     include_str!("../../manifests/ports.json"),
+    include_str!("../../manifests/pick.json"),
+    include_str!("../../manifests/pin.json"),
 ];
 
 impl Registry {
@@ -234,6 +236,16 @@ impl Registry {
         let tool = self.tool(tool_id)?;
         let cmd = tool.manifest.commands.iter().find(|c| c.id == command_id)?;
         Some((tool, cmd))
+    }
+
+    /// Atalhos declarados nos manifests, com o id da ferramenta.
+    pub fn hotkeys(&self) -> impl Iterator<Item = (&str, &HotkeySpec)> {
+        self.tools.iter().flat_map(|t| {
+            t.manifest
+                .hotkeys
+                .iter()
+                .map(move |h| (t.manifest.id.as_str(), h))
+        })
     }
 
     pub fn entries(&self) -> Vec<PaletteEntry> {

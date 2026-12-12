@@ -7,13 +7,21 @@ use std::sync::{
 };
 
 use tauri::{
-    webview::PageLoadEvent, window::Color, AppHandle, Manager, WebviewUrl, WebviewWindowBuilder,
-    WindowEvent,
+    webview::PageLoadEvent, window::Color, AppHandle, Manager, Monitor, PhysicalPosition,
+    PhysicalSize, WebviewUrl, WebviewWindow, WebviewWindowBuilder, WindowEvent,
 };
 
 use super::{
     perf,
     registry::{CommandSpec, Mode, Registry, Tool},
+};
+use crate::{
+    api::{
+        self,
+        screen::{Capture, Captures},
+    },
+    platform,
+    tools::pin::Pins,
 };
 
 pub const PALETTE: &str = "palette";
@@ -26,10 +34,11 @@ pub fn tool_label(tool_id: &str) -> String {
     format!("{TOOL_PREFIX}{}", tool_id.replace('.', "_"))
 }
 
+/// Aceita sufixo de instância (`tool:dev_ocs_pin:3`): várias janelas da mesma ferramenta.
 pub fn tool_id_from_label(label: &str) -> Option<String> {
-    label
-        .strip_prefix(TOOL_PREFIX)
-        .map(|id| id.replace('_', "."))
+    let rest = label.strip_prefix(TOOL_PREFIX)?;
+    let id = rest.split(':').next().unwrap_or(rest);
+    Some(id.replace('_', "."))
 }
 
 /// Trata `--open <alvo>` da linha de comando (primeira execução ou repassado
@@ -125,7 +134,7 @@ pub fn open_palette(app: &AppHandle) {
     }
 }
 
-/// `--open <tool-id>`: abre o primeiro comando com janela da ferramenta.
+/// `--open <tool-id>`: abre o primeiro comando com janela ou overlay da ferramenta.
 fn open_tool_by_id(app: &AppHandle, tool_id: &str) -> Result<(), String> {
     let registry = app.state::<Registry>();
     let tool = registry.tool(tool_id).ok_or("ferramenta desconhecida")?;
@@ -133,9 +142,21 @@ fn open_tool_by_id(app: &AppHandle, tool_id: &str) -> Result<(), String> {
         .manifest
         .commands
         .iter()
-        .find(|c| c.mode == Mode::View)
+        .find(|c| matches!(c.mode, Mode::View | Mode::Overlay))
         .ok_or("ferramenta sem comando com janela")?;
-    open_tool(app, tool, cmd)
+    launch(app, tool, cmd)
+}
+
+/// Executa um comando de ferramenta (paleta, atalho global ou `--open`).
+pub fn launch(app: &AppHandle, tool: &Tool, cmd: &CommandSpec) -> Result<(), String> {
+    match cmd.mode {
+        Mode::View => open_tool(app, tool, cmd),
+        Mode::Overlay => open_overlay(app, tool),
+        Mode::NoView => Err(format!(
+            "modo no-view de '{}/{}' ainda não suportado",
+            tool.manifest.id, cmd.id
+        )),
+    }
 }
 
 /// Janela de uma ferramenta nativa: `ui/tools/<último segmento do id>/index.html`.
@@ -163,6 +184,119 @@ pub fn open_tool(app: &AppHandle, tool: &Tool, cmd: &CommandSpec) -> Result<(), 
     let handle = app.clone();
     window.on_window_event(move |event| {
         if let WindowEvent::Destroyed = event {
+            on_destroyed(&handle, &label);
+        }
+    });
+    Ok(())
+}
+
+/// Janela sem moldura, invisível, posicionada e dimensionada em pixels físicos.
+/// O JS mostra a janela (`showSelf`) depois de desenhar a imagem: nada de flash.
+fn hidden_popup(
+    app: &AppHandle,
+    label: &str,
+    url: String,
+    title: &str,
+    position: (i32, i32),
+    size: (u32, u32),
+    transparent: bool,
+) -> Result<WebviewWindow, String> {
+    let window = WebviewWindowBuilder::new(app, label, WebviewUrl::App(url.into()))
+        .title(title)
+        .decorations(false)
+        .resizable(false)
+        .always_on_top(true)
+        .skip_taskbar(true)
+        .shadow(false)
+        .transparent(transparent)
+        .background_color(if transparent {
+            Color(0, 0, 0, 0)
+        } else {
+            BACKGROUND
+        })
+        .visible(false)
+        .build()
+        .map_err(|e| format!("falha ao abrir '{title}': {e}"))?;
+    // Posição antes do tamanho: ao mudar de monitor o fator de escala muda.
+    let _ = window.set_position(PhysicalPosition::new(position.0, position.1));
+    let _ = window.set_size(PhysicalSize::new(size.0, size.1));
+    Ok(window)
+}
+
+fn monitor_under_cursor(app: &AppHandle) -> Result<Monitor, String> {
+    let cursor = app.cursor_position().map_err(|e| e.to_string())?;
+    app.monitor_from_point(cursor.x, cursor.y)
+        .ok()
+        .flatten()
+        .or_else(|| app.primary_monitor().ok().flatten())
+        .ok_or_else(|| "nenhum monitor encontrado".into())
+}
+
+/// Overlay de tela cheia sobre o monitor do cursor, com o frame congelado
+/// capturado antes de a janela existir. Um overlay por vez; o frame é liberado
+/// quando a janela é destruída (ADR 0009).
+pub fn open_overlay(app: &AppHandle, tool: &Tool) -> Result<(), String> {
+    api::check(&tool.manifest, "screen:capture")?;
+    let captures = app.state::<Captures>();
+    if !captures.is_empty() {
+        return Ok(());
+    }
+    let label = tool_label(&tool.manifest.id);
+    let monitor = monitor_under_cursor(app)?;
+    let (pos, size) = (*monitor.position(), *monitor.size());
+    let frame = platform::capture_screen(pos.x, pos.y, size.width, size.height)
+        .map_err(|e| format!("falha ao capturar a tela: {e}"))?;
+    captures.insert(
+        label.clone(),
+        Capture {
+            origin: (pos.x, pos.y),
+            frame,
+        },
+    );
+
+    let slug = tool.manifest.id.rsplit('.').next().unwrap_or_default();
+    let window = hidden_popup(
+        app,
+        &label,
+        format!("tools/{slug}/index.html"),
+        &tool.manifest.name,
+        (pos.x, pos.y),
+        (size.width, size.height),
+        false,
+    )
+    .inspect_err(|_| captures.remove(&label))?;
+
+    let handle = app.clone();
+    window.on_window_event(move |event| {
+        if let WindowEvent::Destroyed = event {
+            handle.state::<Captures>().remove(&label);
+            on_destroyed(&handle, &label);
+        }
+    });
+    Ok(())
+}
+
+/// Janela flutuante de um pin, exatamente sobre a área recortada.
+pub fn open_pin(
+    app: &AppHandle,
+    label: &str,
+    position: (i32, i32),
+    size: (u32, u32),
+) -> Result<(), String> {
+    let window = hidden_popup(
+        app,
+        label,
+        "tools/pin/view.html".into(),
+        "Pin",
+        position,
+        size,
+        true,
+    )?;
+    let handle = app.clone();
+    let label = label.to_string();
+    window.on_window_event(move |event| {
+        if let WindowEvent::Destroyed = event {
+            handle.state::<Pins>().remove(&label);
             on_destroyed(&handle, &label);
         }
     });
@@ -203,6 +337,10 @@ mod tests {
             Some("dev.ocs.ports")
         );
         assert_eq!(super::tool_id_from_label("palette"), None);
+        assert_eq!(
+            super::tool_id_from_label("tool:dev_ocs_pin:3").as_deref(),
+            Some("dev.ocs.pin")
+        );
     }
 
     #[test]

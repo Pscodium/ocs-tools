@@ -17,3 +17,10 @@ export function currentLabel(): string {
 export function closeSelf(): Promise<void> {
   return invoke("plugin:window|close", { label: currentLabel() });
 }
+
+/** Mostra e foca a janela atual (overlays e pins nascem invisíveis). */
+export async function showSelf(): Promise<void> {
+  const label = currentLabel();
+  await invoke("plugin:window|show", { label });
+  await invoke("plugin:window|set_focus", { label });
+}

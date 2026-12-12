@@ -2,6 +2,7 @@
 
 use serde::{Deserialize, Serialize};
 use std::{
+    collections::BTreeMap,
     fs, io,
     path::{Path, PathBuf},
     sync::Mutex,
@@ -26,6 +27,9 @@ pub struct Settings {
     pub palette_hotkey: String,
     /// Iniciar com o sistema. Desligado por padrão.
     pub autostart: bool,
+    /// Atalhos de ferramentas: `"<tool-id>/<command-id>": "Ctrl+Alt+C"`.
+    /// Ausente = padrão do manifest; `""` = desligado.
+    pub hotkeys: BTreeMap<String, String>,
 }
 
 impl Default for Settings {
@@ -34,6 +38,7 @@ impl Default for Settings {
             schema: SCHEMA,
             palette_hotkey: DEFAULT_PALETTE_HOTKEY.into(),
             autostart: false,
+            hotkeys: BTreeMap::new(),
         }
     }
 }
@@ -232,6 +237,7 @@ mod tests {
             schema: SCHEMA,
             palette_hotkey: "Ctrl+Space".into(),
             autostart: true,
+            hotkeys: BTreeMap::from([("dev.ocs.pick/pick".into(), String::new())]),
         };
         save(&path, &s).unwrap();
         assert_eq!(load_or_init(&path).unwrap(), (s, LoadOutcome::Loaded));
