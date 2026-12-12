@@ -72,3 +72,9 @@ jobs:
           prerelease: false
           uploadUpdaterJson: true
           updaterJsonPreferNsis: true
+
+      # Draft sai com URLs da API (rate limit 60 req/h por IP → 403 no updater).
+      - name: latest.json com links públicos
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: node scripts/fix-updater-urls.mjs ${{ github.ref_name }}

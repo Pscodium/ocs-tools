@@ -79,6 +79,7 @@ git push origin master && git push origin vX.Y.Z
 gh run watch $(gh run list --workflow release.yml --limit 1 --json databaseId -q '.[0].databaseId')
 ```
 Depois do CI verde:
+- Conferir que as URLs do `latest.json` são `https://github.com/.../releases/download/...` e **não** `api.github.com` (rate limit → 403 no updater). Se não forem: `node scripts/fix-updater-urls.mjs vX.Y.Z`.
 - `gh release view vX.Y.Z` → título deve ser **OCS Tools vX.Y.Z**, corpo = seção do CHANGELOG (o CI extrai com `scripts/changelog-section.mjs`), assets: instalador, `.sig` e `latest.json`.
 - A release sai como **draft** pelo CI; publicar (`gh release edit vX.Y.Z --draft=false`) só após confirmação do usuário. Só depois de publicada o updater dos usuários enxerga a versão.
 

@@ -17,6 +17,7 @@ Checklist executável: skill `release` (`.claude/skills/release/SKILL.md`). Aqui
 Detalhes do `release.yml`:
 - Notas: `node scripts/changelog-section.mjs vX.Y.Z` (falha se a seção não existir ou estiver vazia).
 - `createUpdaterArtifacts` vem de `src-tauri/tauri.release.conf.json` (passado com `--config`), então o `pnpm tauri build` local não precisa da chave privada.
+- Release draft sai do `tauri-action` com URLs da API (`api.github.com/.../assets/<id>`) no `latest.json`. Elas caem no rate limit de 60 req/h por IP sem autenticação e o updater recebe **403** (aconteceu na v0.1.1). O passo `scripts/fix-updater-urls.mjs` troca pelas URLs públicas `github.com/.../releases/download/...`, que valem depois de publicar. Para corrigir uma release manualmente: `node scripts/fix-updater-urls.mjs vX.Y.Z`.
 - A release sai como draft. O endpoint `releases/latest/download/latest.json` só enxerga releases **publicadas**, então os usuários só recebem a atualização depois de publicar (`gh release edit vX.Y.Z --draft=false`).
 
 ## Updater
