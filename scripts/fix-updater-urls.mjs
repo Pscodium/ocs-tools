@@ -20,9 +20,17 @@ if (!tag) {
 
 const gh = (...args) => execFileSync("gh", args, { encoding: "utf8" });
 
+// Monta a URL pela tag: em draft o `url` do asset vem como `.../download/untagged-<hash>/...`,
+// que deixa de existir quando a release é publicada.
+const repo =
+  process.env.GITHUB_REPOSITORY ??
+  gh("repo", "view", "--json", "nameWithOwner", "-q", ".nameWithOwner").trim();
+const publicUrl = (name) =>
+  `https://github.com/${repo}/releases/download/${tag}/${encodeURIComponent(name)}`;
+
 const { assets } = JSON.parse(gh("release", "view", tag, "--json", "assets"));
-const publicUrlByApiUrl = new Map(assets.map((a) => [a.apiUrl, a.url]));
-const publicUrlByName = new Map(assets.map((a) => [a.name, a.url]));
+const publicUrlByApiUrl = new Map(assets.map((a) => [a.apiUrl, publicUrl(a.name)]));
+const publicUrlByName = new Map(assets.map((a) => [a.name, publicUrl(a.name)]));
 
 const dir = mkdtempSync(join(tmpdir(), "ocs-latest-"));
 const file = join(dir, "latest.json");
