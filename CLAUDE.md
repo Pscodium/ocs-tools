@@ -29,7 +29,7 @@ Faz parte da família `ocs-` (ocs-screen, ocs-clipboard, ocs-ask). Pode reaprove
   - Motivos: os plugins oficiais cobrem quase toda a infraestrutura necessária (`updater`, `autostart`, `global-shortcut`, `single-instance`, `clipboard-manager`, `dialog`, `fs`, `shell`), a tray é nativa e as janelas podem ser criadas e destruídas sob demanda.
   - Webview: WebView2 no Windows (já vem no sistema), WebKit no macOS/Linux.
 - **Frontend:** Svelte 5 ou Solid com Vite. **Nada de React**, por causa do tamanho do bundle e do custo de montagem. CSS puro com variáveis, sem framework de UI pesado.
-- **Rust (backend):** `tokio` apenas onde for preciso (servidor do share). Outras crates: captura de tela por GDI direto em `platform/` (sem `xcap`, ADR 0009), `netstat2` + `sysinfo` (portas e processos), `axum` (servidor do share), `qrcode`, `local-ip-address`, `serde`/`serde_json`.
+- **Rust (backend):** sem `tokio` próprio. Outras crates: captura de tela por GDI direto em `platform/` (sem `xcap`, ADR 0009), `netstat2` (portas; processos via Win32, ADR 0008), servidor do share em `std::net` (sem `axum`, ADR 0010), `qrcode` (só SVG), `local-ip-address`, `serde`/`serde_json`.
 - **Plataforma prioritária:** Windows 10/11. O código deve ser escrito de forma portável, com o que for específico do sistema isolado em `src-tauri/src/platform/`. Suporte a macOS e Linux vem depois.
 
 > Se em algum momento a meta de RAM ficar inviável por causa da webview, a alternativa estudada é uma UI nativa em `egui`/`wgpu` só para os overlays (ruler, pick). Não migrar sem medir antes.
@@ -140,7 +140,7 @@ Notas por ferramenta:
 - **ports:** `netstat2` para os sockets; nome do processo e kill via Win32 em `platform/` (sem `sysinfo`, ADR 0008). Matar um processo de outro usuário pode exigir elevação; nesse caso, mostrar o erro com clareza em vez de pedir admin. Atualização só manual ou enquanto a janela está aberta, **nunca** em background.
 - **pick:** capturar o monitor uma única vez (GDI `BitBlt`, ADR 0009) e desenhar a lupa a partir desse frame congelado, o que é mais simples e barato que capturar ao vivo. Cuidar de DPI scaling e de múltiplos monitores (principal fonte de bugs).
 - **pin:** compartilha o **overlay de seleção de área** com o pick e o ruler. Fazer esse componente uma vez só (`ui/shared/region-select`). A imagem fica em memória enquanto o pin está aberto e é liberada ao fechar.
-- **share:** o `axum` sobe só quando há um arquivo compartilhado e cai ao fechar ou após um timeout configurável (padrão de 10 min). Usar um token aleatório na URL. O firewall do Windows vai pedir permissão na primeira execução; documentar isso. Detectar o IP da LAN certo quando houver várias interfaces (VPN da empresa!) e permitir escolher.
+- **share:** o servidor (`std::net`, ADR 0010) sobe só quando há um arquivo compartilhado e cai ao fechar ou após um timeout configurável (padrão de 10 min). Usar um token aleatório na URL. O firewall do Windows vai pedir permissão na primeira execução; documentar isso. Detectar o IP da LAN certo quando houver várias interfaces (VPN da empresa!) e permitir escolher.
 - **ruler:** a v1 é manual (clique e arraste, mostrando largura e altura, com shift para travar o eixo). Auto-detecção de bordas fica para depois.
 - **drop:** arrastar para dentro é simples. **Arrastar para fora** de uma webview até o Explorer/Teams exige drag nativo (crate `drag` / `tauri-plugin-drag`) e é a parte arriscada. Fazer uma prova de conceito antes de construir a UI.
 
@@ -165,7 +165,7 @@ Cada etapa termina com medição em `docs/perf.md` e um commit/tag.
 2. ✅ **Paleta + registry:** launcher com busca fuzzy simples nas ferramentas, atalhos globais configuráveis.
 3. ✅ **ocs-ports** (primeira ferramenta, valida o fluxo janela lazy → destruição).
 4. ✅ **Overlay de seleção compartilhado**, seguido de **ocs-pick** e **ocs-pin**.
-5. **ocs-share.**
+5. ✅ **ocs-share.**
 6. **ocs-ruler** (manual).
 7. **Sistema de plugins:** manifest, loader, permissões, `@ocs/sdk`, tela de plugins e um plugin de exemplo. Migrar as nativas para o mesmo registry, se ainda não estiverem.
 8. **ocs-drop** (depois da prova de conceito do drag-out).

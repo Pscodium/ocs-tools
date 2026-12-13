@@ -48,6 +48,9 @@ Princípio 6: **medir, não supor.** Toda etapa e toda release adicionam linhas 
 | 2026-12-12 | etapa 4 (build isolada, release) | 1 pin fixado (160×120) | 334.2 | 204.6 | 0 | 7 |
 | 2026-12-12 | etapa 4 (build isolada, release) | idle após fechar o pin | 8.7 | 8 | 0 | 1 |
 | 2026-12-12 | v0.4.0 (build isolada) | idle (após checagem do updater) | 2.7 | 4.8 | 0 | 1 |
+| 2026-12-12 | etapa 5 (build isolada, release) | idle (após checagem do updater) | 1.9 | 5.1 | 0 | 1 |
+| 2026-12-12 | etapa 5 (build isolada, release) | share aberto (vazio) | 339 | 171.2 | 0.039 | 7 |
+| 2026-12-12 | etapa 5 (build isolada, release) | idle após fechar o share | 7.9 | 6.6 | 0 | 1 |
 
 > v0.1.1: mudança só no frontend da paleta (JS 50,5 → 34,9 KB); caminho de idle inalterado, sem nova medição de idle.
 
@@ -74,4 +77,4 @@ Princípio 6: **medir, não supor.** Toda etapa e toda release adicionam linhas 
 
 > Etapa 4: o frame de 1920×1080 chega ao JS em **74 ms** (build debug) como `ArrayBuffer`. Antes de liberar `connect-src ipc:` na CSP, todo IPC caía no fallback `postMessage` e o mesmo frame levava **4,6 s** (bytes viravam array JSON). Ver ADR 0009.
 
-Binário `ocs-tools.exe` de release: 3.2 MB na etapa 0, 4.0 MB na etapa 1, 4.15 MB na etapa 3 com `netstat2`, 4.24 MB na etapa 4 (captura e clipboard por FFI, sem crate nova) (profile release com `lto`, `opt-level = "s"`, `strip`, `panic = "abort"`).
+Binário `ocs-tools.exe` de release: 3.2 MB na etapa 0, 4.0 MB na etapa 1, 4.15 MB na etapa 3 com `netstat2`, 4.24 MB na etapa 4 (captura e clipboard por FFI, sem crate nova), 4.50 MB na etapa 5 (`qrcode` só SVG + `local-ip-address`; servidor em `std::net`) (profile release com `lto`, `opt-level = "s"`, `strip`, `panic = "abort"`).

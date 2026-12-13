@@ -29,7 +29,7 @@ Cuidados aprendidos:
 | ports | `specs/ports.e2e.ts` | ✅ `--open=dev.ocs.ports` | ✅ lista, acha listener de teste com PID, kill com confirmação, PID 4 recusado | ✅ 0 processos WebView2 após Esc | ✅ 5/5 (2026-12-12) |
 | pick | `specs/pick.e2e.ts` | ✅ `--open=dev.ocs.pick` | ✅ frame desenhado, lupa com a cor sob o cursor, Tab cicla HEX/RGB/HSL, clique copia (confere o clipboard) | ✅ | ✅ |
 | pin | `specs/pin.e2e.ts` | ✅ `--open=dev.ocs.pin` | ✅ arrastar cria o pin e fecha o overlay | ✅ | ✅ |
-| share | `specs/share.e2e.ts` | — | — | — | ⏳ etapa 5 |
+| share | `specs/share.e2e.ts` | ✅ `--open=dev.ocs.share` | ✅ adiciona (comando só do build `e2e`), URL/QR, baixa pela LAN com nome UTF-8, 404 com token errado, parar derruba | ✅ (e servidor cai) | ✅ |
 | ruler | `specs/ruler.e2e.ts` | — | — | — | ⏳ etapa 6 |
 | plugins | `specs/plugins.e2e.ts` | — | — | — | ⏳ etapa 7 |
 | drop | `specs/drop.e2e.ts` | — | — | — | ⏳ etapa 8 |
@@ -78,9 +78,15 @@ Preencher conforme as ferramentas forem criadas. Rodar antes de cada release que
 - [ ] Vários pins ao mesmo tempo; fechar um não afeta os outros. Fechar o último volta ao idle.
 
 ### share — etapa 5
-- [ ] Prompt do firewall do Windows na primeira execução.
-- [ ] Com VPN ativa, escolher a interface certa e baixar no celular.
-- [ ] Servidor cai ao fechar e após o timeout.
+- [ ] Prompt do firewall do Windows na primeira execução (permitir em redes privadas).
+- [ ] Arrastar arquivos do Explorer para a janela; "Escolher arquivos" abre o seletor nativo.
+- [ ] Ler o QR com o celular na mesma rede e baixar (nome com acento preservado).
+- [ ] Com VPN ativa, a interface da LAN vem primeiro; trocar no seletor muda URL e QR.
+- [ ] Servidor cai ao fechar, ao remover o último arquivo e após o timeout (`shareTimeoutMinutes` em settings; "renovar" reinicia a contagem).
+
+### Atalhos na paleta
+- [ ] Botão direito num comando com janela/overlay abre o editor; a combinação pressionada aparece (inclusive uma já usada, como Ctrl+Alt+C: os globais ficam suspensos durante a edição).
+- [ ] Salvar funciona na hora, sem reiniciar; conflito com outro comando ou com a paleta mostra erro.
 
 ### drop — etapa 8
 - [ ] Arrastar para fora até o Explorer e até o Teams.

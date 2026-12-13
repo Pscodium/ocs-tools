@@ -4,6 +4,13 @@ Todas as mudanças relevantes do OCS Tools. Formato baseado em [Keep a Changelog
 
 ## [Não lançado]
 
+### Adicionado
+- **Compartilhar na rede** ("Compartilhar arquivo na rede" na paleta): arraste arquivos para a janela (ou escolha pelo seletor) e baixe no celular lendo o QR code, pela rede local. O link tem um código aleatório, o servidor só fica no ar enquanto houver arquivo na lista e cai ao fechar a janela ou depois de 10 minutos (configurável em `shareTimeoutMinutes`; dá para renovar). Escolha da rede quando houver VPN ou vários adaptadores, contador de downloads e botão para copiar o link.
+- Atalhos visíveis na paleta, ao lado de cada comando. **Botão direito** num comando abre o editor: pressione a nova combinação e Enter; também dá para remover ou restaurar o padrão. Vale na hora, sem reiniciar.
+
+### Corrigido
+- Com a paleta aberta, o conta-gotas e o fixar na tela mostravam a paleta meio apagada no fundo da captura. Agora ela some na hora antes da captura, inclusive quando o atalho global é usado com ela aberta.
+
 ## [0.4.1] — 2026-12-12
 
 ### Corrigido
