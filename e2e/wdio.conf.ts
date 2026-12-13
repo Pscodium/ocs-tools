@@ -2,7 +2,7 @@ import { execFileSync, spawn, type ChildProcess } from "node:child_process";
 import { createConnection } from "node:net";
 import { homedir } from "node:os";
 import { basename, resolve } from "node:path";
-import { APP_PATH, installExamplePlugin, killApp, patchSettings, restoreSettings } from "./helpers/app.ts";
+import { APP_PATH, installExamplePlugin, installOfficialPlugins, killApp, patchSettings, restoreSettings } from "./helpers/app.ts";
 
 const PORT = 4444;
 const tauriDriverPath = resolve(homedir(), ".cargo/bin/tauri-driver.exe");
@@ -28,6 +28,10 @@ const OPEN_BY_SPEC: Record<string, string> = {
   plugins: "dev.ocs.plugins",
   store: "dev.ocs.plugins",
   "plugin-uuid": "dev.exemplo.uuid",
+  "plugin-img": "ocs.plugin.img",
+  "plugin-blur": "ocs.plugin.blur",
+  ocr: "dev.ocs.ocr",
+  receive: "dev.ocs.receive",
 };
 
 function openTarget(specs: string[]): string {
@@ -90,7 +94,10 @@ export const config: WebdriverIO.Config = {
     options.args = [`--open=${openTarget(specs)}`];
     killApp();
     // O app lê os plugins no start: o spec do plugin precisa dele já na pasta.
-    if (basename(specs[0] ?? "").startsWith("plugin-")) installExamplePlugin();
+    if (basename(specs[0] ?? "").startsWith("plugin-")) {
+      installExamplePlugin();
+      installOfficialPlugins();
+    }
     // Boas-vindas com tema forçado: claro aparece mesmo com o Windows escuro.
     if (basename(specs[0] ?? "") === "welcome.e2e.ts") patchSettings({ theme: "light", onboarded: false });
     tauriDriver = spawn(tauriDriverPath, ["--native-driver", nativeDriverPath], {

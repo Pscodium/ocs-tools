@@ -1,5 +1,5 @@
 import { execFileSync } from "node:child_process";
-import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 
 /** Build isolada (`tauri.isolated.conf.json`): identifier próprio, não conflita com o app instalado. */
@@ -74,6 +74,24 @@ export function installExamplePlugin(): void {
   const target = join(APP_DATA, "plugins", "dev.exemplo.uuid");
   rmSync(target, { recursive: true, force: true });
   cpSync(EXAMPLE_PLUGIN, target, { recursive: true });
+}
+
+/**
+ * Copia os plugins oficiais (`plugins/`) direto para a pasta de plugins, como
+ * se viessem da loja. O `minAppVersion` é baixado para a versão da build de
+ * teste: o que se testa aqui é o plugin, não a checagem de versão (store.e2e).
+ */
+export function installOfficialPlugins(): void {
+  const src = resolve(import.meta.dirname, "../../plugins");
+  for (const id of readdirSync(src)) {
+    if (!id.startsWith("ocs.plugin.")) continue;
+    const target = join(APP_DATA, "plugins", id);
+    rmSync(target, { recursive: true, force: true });
+    cpSync(join(src, id), target, { recursive: true });
+    const manifest = JSON.parse(readFileSync(join(target, "manifest.json"), "utf8"));
+    manifest.minAppVersion = "0.1.0";
+    writeFileSync(join(target, "manifest.json"), JSON.stringify(manifest, null, 2));
+  }
 }
 
 /** Roda um comando via segunda instância (`--open=<tool>/<command>`), como um atalho faria. */
