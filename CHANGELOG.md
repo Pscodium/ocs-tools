@@ -4,6 +4,8 @@ Todas as mudanças relevantes do OCS Tools. Formato baseado em [Keep a Changelog
 
 ## [Não lançado]
 
+## [0.7.0] — 2026-12-13
+
 ### Adicionado
 - **Plugins**: ferramentas instaláveis sem atualizar o app (HTML/JS com manifest). Comandos com janela, sem janela (rodam e somem) ou overlay; cada acesso à área de transferência, armazenamento, tela, links e janela é checado contra as permissões declaradas. Plugins não acessam a rede. Guia em `docs/plugins.md`.
 - **Gerenciar plugins** na paleta: instalar de uma pasta ou `.zip` (mostra as permissões pedidas antes), remover e abrir a pasta de plugins.
@@ -78,7 +80,8 @@ Primeira versão: a base do app em segundo plano, com atualização automática.
 - Opção "Iniciar com o Windows" no menu da bandeja (desligada por padrão).
 - Versão atual exibida no menu da bandeja.
 
-[Não lançado]: https://github.com/Pscodium/ocs-tools/compare/v0.6.0...HEAD
+[Não lançado]: https://github.com/Pscodium/ocs-tools/compare/v0.7.0...HEAD
+[0.7.0]: https://github.com/Pscodium/ocs-tools/compare/v0.6.0...v0.7.0
 [0.6.0]: https://github.com/Pscodium/ocs-tools/compare/v0.5.0...v0.6.0
 [0.5.0]: https://github.com/Pscodium/ocs-tools/compare/v0.4.1...v0.5.0
 [0.4.1]: https://github.com/Pscodium/ocs-tools/compare/v0.4.0...v0.4.1

@@ -2,7 +2,7 @@
   "id": "dev.exemplo.uuid",
   "name": "UUID",
   "version": "1.0.0",
-  "minAppVersion": "0.6.0",
+  "minAppVersion": "0.7.0",
   "description": "Gera UUIDs v4 e copia. Exemplo de plugin com comando sem janela e com janela.",
   "commands": [
     { "id": "generate", "title": "Gerar UUID e copiar", "mode": "no-view" },
