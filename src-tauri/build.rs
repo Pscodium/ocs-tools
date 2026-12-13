@@ -22,6 +22,17 @@ fn main() {
             "clipboard_write_text",
             "storage_get",
             "storage_set",
+            "clipboard_read_text",
+            "shell_open",
+            "window_close",
+            "window_show",
+            "window_set_size",
+            "window_start_dragging",
+            "plugins_list",
+            "plugins_install",
+            "plugins_uninstall",
+            "plugins_open_folder",
+            "plugins_install_path",
         ]),
     ))
     .expect("falha no tauri-build");

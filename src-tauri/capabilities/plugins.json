@@ -1,0 +1,14 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "tool-plugins",
+  "description": "Janela Plugins: listar, instalar (com confirmação nativa das permissões) e remover plugins.",
+  "windows": ["tool:dev_ocs_plugins"],
+  "permissions": [
+    "core:window:allow-close",
+    "allow-plugins-list",
+    "allow-plugins-install",
+    "allow-plugins-uninstall",
+    "allow-plugins-open-folder",
+    "allow-plugins-install-path"
+  ]
+}

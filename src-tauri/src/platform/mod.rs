@@ -26,6 +26,33 @@ pub fn random_bytes<const N: usize>() -> io::Result<[u8; N]> {
     }
 }
 
+/// Texto da área de transferência (`None` se não houver texto).
+pub fn get_clipboard_text() -> io::Result<Option<String>> {
+    #[cfg(windows)]
+    return windows::get_clipboard_text();
+
+    #[cfg(not(windows))]
+    Err(io::Error::new(
+        io::ErrorKind::Unsupported,
+        "ainda não suportado neste SO",
+    ))
+}
+
+/// Abre uma URL (já validada) no app padrão.
+pub fn open_url(url: &str) -> io::Result<()> {
+    #[cfg(windows)]
+    return windows::open_url(url);
+
+    #[cfg(not(windows))]
+    {
+        let _ = url;
+        Err(io::Error::new(
+            io::ErrorKind::Unsupported,
+            "ainda não suportado neste SO",
+        ))
+    }
+}
+
 /// Desliga as animações do DWM (fade ao abrir/esconder) da janela. A paleta
 /// precisa sumir na hora antes de uma captura de tela. No-op fora do Windows.
 pub fn disable_transitions(window: &tauri::WebviewWindow) {

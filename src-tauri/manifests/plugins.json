@@ -1,0 +1,15 @@
+{
+  "id": "dev.ocs.plugins",
+  "name": "Plugins",
+  "version": "1.0.0",
+  "description": "Instala, lista e remove plugins",
+  "commands": [
+    {
+      "id": "open",
+      "title": "Gerenciar plugins",
+      "mode": "view",
+      "window": { "width": 640, "height": 520 }
+    }
+  ],
+  "permissions": []
+}

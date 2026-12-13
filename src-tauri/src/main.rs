@@ -4,6 +4,7 @@
 mod api;
 mod core;
 mod platform;
+mod plugins;
 mod tools;
 
 use tauri::{Manager, RunEvent};
@@ -41,14 +42,28 @@ fn main() {
             api::clipboard::clipboard_write_text,
             api::storage::storage_get,
             api::storage::storage_set,
+            api::clipboard::clipboard_read_text,
+            api::shell::shell_open,
+            api::window::window_close,
+            api::window::window_show,
+            api::window::window_set_size,
+            api::window::window_start_dragging,
+            plugins::commands::plugins_list,
+            plugins::commands::plugins_install,
+            plugins::commands::plugins_uninstall,
+            plugins::commands::plugins_open_folder,
+            plugins::commands::plugins_install_path,
         ])
+        .register_uri_scheme_protocol(plugins::protocol::SCHEME, plugins::protocol::handle)
         .manage(api::screen::Captures::default())
         .manage(tools::pin::Pins::default())
         .manage(tools::share::Share::default())
         .setup(|app| {
             let settings = core::settings::SettingsState::load(app.handle())?;
             app.manage(settings);
-            app.manage(core::registry::Registry::builtin().map_err(|e| e.to_string())?);
+            let registry = core::registry::Registry::builtin().map_err(|e| e.to_string())?;
+            plugins::load_into(app.handle(), &registry); // antes dos atalhos: plugins têm os seus
+            app.manage(registry);
             core::autostart::sync(app.handle());
             core::hotkeys::register(app.handle()); // antes da tray: o menu mostra o atalho
             core::tray::create(app.handle())?;

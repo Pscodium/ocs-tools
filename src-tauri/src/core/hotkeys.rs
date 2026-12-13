@@ -73,6 +73,7 @@ struct ToolBinding {
 fn tool_bindings(registry: &Registry, overrides: &BTreeMap<String, String>) -> Vec<ToolBinding> {
     registry
         .hotkeys()
+        .into_iter()
         .filter_map(|(tool_id, spec)| {
             let key = format!("{tool_id}/{}", spec.command);
             let hotkey = match overrides.get(&key) {
@@ -114,6 +115,44 @@ pub fn set_capturing(app: &AppHandle, capturing: bool) {
             if let Err(err) = register_tool(app, &binding) {
                 eprintln!("atalho '{}': {err}", binding.hotkey);
             }
+        }
+    }
+}
+
+/// Liga os atalhos de uma ferramenta recém-instalada (plugin).
+pub fn register_tool_defaults(app: &AppHandle, tool_id: &str) {
+    let overrides = app.state::<SettingsState>().get().hotkeys;
+    for binding in tool_bindings(&app.state::<Registry>(), &overrides) {
+        if binding.tool_id != tool_id {
+            continue;
+        }
+        match register_tool(app, &binding) {
+            Ok(()) => {
+                bindings().insert(
+                    binding_key(&binding.tool_id, &binding.command_id),
+                    binding.hotkey,
+                );
+            }
+            Err(err) => eprintln!("atalho '{}' de {tool_id}: {err}", binding.hotkey),
+        }
+    }
+}
+
+/// Desliga os atalhos de uma ferramenta (plugin removido ou atualizado).
+pub fn unregister_tool(app: &AppHandle, tool_id: &str) {
+    let prefix = format!("{tool_id}/");
+    let removed: Vec<String> = {
+        let mut map = bindings();
+        let keys: Vec<String> = map
+            .keys()
+            .filter(|k| k.starts_with(&prefix))
+            .cloned()
+            .collect();
+        keys.iter().filter_map(|k| map.remove(k)).collect()
+    };
+    for hotkey in removed {
+        if let Ok(sc) = parse(&hotkey) {
+            let _ = app.global_shortcut().unregister(sc);
         }
     }
 }
@@ -227,7 +266,7 @@ fn register_tool(app: &AppHandle, binding: &ToolBinding) -> Result<(), String> {
             }
             let registry = app.state::<Registry>();
             if let Some((tool, cmd)) = registry.find(&tool_id, &command_id) {
-                if let Err(err) = windows::launch(app, tool, cmd) {
+                if let Err(err) = windows::launch(app, &tool, &cmd) {
                     eprintln!("{tool_id}/{command_id}: {err}");
                 }
             }

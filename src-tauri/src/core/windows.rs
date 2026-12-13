@@ -13,7 +13,7 @@ use tauri::{
 
 use super::{
     perf,
-    registry::{CommandSpec, Mode, Registry, Tool},
+    registry::{CommandSpec, Mode, Registry, Source, Tool},
 };
 use crate::{
     api::{
@@ -140,30 +140,93 @@ pub fn open_palette(app: &AppHandle) {
     }
 }
 
-/// `--open <tool-id>`: abre o primeiro comando com janela ou overlay da ferramenta.
-fn open_tool_by_id(app: &AppHandle, tool_id: &str) -> Result<(), String> {
+/// `--open <tool-id>` abre o primeiro comando com janela ou overlay;
+/// `--open <tool-id>/<command-id>` roda um comando específico (inclusive no-view de plugin).
+fn open_tool_by_id(app: &AppHandle, target: &str) -> Result<(), String> {
     let registry = app.state::<Registry>();
-    let tool = registry.tool(tool_id).ok_or("ferramenta desconhecida")?;
+    if let Some((tool_id, command_id)) = target.split_once('/') {
+        let (tool, cmd) = registry
+            .find(tool_id, command_id)
+            .ok_or("comando desconhecido")?;
+        return launch(app, &tool, &cmd);
+    }
+    let tool = registry.tool(target).ok_or("ferramenta desconhecida")?;
     let cmd = tool
         .manifest
         .commands
         .iter()
         .find(|c| matches!(c.mode, Mode::View | Mode::Overlay))
         .ok_or("ferramenta sem comando com janela")?;
-    launch(app, tool, cmd)
+    launch(app, &tool, cmd)
 }
 
 /// Executa um comando de ferramenta (paleta, atalho global ou `--open`).
 pub fn launch(app: &AppHandle, tool: &Tool, cmd: &CommandSpec) -> Result<(), String> {
     match cmd.mode {
         Mode::View => open_tool(app, tool, cmd),
-        Mode::Overlay => open_overlay(app, tool),
+        Mode::Overlay => open_overlay(app, tool, cmd),
+        Mode::NoView if tool.is_plugin() => run_hidden(app, tool, cmd),
         Mode::NoView => Err(format!(
-            "modo no-view de '{}/{}' ainda não suportado",
+            "modo no-view de '{}/{}' só existe para plugins",
             tool.manifest.id, cmd.id
         )),
     }
 }
+
+/// Página da ferramenta: nativa em `ui/tools/<slug>/`, plugin no protocolo
+/// `plugin://` (origem própria) com `?command=<id>`.
+fn tool_url(tool: &Tool, cmd: &CommandSpec) -> Result<WebviewUrl, String> {
+    match &tool.source {
+        Source::Builtin => {
+            let slug = tool.manifest.id.rsplit('.').next().unwrap_or_default();
+            Ok(WebviewUrl::App(format!("tools/{slug}/index.html").into()))
+        }
+        Source::Plugin(_) => {
+            let url = format!(
+                "{}://localhost/{}/index.html?command={}",
+                crate::plugins::protocol::SCHEME,
+                tool.manifest.id,
+                cmd.id
+            );
+            Ok(WebviewUrl::CustomProtocol(
+                url.parse().map_err(|e| format!("url inválida: {e}"))?,
+            ))
+        }
+    }
+}
+
+/// Plugin `no-view`: webview invisível que roda o comando e chama `ocs.done()`.
+/// Rede de segurança: fecha sozinha depois de 30 s (thread só durante a execução).
+fn run_hidden(app: &AppHandle, tool: &Tool, cmd: &CommandSpec) -> Result<(), String> {
+    let label = format!("{}:run", tool_label(&tool.manifest.id));
+    if app.get_webview_window(&label).is_some() {
+        return Ok(());
+    }
+    let window = WebviewWindowBuilder::new(app, &label, tool_url(tool, cmd)?)
+        .title(&tool.manifest.name)
+        .visible(false)
+        .skip_taskbar(true)
+        .build()
+        .map_err(|e| format!("falha ao rodar '{}': {e}", cmd.title))?;
+    let handle = app.clone();
+    let event_label = label.clone();
+    window.on_window_event(move |event| {
+        if let WindowEvent::Destroyed = event {
+            on_destroyed(&handle, &event_label);
+        }
+    });
+    let handle = app.clone();
+    std::thread::spawn(move || {
+        std::thread::sleep(NO_VIEW_TIMEOUT);
+        if let Some(w) = handle.get_webview_window(&label) {
+            eprintln!("{label}: no-view passou de {NO_VIEW_TIMEOUT:?}, fechando");
+            let _ = w.close();
+        }
+    });
+    Ok(())
+}
+
+const NO_VIEW_TIMEOUT: std::time::Duration = std::time::Duration::from_secs(30);
 
 /// Janela de uma ferramenta nativa: `ui/tools/<último segmento do id>/index.html`.
 /// Uma por ferramenta; criada sob demanda e destruída ao fechar (ADR 0002).
@@ -174,8 +237,7 @@ pub fn open_tool(app: &AppHandle, tool: &Tool, cmd: &CommandSpec) -> Result<(), 
         return Ok(());
     }
     let size = cmd.window.ok_or("comando sem 'window' no manifest")?;
-    let slug = tool.manifest.id.rsplit('.').next().unwrap_or_default();
-    let url = WebviewUrl::App(format!("tools/{slug}/index.html").into());
+    let url = tool_url(tool, cmd)?;
 
     let window = WebviewWindowBuilder::new(app, &label, url)
         .title(&tool.manifest.name)
@@ -210,13 +272,13 @@ pub fn open_tool(app: &AppHandle, tool: &Tool, cmd: &CommandSpec) -> Result<(), 
 fn hidden_popup(
     app: &AppHandle,
     label: &str,
-    url: String,
+    url: WebviewUrl,
     title: &str,
     position: (i32, i32),
     size: (u32, u32),
     transparent: bool,
 ) -> Result<WebviewWindow, String> {
-    let window = WebviewWindowBuilder::new(app, label, WebviewUrl::App(url.into()))
+    let window = WebviewWindowBuilder::new(app, label, url)
         .title(title)
         .decorations(false)
         .resizable(false)
@@ -251,7 +313,7 @@ fn monitor_under_cursor(app: &AppHandle) -> Result<Monitor, String> {
 /// Overlay de tela cheia sobre o monitor do cursor, com o frame congelado
 /// capturado antes de a janela existir. Um overlay por vez; o frame é liberado
 /// quando a janela é destruída (ADR 0009).
-pub fn open_overlay(app: &AppHandle, tool: &Tool) -> Result<(), String> {
+pub fn open_overlay(app: &AppHandle, tool: &Tool, cmd: &CommandSpec) -> Result<(), String> {
     api::check(&tool.manifest, "screen:capture")?;
     let captures = app.state::<Captures>();
     if !captures.is_empty() {
@@ -271,11 +333,10 @@ pub fn open_overlay(app: &AppHandle, tool: &Tool) -> Result<(), String> {
         },
     );
 
-    let slug = tool.manifest.id.rsplit('.').next().unwrap_or_default();
     let window = hidden_popup(
         app,
         &label,
-        format!("tools/{slug}/index.html"),
+        tool_url(tool, cmd)?,
         &tool.manifest.name,
         (pos.x, pos.y),
         (size.width, size.height),
@@ -314,7 +375,7 @@ pub fn open_pin(
     let window = hidden_popup(
         app,
         label,
-        "tools/pin/view.html".into(),
+        WebviewUrl::App("tools/pin/view.html".into()),
         "Pin",
         position,
         size,

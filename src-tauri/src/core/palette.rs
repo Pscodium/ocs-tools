@@ -59,10 +59,10 @@ pub async fn hotkey_set(
     let (tool, cmd) = registry
         .find(&tool_id, &command_id)
         .ok_or_else(|| format!("comando desconhecido: {tool_id}/{command_id}"))?;
-    if tool_id == CORE_TOOL || cmd.mode == Mode::NoView {
+    if tool_id == CORE_TOOL || (cmd.mode == Mode::NoView && !tool.is_plugin()) {
         return Err("este comando não aceita atalho".into());
     }
-    hotkeys::set_tool_hotkey(&app, tool, cmd, hotkey)
+    hotkeys::set_tool_hotkey(&app, &tool, &cmd, hotkey)
 }
 
 /// Executa um comando escolhido na paleta. A paleta é destruída antes (fluxo do CLAUDE.md).
@@ -89,7 +89,7 @@ pub async fn run_command(
     // A janela abre antes da paleta fechar: assim a paleta não é a "última
     // janela" e o trim de memória não roda no meio da abertura. Overlays
     // escondem a paleta antes de capturar (`windows::open_overlay`).
-    let result = windows::launch(&app, tool, cmd);
+    let result = windows::launch(&app, &tool, &cmd);
     let _ = window.close();
     result
 }

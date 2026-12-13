@@ -1,7 +1,7 @@
 //! Registro de ferramentas. Nativas e plugins usam o mesmo `manifest.json`
 //! (ADR 0003): as nativas vêm embutidas no binário, os plugins (etapa 7) do disco.
 
-use std::collections::HashSet;
+use std::{collections::HashSet, path::PathBuf, sync::RwLock};
 
 use serde::{Deserialize, Serialize};
 
@@ -177,10 +177,26 @@ impl Manifest {
     }
 }
 
-/// Ferramenta registrada. Na etapa 7 ganha a origem (nativa ou plugin em disco).
+/// De onde a ferramenta vem.
+#[derive(Debug, Clone, PartialEq)]
+pub enum Source {
+    /// Embutida no binário (UI em `ui/tools/<slug>/`).
+    Builtin,
+    /// Plugin instalado em `<app_data>/plugins/<id>/` (ADR 0012).
+    Plugin(PathBuf),
+}
+
+/// Ferramenta registrada.
 #[derive(Debug, Clone)]
 pub struct Tool {
     pub manifest: Manifest,
+    pub source: Source,
+}
+
+impl Tool {
+    pub fn is_plugin(&self) -> bool {
+        matches!(self.source, Source::Plugin(_))
+    }
 }
 
 /// Item que a paleta lista: um comando de uma ferramenta.
@@ -198,10 +214,11 @@ pub struct PaletteEntry {
     pub hotkey_editable: bool,
 }
 
-/// Dado estático, montado uma vez no start (custo em idle: só a memória das structs).
+/// Montado no start; muda só ao instalar/remover plugin (custo em idle: a
+/// memória das structs). Leituras devolvem cópias: nada fica travado.
 #[derive(Debug, Default)]
 pub struct Registry {
-    tools: Vec<Tool>,
+    tools: RwLock<Vec<Tool>>,
 }
 
 /// Manifests das ferramentas nativas, embutidos no binário.
@@ -212,50 +229,111 @@ const BUILTIN_MANIFESTS: &[&str] = &[
     include_str!("../../manifests/pin.json"),
     include_str!("../../manifests/share.json"),
     include_str!("../../manifests/ruler.json"),
+    include_str!("../../manifests/plugins.json"),
 ];
 
 impl Registry {
     pub fn builtin() -> Result<Self, ManifestError> {
-        let mut registry = Self::default();
+        let registry = Self::default();
         for json in BUILTIN_MANIFESTS {
-            registry.add(Manifest::parse(json)?)?;
+            registry.add(Manifest::parse(json)?, Source::Builtin)?;
         }
         Ok(registry)
     }
 
-    pub fn add(&mut self, manifest: Manifest) -> Result<(), ManifestError> {
-        if self.tools.iter().any(|t| t.manifest.id == manifest.id) {
+    fn read(&self) -> std::sync::RwLockReadGuard<'_, Vec<Tool>> {
+        self.tools.read().unwrap_or_else(|e| e.into_inner())
+    }
+
+    fn write(&self) -> std::sync::RwLockWriteGuard<'_, Vec<Tool>> {
+        self.tools.write().unwrap_or_else(|e| e.into_inner())
+    }
+
+    pub fn add(&self, manifest: Manifest, source: Source) -> Result<(), ManifestError> {
+        let mut tools = self.write();
+        if tools.iter().any(|t| t.manifest.id == manifest.id) {
             return Err(ManifestError::InvalidId(format!(
                 "{} (já registrado)",
                 manifest.id
             )));
         }
-        self.tools.push(Tool { manifest });
+        tools.push(Tool { manifest, source });
         Ok(())
     }
 
-    pub fn tool(&self, tool_id: &str) -> Option<&Tool> {
-        self.tools.iter().find(|t| t.manifest.id == tool_id)
+    /// Troca (atualização) ou adiciona um plugin. Nativas nunca são substituídas.
+    pub fn upsert_plugin(&self, manifest: Manifest, dir: PathBuf) -> Result<(), ManifestError> {
+        let mut tools = self.write();
+        if let Some(t) = tools.iter_mut().find(|t| t.manifest.id == manifest.id) {
+            if !t.is_plugin() {
+                return Err(ManifestError::InvalidId(format!(
+                    "{} (nativa)",
+                    manifest.id
+                )));
+            }
+            *t = Tool {
+                manifest,
+                source: Source::Plugin(dir),
+            };
+        } else {
+            tools.push(Tool {
+                manifest,
+                source: Source::Plugin(dir),
+            });
+        }
+        Ok(())
     }
 
-    pub fn find(&self, tool_id: &str, command_id: &str) -> Option<(&Tool, &CommandSpec)> {
+    /// Remove um plugin. Devolve o que foi removido.
+    pub fn remove_plugin(&self, tool_id: &str) -> Option<Tool> {
+        let mut tools = self.write();
+        let i = tools
+            .iter()
+            .position(|t| t.manifest.id == tool_id && t.is_plugin())?;
+        Some(tools.remove(i))
+    }
+
+    pub fn tool(&self, tool_id: &str) -> Option<Tool> {
+        self.read()
+            .iter()
+            .find(|t| t.manifest.id == tool_id)
+            .cloned()
+    }
+
+    pub fn find(&self, tool_id: &str, command_id: &str) -> Option<(Tool, CommandSpec)> {
         let tool = self.tool(tool_id)?;
-        let cmd = tool.manifest.commands.iter().find(|c| c.id == command_id)?;
+        let cmd = tool
+            .manifest
+            .commands
+            .iter()
+            .find(|c| c.id == command_id)?
+            .clone();
         Some((tool, cmd))
     }
 
+    pub fn plugins(&self) -> Vec<Tool> {
+        self.read()
+            .iter()
+            .filter(|t| t.is_plugin())
+            .cloned()
+            .collect()
+    }
+
     /// Atalhos declarados nos manifests, com o id da ferramenta.
-    pub fn hotkeys(&self) -> impl Iterator<Item = (&str, &HotkeySpec)> {
-        self.tools.iter().flat_map(|t| {
-            t.manifest
-                .hotkeys
-                .iter()
-                .map(move |h| (t.manifest.id.as_str(), h))
-        })
+    pub fn hotkeys(&self) -> Vec<(String, HotkeySpec)> {
+        self.read()
+            .iter()
+            .flat_map(|t| {
+                t.manifest
+                    .hotkeys
+                    .iter()
+                    .map(move |h| (t.manifest.id.clone(), h.clone()))
+            })
+            .collect()
     }
 
     pub fn entries(&self) -> Vec<PaletteEntry> {
-        self.tools
+        self.read()
             .iter()
             .flat_map(|tool| {
                 tool.manifest.commands.iter().map(move |cmd| PaletteEntry {
@@ -265,7 +343,7 @@ impl Registry {
                     subtitle: tool.manifest.name.clone(),
                     mode: cmd.mode,
                     hotkey: None,
-                    hotkey_editable: cmd.mode != Mode::NoView,
+                    hotkey_editable: cmd.mode != Mode::NoView || tool.is_plugin(),
                 })
             })
             .collect()
@@ -379,8 +457,25 @@ mod tests {
 
     #[test]
     fn duplicate_tool_rejected() {
-        let mut reg = Registry::default();
-        reg.add(manifest()).unwrap();
-        assert!(reg.add(manifest()).is_err());
+        let reg = Registry::default();
+        reg.add(manifest(), Source::Builtin).unwrap();
+        assert!(reg.add(manifest(), Source::Builtin).is_err());
+    }
+
+    #[test]
+    fn plugins_upsert_and_remove_but_never_replace_builtins() {
+        let reg = Registry::builtin().unwrap();
+        let dir = PathBuf::from("x");
+        reg.upsert_plugin(manifest(), dir.clone()).unwrap();
+        assert_eq!(reg.plugins().len(), 1);
+        reg.upsert_plugin(manifest(), dir.clone()).unwrap(); // atualização
+        assert_eq!(reg.plugins().len(), 1);
+
+        let mut fake = manifest();
+        fake.id = "dev.ocs.ports".into();
+        assert!(reg.upsert_plugin(fake, dir).is_err());
+        assert!(reg.remove_plugin("dev.ocs.ports").is_none());
+        assert!(reg.remove_plugin("dev.ocs.uuid").is_some());
+        assert!(reg.plugins().is_empty());
     }
 }

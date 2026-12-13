@@ -29,6 +29,19 @@ extern "system" {
     fn GlobalLock(mem: isize) -> *mut u16;
     fn GlobalUnlock(mem: isize) -> i32;
     fn GlobalFree(mem: isize) -> isize;
+    fn GlobalSize(mem: isize) -> usize;
+}
+
+#[link(name = "shell32")]
+extern "system" {
+    fn ShellExecuteW(
+        hwnd: isize,
+        op: *const u16,
+        file: *const u16,
+        params: *const u16,
+        dir: *const u16,
+        show: i32,
+    ) -> isize;
 }
 
 #[link(name = "user32")]
@@ -39,6 +52,7 @@ extern "system" {
     fn CloseClipboard() -> i32;
     fn EmptyClipboard() -> i32;
     fn SetClipboardData(format: u32, mem: isize) -> isize;
+    fn GetClipboardData(format: u32) -> isize;
 }
 
 #[link(name = "gdi32")]
@@ -297,6 +311,69 @@ pub fn capture_screen(x: i32, y: i32, width: u32, height: u32) -> io::Result<Fra
         ReleaseDC(0, screen);
         result
     }
+}
+
+fn wide(s: &str) -> Vec<u16> {
+    s.encode_utf16().chain(std::iter::once(0)).collect()
+}
+
+/// `ShellExecuteW("open", url)`. A URL já foi validada (http/https/mailto).
+pub fn open_url(url: &str) -> io::Result<()> {
+    let (op, file) = (wide("open"), wide(url));
+    // SAFETY: strings terminadas em nul vivas durante a chamada.
+    let code = unsafe {
+        ShellExecuteW(
+            0,
+            op.as_ptr(),
+            file.as_ptr(),
+            std::ptr::null(),
+            std::ptr::null(),
+            1,
+        )
+    };
+    if code > 32 {
+        Ok(())
+    } else {
+        Err(io::Error::other(format!("ShellExecute: {code}")))
+    }
+}
+
+fn open_clipboard() -> io::Result<()> {
+    for _ in 0..10 {
+        // SAFETY: sem janela dona (0); quem chama fecha.
+        if unsafe { OpenClipboard(0) } != 0 {
+            return Ok(());
+        }
+        std::thread::sleep(std::time::Duration::from_millis(10));
+    }
+    Err(io::Error::last_os_error())
+}
+
+pub fn get_clipboard_text() -> io::Result<Option<String>> {
+    open_clipboard()?;
+    // SAFETY: handle do clipboard só é lido entre Lock/Unlock e com o
+    // tamanho de GlobalSize; o clipboard é fechado em todos os caminhos.
+    let result = unsafe {
+        let mem = GetClipboardData(CF_UNICODETEXT);
+        if mem == 0 {
+            Ok(None)
+        } else {
+            let ptr = GlobalLock(mem);
+            if ptr.is_null() {
+                Err(io::Error::last_os_error())
+            } else {
+                let max = GlobalSize(mem) / 2;
+                let slice = std::slice::from_raw_parts(ptr, max);
+                let len = slice.iter().position(|&c| c == 0).unwrap_or(max);
+                let text = String::from_utf16_lossy(&slice[..len]);
+                GlobalUnlock(mem);
+                Ok(Some(text))
+            }
+        }
+    };
+    // SAFETY: aberto acima.
+    unsafe { CloseClipboard() };
+    result
 }
 
 /// `CF_UNICODETEXT`. Outro app pode estar com o clipboard aberto: tenta por ~100 ms.

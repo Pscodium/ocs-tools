@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-plugins-install-path"
+description = "Enables the plugins_install_path command without any pre-configured scope."
+commands.allow = ["plugins_install_path"]
+
+[[permission]]
+identifier = "deny-plugins-install-path"
+description = "Denies the plugins_install_path command without any pre-configured scope."
+commands.deny = ["plugins_install_path"]

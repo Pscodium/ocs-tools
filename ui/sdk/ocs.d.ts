@@ -1,0 +1,37 @@
+// Tipos do @ocs/sdk (ver ocs.js e docs/plugins.md).
+export declare const apiVersion: 1;
+export declare const command: string | null;
+export declare const clipboard: {
+  writeText(text: string): Promise<void>;
+  readText(): Promise<string | null>;
+};
+export declare const storage: {
+  get<T = unknown>(key: string): Promise<T | null>;
+  set(key: string, value: unknown): Promise<void>;
+  remove(key: string): Promise<void>;
+};
+export interface Frame {
+  width: number;
+  height: number;
+  data: Uint8ClampedArray;
+}
+export declare const screen: { frame(): Promise<Frame> };
+export declare const shell: { open(url: string): Promise<void> };
+export declare const win: {
+  close(): Promise<void>;
+  show(): Promise<void>;
+  setSize(width: number, height: number): Promise<void>;
+  startDragging(): Promise<void>;
+};
+export declare function done(): Promise<void>;
+declare const ocs: {
+  apiVersion: 1;
+  command: string | null;
+  clipboard: typeof clipboard;
+  storage: typeof storage;
+  screen: typeof screen;
+  shell: typeof shell;
+  window: typeof win;
+  done: typeof done;
+};
+export default ocs;

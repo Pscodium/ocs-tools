@@ -4,14 +4,30 @@
 
 pub mod clipboard;
 pub mod screen;
+pub mod shell;
 pub mod storage;
+pub mod window;
 
 use tauri::{Manager, WebviewWindow};
 
 use crate::core::{
-    registry::{Manifest, Registry},
+    registry::{Manifest, Registry, Tool},
     windows,
 };
+
+/// Ferramenta dona da janela (nativa ou plugin).
+pub fn owner(window: &WebviewWindow) -> Result<Tool, String> {
+    let tool_id = windows::tool_id_from_label(window.label()).ok_or_else(|| {
+        format!(
+            "a janela '{}' não pertence a uma ferramenta",
+            window.label()
+        )
+    })?;
+    window
+        .state::<Registry>()
+        .tool(&tool_id)
+        .ok_or_else(|| format!("ferramenta '{tool_id}' não registrada"))
+}
 
 /// Devolve o id da ferramenta dona da janela, se ela declarou a permissão.
 pub fn require(window: &WebviewWindow, permission: &str) -> Result<String, String> {

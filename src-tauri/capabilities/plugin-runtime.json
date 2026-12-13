@@ -1,0 +1,21 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "plugin-runtime",
+  "description": "Páginas de plugin (origem plugin://, ADR 0012). Libera só a Core API; cada comando confere de novo as permissions do manifest do plugin (api::require), então isto é o teto, não a concessão.",
+  "windows": ["tool:*"],
+  "remote": { "urls": ["http://plugin.localhost/*", "plugin://localhost/*"] },
+  "permissions": [
+    "core:event:allow-listen",
+    "core:event:allow-unlisten",
+    "allow-window-close",
+    "allow-window-show",
+    "allow-window-set-size",
+    "allow-window-start-dragging",
+    "allow-clipboard-write-text",
+    "allow-clipboard-read-text",
+    "allow-storage-get",
+    "allow-storage-set",
+    "allow-screen-frame",
+    "allow-shell-open"
+  ]
+}
