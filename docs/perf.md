@@ -63,6 +63,7 @@ Princípio 6: **medir, não supor.** Toda etapa e toda release adicionam linhas 
 | 2026-12-13 | etapa 8 (build isolada, release) | idle após fechar drop | 3.5 | 8.7 | 0 | 1 |
 | 2026-12-13 | v0.8.0 (build isolada, release) | idle após fechar paleta | 3 | 9.2 | 0.009 | 1 |
 | 2026-12-13 | etapa 9 (build isolada, release) | idle após fechar paleta | 3.3 | 9.3 | 0.022 | 1 |
+| 2026-12-13 | v0.9.0 (build isolada, release) | idle após fechar paleta | 2.9 | 9.2 | 0.009 | 1 |
 
 > v0.1.1: mudança só no frontend da paleta (JS 50,5 → 34,9 KB); caminho de idle inalterado, sem nova medição de idle.
 
@@ -90,6 +91,7 @@ Princípio 6: **medir, não supor.** Toda etapa e toda release adicionam linhas 
 | 2026-12-12 | v0.6.0 | 1.54 | — |
 | 2026-12-13 | v0.7.0 | 1.88 | — |
 | 2026-12-13 | v0.8.0 | 1.89 | — |
+| 2026-12-13 | v0.9.0 | 1.89 | — |
 
 > Etapa 4: o frame de 1920×1080 chega ao JS em **74 ms** (build debug) como `ArrayBuffer`. Antes de liberar `connect-src ipc:` na CSP, todo IPC caía no fallback `postMessage` e o mesmo frame levava **4,6 s** (bytes viravam array JSON). Ver ADR 0009.
 

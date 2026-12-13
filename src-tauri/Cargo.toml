@@ -1,6 +1,6 @@
 [package]
 name = "ocs-tools"
-version = "0.8.0"
+version = "0.9.0"
 description = "Caixa de ferramentas de desktop que fica em segundo plano"
 edition = "2021"
 license = "MIT"

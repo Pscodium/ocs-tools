@@ -4,6 +4,8 @@ Todas as mudanças relevantes do OCS Tools. Formato baseado em [Keep a Changelog
 
 ## [Não lançado]
 
+## [0.9.0] — 2026-12-13
+
 ### Adicionado
 - **Tema**: menu da bandeja → Tema → Seguir o Windows, Claro ou Escuro. Vale para todas as janelas, inclusive as de plugins, e troca na hora.
 - **Boas-vindas**: na primeira execução depois de instalar, a paleta abre sozinha uma vez mostrando o atalho e onde o app fica.
@@ -93,7 +95,8 @@ Primeira versão: a base do app em segundo plano, com atualização automática.
 - Opção "Iniciar com o Windows" no menu da bandeja (desligada por padrão).
 - Versão atual exibida no menu da bandeja.
 
-[Não lançado]: https://github.com/Pscodium/ocs-tools/compare/v0.8.0...HEAD
+[Não lançado]: https://github.com/Pscodium/ocs-tools/compare/v0.9.0...HEAD
+[0.9.0]: https://github.com/Pscodium/ocs-tools/compare/v0.8.0...v0.9.0
 [0.8.0]: https://github.com/Pscodium/ocs-tools/compare/v0.7.0...v0.8.0
 [0.7.0]: https://github.com/Pscodium/ocs-tools/compare/v0.6.0...v0.7.0
 [0.6.0]: https://github.com/Pscodium/ocs-tools/compare/v0.5.0...v0.6.0
