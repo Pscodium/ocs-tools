@@ -4,6 +4,8 @@ Todas as mudanças relevantes do OCS Tools. Formato baseado em [Keep a Changelog
 
 ## [Não lançado]
 
+## [0.8.0] — 2026-12-13
+
 ### Adicionado
 - **Prateleira (ocs-drop)**: janela flutuante para onde se arrastam arquivos e pastas e de onde eles são arrastados depois para o Explorer, o Teams, o navegador etc. Seleção com Ctrl/Shift, arrastar todos de uma vez, Delete remove. Arrastar para fora copia (ou cria atalho), nunca move. Fechar a janela esvazia a prateleira.
 
@@ -83,7 +85,8 @@ Primeira versão: a base do app em segundo plano, com atualização automática.
 - Opção "Iniciar com o Windows" no menu da bandeja (desligada por padrão).
 - Versão atual exibida no menu da bandeja.
 
-[Não lançado]: https://github.com/Pscodium/ocs-tools/compare/v0.7.0...HEAD
+[Não lançado]: https://github.com/Pscodium/ocs-tools/compare/v0.8.0...HEAD
+[0.8.0]: https://github.com/Pscodium/ocs-tools/compare/v0.7.0...v0.8.0
 [0.7.0]: https://github.com/Pscodium/ocs-tools/compare/v0.6.0...v0.7.0
 [0.6.0]: https://github.com/Pscodium/ocs-tools/compare/v0.5.0...v0.6.0
 [0.5.0]: https://github.com/Pscodium/ocs-tools/compare/v0.4.1...v0.5.0
