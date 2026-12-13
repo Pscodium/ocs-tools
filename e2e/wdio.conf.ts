@@ -17,6 +17,7 @@ const OPEN_BY_SPEC: Record<string, string> = {
   ports: "dev.ocs.ports",
   pick: "dev.ocs.pick",
   pin: "dev.ocs.pin",
+  share: "dev.ocs.share",
 };
 
 function openTarget(specs: string[]): string {
