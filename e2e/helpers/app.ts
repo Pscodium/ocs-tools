@@ -91,6 +91,8 @@ export function installOfficialPlugins(): void {
     const manifest = JSON.parse(readFileSync(join(target, "manifest.json"), "utf8"));
     manifest.minAppVersion = "0.1.0";
     writeFileSync(join(target, "manifest.json"), JSON.stringify(manifest, null, 2));
+    // Preferências guardadas (`storage`) de execuções anteriores mudariam os padrões.
+    rmSync(join(APP_DATA, "storage", `${id}.json`), { force: true });
   }
 }
 
