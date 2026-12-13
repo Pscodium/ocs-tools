@@ -4,6 +4,8 @@ Todas as mudanças relevantes do OCS Tools. Formato baseado em [Keep a Changelog
 
 ## [Não lançado]
 
+## [0.6.0] — 2026-12-12
+
 ### Adicionado
 - **Régua** ("Medir na tela" na paleta ou `Ctrl+Alt+R`): congela a tela e mede em pixels reais. Arraste para medir uma distância (mostra o comprimento e a largura × altura); Tab alterna para caixa (largura × altura); Shift trava na horizontal ou vertical; setas ajustam a ponta 1 px (Shift: 10); Enter copia a medida; Esc sai.
 
@@ -70,7 +72,8 @@ Primeira versão: a base do app em segundo plano, com atualização automática.
 - Opção "Iniciar com o Windows" no menu da bandeja (desligada por padrão).
 - Versão atual exibida no menu da bandeja.
 
-[Não lançado]: https://github.com/Pscodium/ocs-tools/compare/v0.5.0...HEAD
+[Não lançado]: https://github.com/Pscodium/ocs-tools/compare/v0.6.0...HEAD
+[0.6.0]: https://github.com/Pscodium/ocs-tools/compare/v0.5.0...v0.6.0
 [0.5.0]: https://github.com/Pscodium/ocs-tools/compare/v0.4.1...v0.5.0
 [0.4.1]: https://github.com/Pscodium/ocs-tools/compare/v0.4.0...v0.4.1
 [0.4.0]: https://github.com/Pscodium/ocs-tools/compare/v0.3.0...v0.4.0
