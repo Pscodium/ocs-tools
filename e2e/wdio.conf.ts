@@ -18,6 +18,7 @@ const OPEN_BY_SPEC: Record<string, string> = {
   pick: "dev.ocs.pick",
   pin: "dev.ocs.pin",
   share: "dev.ocs.share",
+  ruler: "dev.ocs.ruler",
 };
 
 function openTarget(specs: string[]): string {
