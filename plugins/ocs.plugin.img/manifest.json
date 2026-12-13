@@ -1,0 +1,11 @@
+{
+  "id": "ocs.plugin.img",
+  "name": "Imagens",
+  "version": "1.0.0",
+  "minAppVersion": "0.10.0",
+  "description": "Redimensiona, converte (PNG, JPEG, WebP) e comprime imagens. Remove EXIF e GPS ao salvar.",
+  "commands": [
+    { "id": "open", "title": "Redimensionar / converter imagem", "mode": "view", "window": { "width": 560, "height": 640 } }
+  ],
+  "permissions": ["fs:write", "storage"]
+}

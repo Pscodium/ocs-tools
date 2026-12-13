@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Imagens</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <main>
+      <label id="drop" class="drop" data-testid="img-drop">
+        <strong>Arraste uma imagem para cá</strong>
+        <span class="muted">ou clique para escolher · PNG, JPEG, WebP, GIF, BMP</span>
+        <input id="file" type="file" accept="image/*" hidden />
+      </label>
+
+      <section id="editor" hidden>
+        <div class="preview"><img id="preview" alt="" /></div>
+        <p id="info" class="muted" data-testid="img-info"></p>
+
+        <div class="grid">
+          <label>Largura <input id="width" type="number" min="1" /></label>
+          <label>Altura <input id="height" type="number" min="1" /></label>
+          <label class="check"><input id="lock" type="checkbox" checked /> Manter proporção</label>
+          <div class="presets">
+            <button data-scale="1">100%</button>
+            <button data-scale="0.75">75%</button>
+            <button data-scale="0.5">50%</button>
+            <button data-scale="0.25">25%</button>
+          </div>
+          <label>Formato
+            <select id="format" data-testid="img-format">
+              <option value="image/webp">WebP</option>
+              <option value="image/jpeg">JPEG</option>
+              <option value="image/png">PNG</option>
+            </select>
+          </label>
+          <label id="qualityRow">Qualidade <span id="qualityValue"></span>
+            <input id="quality" type="range" min="10" max="100" step="1" />
+          </label>
+        </div>
+
+        <p id="result" class="result" data-testid="img-result"></p>
+        <div class="actions">
+          <button id="other">Outra imagem</button>
+          <button id="save" class="primary" data-testid="img-save">Salvar…</button>
+        </div>
+        <p class="muted small">Metadados (EXIF, localização GPS, câmera) são removidos ao salvar.</p>
+      </section>
+      <p id="status" class="muted" data-testid="img-status"></p>
+    </main>
+    <script type="module" src="main.js"></script>
+  </body>
+</html>

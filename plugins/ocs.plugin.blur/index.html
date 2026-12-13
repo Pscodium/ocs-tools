@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Print com desfoque</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <canvas id="screen"></canvas>
+    <div id="shade"></div>
+    <div id="area" hidden></div>
+    <div id="box" hidden></div>
+    <div id="bar" class="bar" data-testid="blur-bar">
+      <span id="hint"></span>
+      <span id="tools" hidden>
+        <button id="mode" data-testid="blur-mode"></button>
+        <button id="undo">Desfazer</button>
+        <button id="copy" class="primary" data-testid="blur-copy">Copiar (Enter)</button>
+      </span>
+    </div>
+    <script type="module" src="main.js"></script>
+  </body>
+</html>

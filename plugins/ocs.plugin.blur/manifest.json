@@ -1,0 +1,10 @@
+{
+  "id": "ocs.plugin.blur",
+  "name": "Print com desfoque",
+  "version": "1.0.0",
+  "minAppVersion": "0.10.0",
+  "description": "Seleciona uma área da tela, esconde dados sensíveis com desfoque ou pixelização e copia a imagem.",
+  "commands": [{ "id": "blur", "title": "Copiar área com desfoque", "mode": "overlay" }],
+  "hotkeys": [{ "command": "blur", "default": null }],
+  "permissions": ["screen:capture", "clipboard:write", "storage"]
+}
