@@ -30,6 +30,18 @@ reqwest = { version = "0.13", default-features = false, features = ["native-tls"
 minisign-verify = "0.3"
 base64 = "0.23"
 
+# OCR nativo do Windows (ADR 0016). A crate já entra no binário pelo Tauri
+# (tao/wry/webview2-com); aqui só liga as features do WinRT usadas pelo ocs-ocr.
+[target.'cfg(windows)'.dependencies]
+windows = { version = "0.62", features = [
+  "Foundation",
+  "Foundation_Collections",
+  "Globalization",
+  "Graphics_Imaging",
+  "Media_Ocr",
+  "Storage_Streams",
+] }
+
 [profile.release]
 codegen-units = 1
 lto = true

@@ -376,9 +376,46 @@ pub fn get_clipboard_text() -> io::Result<Option<String>> {
     result
 }
 
-/// `CF_UNICODETEXT`. Outro app pode estar com o clipboard aberto: tenta por ~100 ms.
+/// `CF_UNICODETEXT`.
 pub fn set_clipboard_text(text: &str) -> io::Result<()> {
-    let wide: Vec<u16> = text.encode_utf16().chain(std::iter::once(0)).collect();
+    let bytes: Vec<u8> = text
+        .encode_utf16()
+        .chain(std::iter::once(0))
+        .flat_map(u16::to_le_bytes)
+        .collect();
+    set_clipboard(CF_UNICODETEXT, &bytes)
+}
+
+const CF_DIB: u32 = 8;
+
+/// `CF_DIB` 32 bpp (BGRA, de baixo para cima), o formato que Paint, Office,
+/// Teams e navegadores aceitam colar.
+pub fn set_clipboard_image(width: u32, height: u32, rgba: &[u8]) -> io::Result<()> {
+    set_clipboard(CF_DIB, &dib(width, height, rgba))
+}
+
+pub(super) fn dib(width: u32, height: u32, rgba: &[u8]) -> Vec<u8> {
+    let row = width as usize * 4;
+    let mut out = Vec::with_capacity(40 + rgba.len());
+    out.extend_from_slice(&40u32.to_le_bytes()); // biSize
+    out.extend_from_slice(&(width as i32).to_le_bytes());
+    out.extend_from_slice(&(height as i32).to_le_bytes()); // > 0: de baixo para cima
+    out.extend_from_slice(&1u16.to_le_bytes()); // biPlanes
+    out.extend_from_slice(&32u16.to_le_bytes()); // biBitCount
+    out.extend_from_slice(&0u32.to_le_bytes()); // BI_RGB
+    out.extend_from_slice(&(rgba.len() as u32).to_le_bytes());
+    out.extend_from_slice(&[0; 16]); // resolução e paleta
+    for y in (0..height as usize).rev() {
+        for px in rgba[y * row..(y + 1) * row].as_chunks::<4>().0 {
+            out.extend_from_slice(&[px[2], px[1], px[0], px[3]]);
+        }
+    }
+    out
+}
+
+/// Substitui o conteúdo do clipboard por um único formato. Outro app pode
+/// estar com o clipboard aberto: tenta por ~100 ms.
+fn set_clipboard(format: u32, bytes: &[u8]) -> io::Result<()> {
     let mut opened = false;
     for _ in 0..10 {
         // SAFETY: sem janela dona (0); fechado no fim.
@@ -391,13 +428,13 @@ pub fn set_clipboard_text(text: &str) -> io::Result<()> {
     if !opened {
         return Err(io::Error::last_os_error());
     }
-    // SAFETY: memória global alocada com o tamanho de `wide`; depois do
+    // SAFETY: memória global alocada com o tamanho de `bytes`; depois do
     // SetClipboardData bem-sucedido ela passa a ser do sistema.
     let result = unsafe {
         if EmptyClipboard() == 0 {
             Err(io::Error::last_os_error())
         } else {
-            let mem = GlobalAlloc(GMEM_MOVEABLE, wide.len() * 2);
+            let mem = GlobalAlloc(GMEM_MOVEABLE, bytes.len());
             if mem == 0 {
                 Err(io::Error::last_os_error())
             } else {
@@ -407,9 +444,9 @@ pub fn set_clipboard_text(text: &str) -> io::Result<()> {
                     GlobalFree(mem);
                     Err(err)
                 } else {
-                    std::ptr::copy_nonoverlapping(wide.as_ptr(), ptr, wide.len());
+                    std::ptr::copy_nonoverlapping(bytes.as_ptr(), ptr.cast::<u8>(), bytes.len());
                     GlobalUnlock(mem);
-                    if SetClipboardData(CF_UNICODETEXT, mem) == 0 {
+                    if SetClipboardData(format, mem) == 0 {
                         let err = io::Error::last_os_error();
                         GlobalFree(mem);
                         Err(err)

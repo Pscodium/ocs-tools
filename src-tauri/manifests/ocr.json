@@ -1,0 +1,9 @@
+{
+  "id": "dev.ocs.ocr",
+  "name": "Copiar texto da tela (OCR)",
+  "version": "1.0.0",
+  "description": "Seleciona uma área da tela, reconhece o texto e copia",
+  "commands": [{ "id": "ocr", "title": "Copiar texto da tela (OCR)", "mode": "overlay" }],
+  "hotkeys": [{ "command": "ocr", "default": "Ctrl+Alt+O" }],
+  "permissions": ["screen:capture", "clipboard:write"]
+}

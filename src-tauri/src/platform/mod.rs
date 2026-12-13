@@ -3,6 +3,8 @@
 use std::{io, path::Path};
 
 #[cfg(windows)]
+mod ocr;
+#[cfg(windows)]
 mod windows;
 
 /// Devolve ao SO as páginas residentes que não estão em uso (ADR 0004).
@@ -141,6 +143,7 @@ pub fn kill_process(pid: u32) -> Result<(), KillError> {
 }
 
 /// Pixels RGBA (alpha sempre 255) de uma área da tela, em pixels físicos.
+#[derive(Clone)]
 pub struct Frame {
     pub width: u32,
     pub height: u32,
@@ -163,6 +166,21 @@ pub fn capture_screen(x: i32, y: i32, width: u32, height: u32) -> io::Result<Fra
     }
 }
 
+/// Coloca uma imagem RGBA na área de transferência.
+pub fn set_clipboard_image(width: u32, height: u32, rgba: &[u8]) -> io::Result<()> {
+    #[cfg(windows)]
+    return windows::set_clipboard_image(width, height, rgba);
+
+    #[cfg(not(windows))]
+    {
+        let _ = (width, height, rgba);
+        Err(io::Error::new(
+            io::ErrorKind::Unsupported,
+            "ainda não suportado neste SO",
+        ))
+    }
+}
+
 /// Coloca texto na área de transferência.
 pub fn set_clipboard_text(text: &str) -> io::Result<()> {
     #[cfg(windows)]
@@ -171,6 +189,21 @@ pub fn set_clipboard_text(text: &str) -> io::Result<()> {
     #[cfg(not(windows))]
     {
         let _ = text;
+        Err(io::Error::new(
+            io::ErrorKind::Unsupported,
+            "ainda não suportado neste SO",
+        ))
+    }
+}
+
+/// Reconhece o texto de uma imagem com o OCR do SO. Bloqueante.
+pub fn recognize_text(frame: &Frame) -> io::Result<String> {
+    #[cfg(windows)]
+    return ocr::recognize(frame);
+
+    #[cfg(not(windows))]
+    {
+        let _ = frame;
         Err(io::Error::new(
             io::ErrorKind::Unsupported,
             "ainda não suportado neste SO",
