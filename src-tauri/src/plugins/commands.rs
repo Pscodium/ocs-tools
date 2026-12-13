@@ -7,7 +7,7 @@ use serde::Serialize;
 use tauri::{AppHandle, Manager, State, WebviewWindow};
 use tauri_plugin_dialog::{DialogExt, MessageDialogButtons, MessageDialogKind};
 
-use super::{install, plugins_dir, scan, stage, uninstall, Staged};
+use super::{install, plugins_dir, scan, stage, store, uninstall, Origin, Staged, OFFICIAL_PREFIX};
 use crate::{
     api,
     core::{
@@ -19,7 +19,7 @@ use crate::{
 
 const TOOL_ID: &str = "dev.ocs.plugins";
 
-fn ensure_plugins_window(window: &WebviewWindow) -> Result<(), String> {
+pub(super) fn ensure_plugins_window(window: &WebviewWindow) -> Result<(), String> {
     if api::owner(window)?.manifest.id == TOOL_ID {
         Ok(())
     } else {
@@ -62,6 +62,8 @@ pub struct PluginInfo {
     pub description: String,
     pub commands: Vec<String>,
     pub permissions: Vec<Permission>,
+    /// Instalado pela loja (prefixo oficial).
+    pub official: bool,
 }
 
 impl From<&Manifest> for PluginInfo {
@@ -72,6 +74,7 @@ impl From<&Manifest> for PluginInfo {
             version: m.version.clone(),
             description: m.description.clone(),
             commands: m.commands.iter().map(|c| c.title.clone()).collect(),
+            official: m.id.starts_with(OFFICIAL_PREFIX),
             permissions: m
                 .permissions
                 .iter()
@@ -88,6 +91,8 @@ impl From<&Manifest> for PluginInfo {
 #[serde(rename_all = "camelCase")]
 pub struct PluginList {
     pub plugins: Vec<PluginInfo>,
+    /// Ferramentas embutidas no binário (só exibição).
+    pub builtins: Vec<PluginInfo>,
     /// Pastas em `plugins/` que não carregaram, com o motivo.
     pub errors: Vec<String>,
     pub dir: String,
@@ -134,15 +139,23 @@ fn confirm_text(staged: &Staged, current: Option<&str>) -> String {
 }
 
 /// Copia, registra e liga os atalhos. `confirm = false` só no e2e.
-fn do_install(
+/// `expected`: entrada do catálogo que o pacote precisa bater (loja).
+pub(super) fn do_install(
     app: &AppHandle,
     window: &WebviewWindow,
     source: &Path,
+    origin: Origin,
     confirm: bool,
+    expected: Option<&store::Entry>,
 ) -> Result<Option<PluginInfo>, String> {
     let dir = plugins_dir(app)?;
     std::fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
-    let staged = stage(source, &dir, &app_version(app))?;
+    let staged = stage(source, &dir, &app_version(app), origin)?;
+    if let Some(e) = expected {
+        if staged.manifest.id != e.id || staged.manifest.version != e.version {
+            return Err("o pacote não bate com o catálogo".into());
+        }
+    }
     let registry = app.state::<Registry>();
     let current = registry.tool(&staged.manifest.id);
     if matches!(current.as_ref().map(|t| &t.source), Some(Source::Builtin)) {
@@ -193,6 +206,11 @@ pub async fn plugins_list(
             .iter()
             .map(|t| PluginInfo::from(&t.manifest))
             .collect(),
+        builtins: registry
+            .builtins()
+            .iter()
+            .map(|t| PluginInfo::from(&t.manifest))
+            .collect(),
         errors,
         dir: dir.display().to_string(),
     })
@@ -220,7 +238,7 @@ pub async fn plugins_install(
     let Some(path) = picked.and_then(|p| p.into_path().ok()) else {
         return Ok(None);
     };
-    do_install(&app, &window, &path, true)
+    do_install(&app, &window, &path, Origin::Local, true, None)
 }
 
 #[tauri::command]
@@ -262,7 +280,14 @@ pub async fn plugins_install_path(
 ) -> Result<Option<PluginInfo>, String> {
     ensure_plugins_window(&window)?;
     #[cfg(feature = "e2e")]
-    return do_install(&app, &window, &PathBuf::from(path), false);
+    return do_install(
+        &app,
+        &window,
+        &PathBuf::from(path),
+        Origin::Local,
+        false,
+        None,
+    );
     #[cfg(not(feature = "e2e"))]
     {
         let _ = (app, path, PathBuf::new());

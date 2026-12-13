@@ -38,6 +38,8 @@ fn main() {
             "plugins_uninstall",
             "plugins_open_folder",
             "plugins_install_path",
+            "store_catalog",
+            "store_install",
         ]),
     ))
     .expect("falha no tauri-build");

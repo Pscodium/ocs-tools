@@ -44,3 +44,8 @@ e2e/logs/
 # build paralelo quando o binário principal está em uso
 src-tauri/target-alt/
 
+
+# Loja de plugins (gerado por scripts/build-plugins.mjs)
+dist-plugins/
+e2e/.store/
+e2e-debug.log

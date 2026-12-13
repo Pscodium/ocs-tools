@@ -4,6 +4,11 @@ Todas as mudanças relevantes do OCS Tools. Formato baseado em [Keep a Changelog
 
 ## [Não lançado]
 
+### Adicionado
+- **Loja de plugins**: a janela de plugins abre na aba **Loja**, com os plugins oficiais gratuitos, busca e instalação com um clique (as permissões continuam sendo mostradas antes). Pacotes assinados e conferidos antes de instalar. A loja só é consultada com a janela aberta.
+- Aba **Instalados**: plugins com o selo Oficial ou Externo, e as ferramentas embutidas.
+- Aba **Local**: instalação por pasta ou .zip de plugins de terceiros, como antes.
+
 ## [0.9.0] — 2026-12-13
 
 ### Adicionado

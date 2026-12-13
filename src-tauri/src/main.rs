@@ -58,6 +58,8 @@ fn main() {
             plugins::commands::plugins_uninstall,
             plugins::commands::plugins_open_folder,
             plugins::commands::plugins_install_path,
+            plugins::store::store_catalog,
+            plugins::store::store_install,
         ])
         .register_uri_scheme_protocol(plugins::protocol::SCHEME, plugins::protocol::handle)
         .manage(api::screen::Captures::default())

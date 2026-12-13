@@ -55,6 +55,8 @@ Ficam em `%APPDATA%\dev.ocs.tools\settings.json`. Na paleta, "Abrir arquivo de c
 Mudanças feitas direto no arquivo valem na próxima vez que o app abrir.
 
 ## Plugins
+A janela **Plugins** (paleta → "Gerenciar plugins") tem uma **Loja** com plugins oficiais gratuitos, que se instalam com um clique. Plugins de terceiros entram pela aba **Local**.
+
 Dá para criar suas próprias ferramentas em HTML/JS e instalar sem recompilar o app. Cada plugin declara as permissões que usa e o app mostra essas permissões antes de instalar. Guia: [docs/plugins.md](docs/plugins.md). Exemplo: [plugins-examples/uuid](plugins-examples/uuid).
 
 ## Desenvolvimento

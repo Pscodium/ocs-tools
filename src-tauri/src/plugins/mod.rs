@@ -5,6 +5,7 @@
 
 pub mod commands;
 pub mod protocol;
+pub mod store;
 
 use std::{
     fs,
@@ -18,6 +19,8 @@ use crate::core::registry::{Manifest, Mode, Registry};
 
 /// Prefixo reservado às ferramentas nativas.
 const RESERVED_PREFIX: &str = "dev.ocs.";
+/// Prefixo dos plugins oficiais: só entra pela loja (catálogo assinado, ADR 0015).
+pub const OFFICIAL_PREFIX: &str = "ocs.plugin.";
 const MANIFEST: &str = "manifest.json";
 const ENTRY: &str = "index.html";
 /// Limite por arquivo extraído de um zip (anti zip-bomb).
@@ -44,14 +47,39 @@ pub fn version_at_least(current: &str, minimum: &str) -> bool {
     parts(current) >= parts(minimum)
 }
 
+/// De onde vem o plugin: decide se o prefixo oficial é aceito.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Origin {
+    /// Pasta ou zip escolhido pelo usuário (externo).
+    Local,
+    /// Baixado da loja, com assinatura conferida.
+    Store,
+    /// Já instalado (scan no start).
+    Installed,
+}
+
 /// Regras de plugin além das do manifest.
-pub fn validate(manifest: &Manifest, dir: &Path, app_version: &str) -> Result<(), String> {
+pub fn validate(
+    manifest: &Manifest,
+    dir: &Path,
+    app_version: &str,
+    origin: Origin,
+) -> Result<(), String> {
     manifest.validate().map_err(|e| e.to_string())?;
     if manifest.id.starts_with(RESERVED_PREFIX) {
         return Err(format!(
             "o id '{}' usa o prefixo reservado '{RESERVED_PREFIX}'",
             manifest.id
         ));
+    }
+    let official = manifest.id.starts_with(OFFICIAL_PREFIX);
+    if official && origin == Origin::Local {
+        return Err(format!(
+            "o prefixo '{OFFICIAL_PREFIX}' é dos plugins oficiais; instale pela loja"
+        ));
+    }
+    if !official && origin == Origin::Store {
+        return Err("plugin da loja sem o prefixo oficial".into());
     }
     if let Some(min) = &manifest.min_app_version {
         if !version_at_least(app_version, min) {
@@ -90,7 +118,9 @@ pub fn scan(dir: &Path, app_version: &str) -> (Vec<(Manifest, PathBuf)>, Vec<Str
         if !path.is_dir() || name.starts_with('.') {
             continue;
         }
-        match read_manifest(&path).and_then(|m| validate(&m, &path, app_version).map(|_| m)) {
+        match read_manifest(&path)
+            .and_then(|m| validate(&m, &path, app_version, Origin::Installed).map(|_| m))
+        {
             Ok(m) if m.id == name => ok.push((m, path)),
             Ok(m) => errors.push(format!("{name}: pasta não bate com o id '{}'", m.id)),
             Err(e) => errors.push(format!("{name}: {e}")),
@@ -204,7 +234,12 @@ impl Drop for Staged {
 }
 
 /// Lê e valida um plugin (pasta ou `.zip`/`.ocsplugin`) sem instalar nada.
-pub fn stage(source: &Path, plugins: &Path, app_version: &str) -> Result<Staged, String> {
+pub fn stage(
+    source: &Path,
+    plugins: &Path,
+    app_version: &str,
+    origin: Origin,
+) -> Result<Staged, String> {
     let (source_dir, temp) = if source.is_dir() {
         (source.to_path_buf(), None)
     } else {
@@ -228,7 +263,7 @@ pub fn stage(source: &Path, plugins: &Path, app_version: &str) -> Result<Staged,
         source_dir,
         temp,
     };
-    validate(&staged.manifest, &staged.source_dir, app_version)?;
+    validate(&staged.manifest, &staged.source_dir, app_version, origin)?;
     Ok(staged)
 }
 
@@ -320,14 +355,36 @@ mod tests {
     }
 
     #[test]
+    fn official_prefix_only_from_the_store() {
+        let root = temp_dir("official");
+        let off = root.join("o");
+        write_plugin(&off, "ocs.plugin.json");
+        let m = read_manifest(&off).unwrap();
+        assert!(validate(&m, &off, "1.0.0", Origin::Local)
+            .unwrap_err()
+            .contains("loja"));
+        assert!(validate(&m, &off, "1.0.0", Origin::Store).is_ok());
+        assert!(validate(&m, &off, "1.0.0", Origin::Installed).is_ok());
+        let ext = root.join("e");
+        write_plugin(&ext, "dev.teste.ext");
+        let m = read_manifest(&ext).unwrap();
+        assert!(validate(&m, &ext, "1.0.0", Origin::Store).is_err());
+        assert!(validate(&m, &ext, "1.0.0", Origin::Local).is_ok());
+    }
+
+    #[test]
     fn rejects_missing_entry_and_newer_min_version() {
         let root = temp_dir("rules");
         let dir = root.join("p");
         write_plugin(&dir, "dev.teste.p");
         let m = read_manifest(&dir).unwrap();
-        assert!(validate(&m, &dir, "0.0.1").unwrap_err().contains("0.1.0"));
+        assert!(validate(&m, &dir, "0.0.1", Origin::Local)
+            .unwrap_err()
+            .contains("0.1.0"));
         fs::remove_file(dir.join(ENTRY)).unwrap();
-        assert!(validate(&m, &dir, "1.0.0").unwrap_err().contains(ENTRY));
+        assert!(validate(&m, &dir, "1.0.0", Origin::Local)
+            .unwrap_err()
+            .contains(ENTRY));
     }
 
     #[test]
@@ -363,7 +420,7 @@ mod tests {
 
         let src = root.join("src");
         write_plugin(&src, "dev.teste.pasta");
-        let staged = stage(&src, &plugins, "0.7.0").unwrap();
+        let staged = stage(&src, &plugins, "0.7.0", Origin::Local).unwrap();
         let dir = install(&staged, &plugins).unwrap();
         assert!(dir.join(ENTRY).is_file());
 
@@ -376,7 +433,7 @@ mod tests {
                 ("meu-plugin/index.html", "<p>zip</p>"),
             ],
         );
-        let staged = stage(&zip_path, &plugins, "0.7.0").unwrap();
+        let staged = stage(&zip_path, &plugins, "0.7.0", Origin::Local).unwrap();
         let dir = install(&staged, &plugins).unwrap();
         drop(staged);
         assert_eq!(fs::read_to_string(dir.join(ENTRY)).unwrap(), "<p>zip</p>");
@@ -397,7 +454,9 @@ mod tests {
         let root = temp_dir("slip");
         let zip_path = root.join("mal.zip");
         make_zip(&zip_path, &[("../fora.txt", "x"), ("manifest.json", "{}")]);
-        let err = stage(&zip_path, &root, "0.7.0").err().unwrap();
+        let err = stage(&zip_path, &root, "0.7.0", Origin::Local)
+            .err()
+            .unwrap();
         assert!(err.contains("inseguro"), "{err}");
         assert!(!root.parent().unwrap().join("fora.txt").exists());
     }

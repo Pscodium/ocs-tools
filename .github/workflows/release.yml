@@ -79,3 +79,14 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: node scripts/fix-updater-urls.mjs ${{ github.ref_name }}
+
+      # Loja (ADR 0015): zips + catalog.json assinados com a chave do updater.
+      - name: Catálogo de plugins oficiais
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+        run: |
+          node scripts/build-plugins.mjs "${GITHUB_REF_NAME}"
+          gh release upload "${GITHUB_REF_NAME}" dist-plugins/* --clobber

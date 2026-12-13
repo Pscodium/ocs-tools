@@ -9,6 +9,8 @@
     "allow-plugins-install",
     "allow-plugins-uninstall",
     "allow-plugins-open-folder",
-    "allow-plugins-install-path"
+    "allow-plugins-install-path",
+    "allow-store-catalog",
+    "allow-store-install"
   ]
 }

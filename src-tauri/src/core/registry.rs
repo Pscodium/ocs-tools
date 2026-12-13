@@ -312,6 +312,14 @@ impl Registry {
         Some((tool, cmd))
     }
 
+    pub fn builtins(&self) -> Vec<Tool> {
+        self.read()
+            .iter()
+            .filter(|t| !t.is_plugin())
+            .cloned()
+            .collect()
+    }
+
     pub fn plugins(&self) -> Vec<Tool> {
         self.read()
             .iter()

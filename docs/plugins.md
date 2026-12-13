@@ -76,9 +76,17 @@ Toda chamada é validada no Rust contra o `permissions` do manifest. Permissões
 As janelas de plugin herdam o tema escolhido na tray (Seguir o Windows/Claro/Escuro) pelo `prefers-color-scheme` do WebView2. Use `@media (prefers-color-scheme: light)` no CSS; não leia o tema por API.
 
 ## Instalar
-"Gerenciar plugins" na paleta → **Instalar pasta** ou **Instalar .zip** (raiz do zip ou uma única pasta dentro). O app mostra as permissões pedidas e pede confirmação. Reinstalar o mesmo `id` substitui. **Abrir pasta** abre `plugins/` no Explorer.
+"Gerenciar plugins" na paleta abre três abas:
+- **Loja**: plugins oficiais (`ocs.plugin.*`), baixados da última release do GitHub com a assinatura conferida (ADR 0015). Mostra **Instalar**, **Atualizar (x → y)** ou **Instalado**.
+- **Instalados**: plugins com o selo Oficial ou Externo e as ferramentas nativas ("Embutida", só leitura).
+- **Local**: plugins de terceiros ou seus. O prefixo `ocs.plugin.` é recusado aqui.
+
+Na aba Local: **Instalar pasta** ou **Instalar .zip** (raiz do zip ou uma única pasta dentro). O app mostra as permissões pedidas e pede confirmação. Reinstalar o mesmo `id` substitui. **Abrir pasta** abre `plugins/` no Explorer.
 
 Por linha de comando: `ocs-tools.exe --open=<id>/<comando>` roda um comando (útil para testar).
+
+## Publicar um plugin oficial
+Criar `plugins/ocs.plugin.<nome>/` no repo (pasta = id). Na próxima tag `v*`, o CI roda `scripts/build-plugins.mjs`, assina e anexa o zip e o `catalog.json` à release. Detalhes em [`plugins/README.md`](../plugins/README.md).
 
 ## Desenvolver
 1. Copie `plugins-examples/uuid` para `%APPDATA%\dev.ocs.tools\plugins\<seu-id>` (ou instale pela tela).
