@@ -8,7 +8,7 @@ O `CLAUDE.md` na raiz é a fonte da verdade sobre **o que** o projeto é e seus 
 | [perf.md](perf.md) | Medições de RAM/CPU idle, tempo de abertura, tamanho | Fim de toda etapa e toda release |
 | [testing.md](testing.md) | Estratégia de testes, cobertura e2e, checklists manuais | Ao criar/alterar testes (skill `e2e`) |
 | [release.md](release.md) | Processo de release, CI, updater, segredos | Ao mudar pipeline (skill `release`) |
-| plugins.md | Guia de criação de plugins + Core API | Etapa 7 |
+| [plugins.md](plugins.md) | Guia de criação de plugins + Core API (`@ocs/sdk`) | Ao mudar manifest, SDK ou permissões |
 
 ## Skills do projeto (`.claude/skills/`)
 

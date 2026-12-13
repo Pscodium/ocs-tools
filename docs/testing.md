@@ -31,7 +31,8 @@ Cuidados aprendidos:
 | pin | `specs/pin.e2e.ts` | ✅ `--open=dev.ocs.pin` | ✅ arrastar cria o pin e fecha o overlay | ✅ | ✅ |
 | share | `specs/share.e2e.ts` | ✅ `--open=dev.ocs.share` | ✅ adiciona (comando só do build `e2e`), URL/QR, baixa pela LAN com nome UTF-8, 404 com token errado, parar derruba | ✅ (e servidor cai) | ✅ |
 | ruler | `specs/ruler.e2e.ts` | ✅ `--open=dev.ocs.ruler` | ✅ mede linha, setas ajustam, Tab caixa, Shift trava o eixo, Enter copia (confere o clipboard) | ✅ | ✅ |
-| plugins | `specs/plugins.e2e.ts` | — | — | — | ⏳ etapa 7 |
+| plugins | `specs/plugins.e2e.ts` | ✅ `--open=dev.ocs.plugins` | ✅ remove, instala pasta (comando só do build `e2e`) com permissões traduzidas, recusa caminho inválido | ✅ | ✅ |
+| plugin uuid | `specs/plugin-uuid.e2e.ts` | ✅ `--open=dev.exemplo.uuid` (instalado no `beforeSession`) | ✅ origem `plugin.localhost`, gera e copia, `shell_open` sem permissão recusado, `ports_list` bloqueado, no-view por `--open=id/generate` | ✅ | ✅ |
 | drop | `specs/drop.e2e.ts` | — | — | — | ⏳ etapa 8 |
 
 ## Checklists manuais
@@ -92,6 +93,12 @@ Preencher conforme as ferramentas forem criadas. Rodar antes de cada release que
 ### Atalhos na paleta
 - [ ] Botão direito num comando com janela/overlay abre o editor; a combinação pressionada aparece (inclusive uma já usada, como Ctrl+Alt+C: os globais ficam suspensos durante a edição).
 - [ ] Salvar funciona na hora, sem reiniciar; conflito com outro comando ou com a paleta mostra erro.
+
+### plugins — etapa 7
+- [ ] Instalar `.zip` (raiz e pasta única); diálogo nativo lista as permissões; Cancelar não instala.
+- [ ] Reinstalar o mesmo id substitui; remover some da paleta e apaga o storage.
+- [ ] Atalho de comando no-view de plugin funciona e é editável na paleta.
+- [ ] Plugin overlay (com `screen:capture`) abre no monitor do cursor e fecha sem sobrar processo.
 
 ### drop — etapa 8
 - [ ] Arrastar para fora até o Explorer e até o Teams.

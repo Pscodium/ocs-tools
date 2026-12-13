@@ -4,6 +4,12 @@ Todas as mudanças relevantes do OCS Tools. Formato baseado em [Keep a Changelog
 
 ## [Não lançado]
 
+### Adicionado
+- **Plugins**: ferramentas instaláveis sem atualizar o app (HTML/JS com manifest). Comandos com janela, sem janela (rodam e somem) ou overlay; cada acesso à área de transferência, armazenamento, tela, links e janela é checado contra as permissões declaradas. Plugins não acessam a rede. Guia em `docs/plugins.md`.
+- **Gerenciar plugins** na paleta: instalar de uma pasta ou `.zip` (mostra as permissões pedidas antes), remover e abrir a pasta de plugins.
+- Plugin de exemplo **UUID** em `plugins-examples/uuid`.
+- `ocs-tools.exe --open=<ferramenta>/<comando>` roda um comando específico.
+
 ## [0.6.0] — 2026-12-12
 
 ### Adicionado
