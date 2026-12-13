@@ -3,7 +3,7 @@
 ## O que é
 ocs-tools é uma **caixa de ferramentas de desktop que fica em segundo plano**. A inspiração é o Raycast, mas o escopo é bem menor: um launcher (paleta de comandos aberta por atalho global) que dá acesso a ferramentas utilitárias pequenas. O app base vem com um conjunto de ferramentas nativas, e as outras funcionalidades entram como **plugins** instaláveis.
 
-**Fora de escopo:** indexação de arquivos ou apps, busca no sistema, loja pública e clones das funcionalidades do Raycast. Cada ferramenta precisa existir por um motivo concreto e ser decidida em conjunto com o usuário.
+**Fora de escopo:** indexação de arquivos ou apps, busca no sistema, loja aberta a terceiros (a loja do app só tem plugins oficiais, ADR 0015) e clones das funcionalidades do Raycast. Cada ferramenta precisa existir por um motivo concreto e ser decidida em conjunto com o usuário.
 
 Faz parte da família `ocs-` (ocs-screen, ocs-clipboard, ocs-ask). Pode reaproveitar ideias e código desses projetos, mas é um repositório independente.
 
@@ -119,7 +119,8 @@ meu-plugin/
 ### Regras
 - Plugins **não** rodam em background. Nada de processos residentes; eles só existem enquanto um comando está ativo.
 - Plugins não executam binários arbitrários na v1.
-- A instalação é feita pela tela "Plugins" nas settings: escolher pasta ou zip, ou informar uma URL de release do GitHub (fase futura). Na instalação, o app mostra ao usuário as permissões pedidas.
+- A tela "Plugins" tem três abas (ADR 0015): **Loja**, com os plugins oficiais (`plugins/<id>/` no repo, prefixo `ocs.plugin.`, catálogo e zips assinados nas releases); **Instalados**, com os plugins mais as nativas marcadas como "Embutida"; e **Local**, para pasta ou zip de terceiros. Na instalação, o app mostra ao usuário as permissões pedidas.
+- Toda ferramenta nova começa pela skill `nova-ferramenta`, que pergunta se ela será nativa ou plugin oficial.
 - Versão da API: `apiVersion` no SDK. Quebras de compatibilidade só acontecem em versão major.
 - Documentar tudo em `docs/plugins.md`, com um plugin de exemplo funcional em `plugins-examples/`.
 
@@ -170,6 +171,7 @@ Cada etapa termina com medição em `docs/perf.md` e um commit/tag.
 7. ✅ **Sistema de plugins:** manifest, loader, permissões, `@ocs/sdk`, tela de plugins e um plugin de exemplo. Migrar as nativas para o mesmo registry, se ainda não estiverem.
 8. ✅ **ocs-drop** (depois da prova de conceito do drag-out).
 9. ✅ Polimento: tema claro/escuro, onboarding mínimo, docs.
+10. ✅ **Loja de plugins oficiais** (ADR 0015). As próximas ferramentas saem de `docs/ideias.md`.
 
 ---
 
@@ -184,4 +186,4 @@ Cada etapa termina com medição em `docs/perf.md` e um commit/tag.
 - Ao terminar uma etapa: atualizar o roadmap acima (marcar ✅), `docs/perf.md` e o `CHANGELOG.md`.
 - **Commits:** formato `tipo(modulo): resumo` em português, **sem `Co-Authored-By` nem qualquer atribuição ao Claude** (skill `commit`).
 - **Memória do projeto:** grandes decisões viram ADR em `docs/decisions/` (skill `decision`). Ler os ADRs antes de contradizê-los. Mapa da pasta em `docs/README.md`.
-- **Skills do projeto** (`.claude/skills/`): `commit`, `decision`, `e2e`, `release`.
+- **Skills do projeto** (`.claude/skills/`): `commit`, `decision`, `e2e`, `release`, `nova-ferramenta` (sempre pergunta nativa × plugin).

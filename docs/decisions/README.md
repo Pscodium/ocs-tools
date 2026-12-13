@@ -20,3 +20,4 @@ Antes de propor algo que contradiga uma decisão **Aceita**, ler o ADR e propor 
 | [0012](0012-sistema-de-plugins.md) | Plugins: origem plugin://, capability remota como teto + api::require, no-view em webview oculta, instalação por pasta/zip | Aceita | 2026-12-13 |
 | [0013](0013-drop-drag-out-shdodragdrop.md) | ocs-drop: drag-out por SHCreateDataObject + SHDoDragDrop em FFI (sem crate drag), só copiar/atalho, prateleira guarda caminhos | Aceita | 2026-12-13 |
 | [0014](0014-tema-e-boas-vindas.md) | Tema Sistema/Claro/Escuro aplicado na janela (prefers-color-scheme), cor da moldura pelo registro, boas-vindas na paleta só em instalação nova | Aceita | 2026-12-13 |
+| [0015](0015-loja-de-plugins-oficiais.md) | Loja de plugins oficiais: catálogo e zips assinados (minisign do updater) nas releases, prefixo `ocs.plugin.`, abas Loja/Instalados/Local | Aceita | 2026-12-13 |
