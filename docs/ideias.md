@@ -4,6 +4,8 @@ Banco de ideias para próximas ferramentas (nativas ou plugins). Nada aqui está
 
 Todas as ideias seguem os princípios do `CLAUDE.md`: **custo zero em idle**, tudo lazy e nada de polling. Cada item responde à pergunta "custa algo quando não está em uso?".
 
+Feitas: **ocs-ocr** e **ocs-receive** (nativas), **ocs-img** e **ocs-blur** (plugins oficiais, na Loja). ADR 0016.
+
 Legenda:
 - **Tipo (sugestão):** 🔌 cabe como plugin oficial (só Core API, vai para a Loja) · 🦀 precisa de backend Rust nativo. A decisão final é sempre do usuário (skill `nova-ferramenta`).
 - **Dificuldade:** 🟢 fácil · 🟡 médio · 🟠 médio–difícil · 🔴 difícil
@@ -15,15 +17,15 @@ Legenda:
 
 | Ferramenta | O que faz | Tipo | Dif. | Reuso |
 |---|---|---|---|---|
-| **ocs-ocr** | Seleciona área → extrai texto e copia. Usa `Windows.Media.Ocr` (já vem no Windows, sem modelo embutido) | 🦀 | 🟡 | region-select, captura GDI |
+| **ocs-ocr** ✅ nativa | Seleciona área → extrai texto e copia. Usa `Windows.Media.Ocr` (já vem no Windows, sem modelo embutido) | 🦀 | 🟡 | region-select, captura GDI |
 | **ocs-snap** | Captura área/janela/tela → copia, salva ou abre anotação rápida (seta, retângulo, blur, texto) | 🦀 | 🟡 | region-select, pin |
 | **ocs-qr-read** | Seleciona área com QR code na tela → decodifica e copia o texto/URL | 🦀 | 🟡 | region-select |
 | **ocs-contrast** | Pega duas cores (texto/fundo) e mostra razão de contraste WCAG (AA/AAA) | 🔌 | 🟢 | pick |
 | **ocs-palette** | Seleciona área → extrai as N cores dominantes (k-means simples) | 🦀 | 🟡 | region-select |
 | **ocs-grid** | Overlay com grade/colunas configuráveis (8px, 12 colunas) para checar alinhamento de layout | 🦀 | 🟢 | overlay do ruler |
 | **ocs-compare** | Pin semitransparente com modo "diferença" sobre a tela (pixel-perfect contra um mockup) | 🦀 | 🟡 | pin |
-| **ocs-blur** | Seleciona área → copia imagem com blur/pixelização (esconder dados sensíveis antes de mandar print) | 🦀 | 🟢 | region-select |
-| **ocs-img** | Arrasta imagem → redimensiona, converte (PNG/JPG/WebP), comprime, remove EXIF | 🦀 | 🟡 | drop (drag-in/out) |
+| **ocs-blur** ✅ plugin oficial | Seleciona área → copia imagem com blur/pixelização (esconder dados sensíveis antes de mandar print) | 🦀 | 🟢 | region-select |
+| **ocs-img** ✅ plugin oficial | Arrasta imagem → redimensiona, converte (PNG/JPG/WebP), comprime, remove EXIF | 🦀 | 🟡 | drop (drag-in/out) |
 
 ## 2. Desenvolvimento
 
@@ -60,7 +62,7 @@ Legenda:
 
 | Ferramenta | O que faz | Tipo | Dif. | Reuso |
 |---|---|---|---|---|
-| **ocs-receive** | Inverso do share: celular envia arquivo para o PC pela LAN via QR code | 🦀 | 🟡 | servidor `std::net` do share |
+| **ocs-receive** ✅ nativa | Inverso do share: celular envia arquivo para o PC pela LAN via QR code | 🦀 | 🟡 | servidor `std::net` do share |
 | **ocs-text-share** | Compartilha texto/link (não arquivo) com o celular via QR, sem servidor se couber no QR | 🔌 | 🟢 | share |
 | **ocs-rename** | Renomeação em lote com preview (find/replace, regex, numeração) | 🦀 | 🟡 | drop |
 | **ocs-path** | Arrasta arquivo → copia caminho em vários formatos (Windows, `/`, WSL, `file://`, escapado) | 🔌 | 🟢 | drop |
@@ -89,9 +91,9 @@ Legenda:
 
 Mais valor com menos risco, reaproveitando o que já existe:
 
-1. **ocs-ocr**: alto uso diário, reusa region-select, OCR nativo do Windows sem dependência pesada.
+1. ~~**ocs-ocr**~~ ✅ alto uso diário, reusa region-select, OCR nativo do Windows sem dependência pesada.
 2. **ocs-json / ocs-jwt / ocs-encode / ocs-uuid**: bons candidatos a **plugins** de exemplo, provando que a Core API basta.
-3. **ocs-receive**: fecha o ciclo do share com pouco código novo.
+3. ~~**ocs-receive**~~ ✅ fecha o ciclo do share com pouco código novo.
 4. **ocs-lock**: problema real no Windows, mesma família do ports.
 5. **ocs-snap**: completa o trio pick/pin/ruler.
 

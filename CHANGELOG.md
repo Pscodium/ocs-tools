@@ -8,6 +8,10 @@ Todas as mudanças relevantes do OCS Tools. Formato baseado em [Keep a Changelog
 - **Loja de plugins**: a janela de plugins abre na aba **Loja**, com os plugins oficiais gratuitos, busca e instalação com um clique (as permissões continuam sendo mostradas antes). Pacotes assinados e conferidos antes de instalar. A loja só é consultada com a janela aberta.
 - Aba **Instalados**: plugins com o selo Oficial ou Externo, e as ferramentas embutidas.
 - Aba **Local**: instalação por pasta ou .zip de plugins de terceiros, como antes.
+- **Copiar texto da tela (ocs-ocr)**, `Ctrl+Alt+O`: selecione uma área e o texto é reconhecido pelo OCR do próprio Windows e copiado, com um cartão para conferir e editar.
+- **Receber do celular (ocs-receive)**: QR code que abre uma página no celular para enviar arquivos ao PC pela rede local. Salva em Downloads (ou na pasta escolhida), nunca sobrescreve, e o servidor cai ao fechar a janela ou no tempo limite.
+- Plugins oficiais **Imagens** (redimensionar, converter para PNG/JPEG/WebP, comprimir e remover EXIF/GPS) e **Print com desfoque** (esconder dados com desfoque ou pixelização antes de copiar um print).
+- Plugins: copiar imagem (`clipboard.writeImage`), salvar arquivo pelo "Salvar como" nativo (`fs.save`) e receber arquivos arrastados para a janela.
 
 ## [0.9.0] — 2026-12-13
 

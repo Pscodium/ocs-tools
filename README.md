@@ -24,14 +24,18 @@ O app se atualiza sozinho: ele procura versão nova cerca de 30 segundos depois 
 | Pegar cor da tela | `Ctrl+Alt+C` | Conta-gotas com lupa. Clique copia a cor; Tab alterna HEX/RGB/HSL; guarda as 10 últimas. |
 | Medir na tela | `Ctrl+Alt+R` | Régua: arraste para medir em pixels; Tab mede caixa; Shift trava o eixo; Enter copia. |
 | Fixar área da tela | `Ctrl+Alt+P` | Recorta uma área e deixa flutuando por cima de tudo. Roda = zoom, Ctrl+roda = opacidade, Esc fecha. |
+| Copiar texto da tela (OCR) | `Ctrl+Alt+O` | Selecione uma área: o texto é reconhecido pelo OCR do Windows e copiado. Dá para conferir e editar antes de fechar. |
 | Portas em uso | — | Lista portas TCP/UDP com o programa e o PID; filtra e encerra o processo. |
 | Compartilhar arquivo na rede | — | Arraste arquivos e baixe no celular pelo QR code, na mesma rede Wi-Fi. O link expira em 10 minutos. |
+| Receber do celular | — | Mostra um QR code; no celular, escolha os arquivos e eles caem na pasta Downloads (ou na que você escolher). |
 | Prateleira de arquivos | — | Janela flutuante: arraste arquivos para dentro e, depois, de dentro para outra pasta, o Teams ou o navegador. |
-| Gerenciar plugins | — | Instala e remove plugins. |
+| Gerenciar plugins | — | Loja de plugins oficiais, instalados e instalação local. |
+
+Plugins oficiais na Loja: **Imagens** (redimensiona, converte para PNG/JPEG/WebP, comprime e remove EXIF) e **Print com desfoque** (seleciona uma área, esconde dados com desfoque ou pixelização e copia a imagem).
 
 Fechar uma ferramenta libera tudo o que ela usava (memória, servidor, capturas).
 
-### Compartilhar na rede: firewall
+### Compartilhar e receber na rede: firewall
 Na primeira vez que você compartilha um arquivo, o Windows pergunta se o OCS Tools pode receber conexões. Permita em **redes privadas**: é assim que o celular consegue baixar. Com VPN ligada, confira na janela se a rede escolhida é a da sua casa ou do escritório, não a da VPN.
 
 ## Menu da bandeja

@@ -15,7 +15,7 @@ Regra: **nunca decidir sozinho.** A pergunta é obrigatória, mesmo que `docs/id
    - Marcar como "(Recomendado)" a opção sugerida em `ideias.md` e explicar em uma frase o porquê (ex.: "precisa de OCR do Windows, a Core API não cobre").
    - Se for plugin mas faltar permissão/API na Core API, dizer isso na descrição da opção: plugin exige antes estender a Core API (permissão nova + ADR).
 3. Só depois da resposta, seguir:
-   - **Plugin:** criar em `plugins/<id>/` (manifest + UI buildada), id `dev.ocs.<nome>`, entrar no catálogo oficial, permissões mínimas.
+   - **Plugin:** criar em `plugins/<id>/` (manifest + UI buildada), id `ocs.plugin.<nome>`, entrar no catálogo oficial, permissões mínimas.
    - **Nativa:** backend em `src-tauri/src/tools/<nome>/`, UI em `ui/tools/<nome>/`, registrar no registry com o mesmo contrato de manifest (ADR 0003).
 4. Responder a pergunta do CLAUDE.md: "custa algo quando não está em uso?". Se sim, redesenhar antes de codar.
 5. Se a escolha fugir da recomendação ou exigir permissão nova, registrar ADR (skill `decision`).

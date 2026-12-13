@@ -29,7 +29,7 @@ Faz parte da família `ocs-` (ocs-screen, ocs-clipboard, ocs-ask). Pode reaprove
   - Motivos: os plugins oficiais cobrem quase toda a infraestrutura necessária (`updater`, `autostart`, `global-shortcut`, `single-instance`, `clipboard-manager`, `dialog`, `fs`, `shell`), a tray é nativa e as janelas podem ser criadas e destruídas sob demanda.
   - Webview: WebView2 no Windows (já vem no sistema), WebKit no macOS/Linux.
 - **Frontend:** Svelte 5 ou Solid com Vite. **Nada de React**, por causa do tamanho do bundle e do custo de montagem. CSS puro com variáveis, sem framework de UI pesado.
-- **Rust (backend):** sem `tokio` próprio. Outras crates: captura de tela por GDI direto em `platform/` (sem `xcap`, ADR 0009), `netstat2` (portas; processos via Win32, ADR 0008), servidor do share em `std::net` (sem `axum`, ADR 0010), `qrcode` (só SVG), `local-ip-address`, `serde`/`serde_json`.
+- **Rust (backend):** sem `tokio` próprio. OCR pelo `Windows.Media.Ocr` com a crate `windows` (a mesma do Tauri, ADR 0016). Outras crates: captura de tela por GDI direto em `platform/` (sem `xcap`, ADR 0009), `netstat2` (portas; processos via Win32, ADR 0008), servidor do share em `std::net` (sem `axum`, ADR 0010), `qrcode` (só SVG), `local-ip-address`, `serde`/`serde_json`.
 - **Plataforma prioritária:** Windows 10/11. O código deve ser escrito de forma portável, com o que for específico do sistema isolado em `src-tauri/src/platform/`. Suporte a macOS e Linux vem depois.
 
 > Se em algum momento a meta de RAM ficar inviável por causa da webview, a alternativa estudada é uma UI nativa em `egui`/`wgpu` só para os overlays (ruler, pick). Não migrar sem medir antes.
@@ -172,6 +172,7 @@ Cada etapa termina com medição em `docs/perf.md` e um commit/tag.
 8. ✅ **ocs-drop** (depois da prova de conceito do drag-out).
 9. ✅ Polimento: tema claro/escuro, onboarding mínimo, docs.
 10. ✅ **Loja de plugins oficiais** (ADR 0015). As próximas ferramentas saem de `docs/ideias.md`.
+11. ✅ **ocs-ocr** e **ocs-receive** (nativas), **Imagens** e **Print com desfoque** (plugins oficiais) (ADR 0016).
 
 ---
 
