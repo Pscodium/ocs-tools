@@ -1,0 +1,13 @@
+{
+  "id": "ocs.plugin.teste",
+  "name": "Teste da loja",
+  "version": "1.0.0",
+  "minAppVersion": "0.7.0",
+  "description": "Gera UUIDs v4 e copia. Exemplo de plugin com comando sem janela e com janela.",
+  "commands": [
+    { "id": "generate", "title": "Gerar UUID e copiar", "mode": "no-view" },
+    { "id": "open", "title": "Gerador de UUID", "mode": "view", "window": { "width": 440, "height": 380 } }
+  ],
+  "hotkeys": [{ "command": "generate", "default": null }],
+  "permissions": ["clipboard:write", "storage"]
+}

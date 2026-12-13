@@ -1,4 +1,4 @@
-import { spawn, type ChildProcess } from "node:child_process";
+import { execFileSync, spawn, type ChildProcess } from "node:child_process";
 import { createConnection } from "node:net";
 import { homedir } from "node:os";
 import { basename, resolve } from "node:path";
@@ -9,6 +9,10 @@ const tauriDriverPath = resolve(homedir(), ".cargo/bin/tauri-driver.exe");
 const nativeDriverPath = resolve(import.meta.dirname, ".bin/msedgedriver.exe");
 
 let tauriDriver: ChildProcess | undefined;
+
+// Loja local (build de e2e lê OCS_STORE_DIR em vez do GitHub, ADR 0015).
+const STORE_DIR = resolve(import.meta.dirname, ".store");
+process.env.OCS_STORE_DIR = STORE_DIR;
 
 /** O que cada spec abre (`--open=<alvo>`). Uma sessão por spec. */
 const OPEN_BY_SPEC: Record<string, string> = {
@@ -22,6 +26,7 @@ const OPEN_BY_SPEC: Record<string, string> = {
   drop: "dev.ocs.drop",
   ruler: "dev.ocs.ruler",
   plugins: "dev.ocs.plugins",
+  store: "dev.ocs.plugins",
   "plugin-uuid": "dev.exemplo.uuid",
 };
 
@@ -69,6 +74,16 @@ export const config: WebdriverIO.Config = {
   reporters: ["spec"],
   mochaOpts: { ui: "bdd", timeout: 60_000 },
   waitforTimeout: 10_000,
+
+  onPrepare: () => {
+    execFileSync(process.execPath, [
+      resolve(import.meta.dirname, "../scripts/build-plugins.mjs"),
+      "--src",
+      resolve(import.meta.dirname, "fixtures/plugins"),
+      "--out",
+      STORE_DIR,
+    ]);
+  },
 
   beforeSession: async (_config, capabilities, specs) => {
     const options = (capabilities as Record<string, { args: string[] }>)["tauri:options"];

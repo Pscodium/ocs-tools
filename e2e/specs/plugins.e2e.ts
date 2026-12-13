@@ -19,8 +19,17 @@ function installPath(path: string) {
 }
 
 describe("plugins", () => {
-  it("abre a janela de plugins", async () => {
+  it("abre na loja e tem as abas Instalados e Local", async () => {
+    await $('[data-testid="tab-store"]').waitForDisplayed();
+    await $('[data-testid="tab-local"]').click();
     await $('[data-testid="plugins-install-folder"]').waitForDisplayed();
+    await $('[data-testid="tab-installed"]').click();
+  });
+
+  it("lista as nativas como embutidas, sem botão de remover", async () => {
+    const ports = $('[data-testid="builtin-item"][data-id="dev.ocs.ports"]');
+    await ports.waitForDisplayed();
+    expect(await ports.$('[data-testid="plugin-remove"]').isExisting()).toBe(false);
   });
 
   it("remove o plugin (dois cliques) e apaga a pasta", async () => {
@@ -44,7 +53,13 @@ describe("plugins", () => {
     await item().waitForDisplayed();
     await expect(item()).toHaveText(expect.stringContaining("Escrever na área de transferência"));
     await expect(item()).toHaveText(expect.stringContaining("Gerar UUID e copiar"));
+    await expect(item()).toHaveText(expect.stringContaining("Externo"));
     expect(existsSync(join(pluginDir, "manifest.json"))).toBe(true);
+  });
+
+  it("recusa o prefixo oficial fora da loja", async () => {
+    const res = await installPath(join(import.meta.dirname, "..", "fixtures", "plugins", "ocs.plugin.teste"));
+    expect(res).toContain("loja");
   });
 
   it("recusa id reservado das nativas", async () => {
