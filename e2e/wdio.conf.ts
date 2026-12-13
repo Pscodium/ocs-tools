@@ -2,7 +2,7 @@ import { spawn, type ChildProcess } from "node:child_process";
 import { createConnection } from "node:net";
 import { homedir } from "node:os";
 import { basename, resolve } from "node:path";
-import { APP_PATH, killApp } from "./helpers/app.ts";
+import { APP_PATH, installExamplePlugin, killApp } from "./helpers/app.ts";
 
 const PORT = 4444;
 const tauriDriverPath = resolve(homedir(), ".cargo/bin/tauri-driver.exe");
@@ -19,6 +19,8 @@ const OPEN_BY_SPEC: Record<string, string> = {
   pin: "dev.ocs.pin",
   share: "dev.ocs.share",
   ruler: "dev.ocs.ruler",
+  plugins: "dev.ocs.plugins",
+  "plugin-uuid": "dev.exemplo.uuid",
 };
 
 function openTarget(specs: string[]): string {
@@ -70,6 +72,8 @@ export const config: WebdriverIO.Config = {
     const options = (capabilities as Record<string, { args: string[] }>)["tauri:options"];
     options.args = [`--open=${openTarget(specs)}`];
     killApp();
+    // O app lê os plugins no start: o spec do plugin precisa dele já na pasta.
+    if (basename(specs[0] ?? "").startsWith("plugin-")) installExamplePlugin();
     tauriDriver = spawn(tauriDriverPath, ["--native-driver", nativeDriverPath], {
       stdio: ["ignore", "inherit", "inherit"],
     });

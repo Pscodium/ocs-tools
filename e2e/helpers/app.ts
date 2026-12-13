@@ -1,5 +1,6 @@
 import { execFileSync } from "node:child_process";
-import { resolve } from "node:path";
+import { cpSync, rmSync } from "node:fs";
+import { join, resolve } from "node:path";
 
 /** Build isolada (`tauri.isolated.conf.json`): identifier próprio, não conflita com o app instalado. */
 export const APP_NAME = "ocs-tools-isolated";
@@ -42,4 +43,20 @@ export function killApp(): void {
 /** Título da janela principal do app (o que o Windows mostra), ou "" se nenhuma. */
 export function appWindowTitle(): string {
   return powershell(`(Get-Process -Name '${APP_NAME}' -ErrorAction SilentlyContinue | Select-Object -First 1).MainWindowTitle`);
+}
+
+/** Identifier da build isolada (`tauri.isolated.conf.json`): pasta de dados própria. */
+export const APP_DATA = join(process.env.APPDATA ?? "", "dev.ocs.tools.isolated");
+export const EXAMPLE_PLUGIN = resolve(import.meta.dirname, "../../plugins-examples/uuid");
+
+/** Copia o plugin de exemplo direto para a pasta de plugins (como se já estivesse instalado). */
+export function installExamplePlugin(): void {
+  const target = join(APP_DATA, "plugins", "dev.exemplo.uuid");
+  rmSync(target, { recursive: true, force: true });
+  cpSync(EXAMPLE_PLUGIN, target, { recursive: true });
+}
+
+/** Roda um comando via segunda instância (`--open=<tool>/<command>`), como um atalho faria. */
+export function runCommand(target: string): void {
+  execFileSync(APP_PATH, [`--open=${target}`], { stdio: "ignore", timeout: 10_000 });
 }
