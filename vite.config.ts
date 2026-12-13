@@ -20,6 +20,7 @@ export default defineConfig({
         pick: resolve(import.meta.dirname, "ui/tools/pick/index.html"),
         pin: resolve(import.meta.dirname, "ui/tools/pin/index.html"),
         pinView: resolve(import.meta.dirname, "ui/tools/pin/view.html"),
+        share: resolve(import.meta.dirname, "ui/tools/share/index.html"),
       },
     },
   },

@@ -1,0 +1,19 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "tool-share",
+  "description": "ocs-share: servidor local temporário. Arquivos só por seletor nativo ou drag-drop (caminhos nunca vêm do JS). O backend confere as permissions do manifest (api::require).",
+  "windows": ["tool:dev_ocs_share"],
+  "permissions": [
+    "core:window:allow-close",
+    "core:event:allow-listen",
+    "core:event:allow-unlisten",
+    "allow-share-state",
+    "allow-share-pick-files",
+    "allow-share-remove",
+    "allow-share-select-interface",
+    "allow-share-extend",
+    "allow-share-stop",
+    "allow-share-add-paths",
+    "allow-clipboard-write-text"
+  ]
+}

@@ -192,6 +192,10 @@ pub struct PaletteEntry {
     pub title: String,
     pub subtitle: String,
     pub mode: Mode,
+    /// Atalho global em uso (preenchido pela paleta a partir do registro de atalhos).
+    pub hotkey: Option<String>,
+    /// Comandos com janela/overlay aceitam atalho; `no-view` do core não.
+    pub hotkey_editable: bool,
 }
 
 /// Dado estático, montado uma vez no start (custo em idle: só a memória das structs).
@@ -206,6 +210,7 @@ const BUILTIN_MANIFESTS: &[&str] = &[
     include_str!("../../manifests/ports.json"),
     include_str!("../../manifests/pick.json"),
     include_str!("../../manifests/pin.json"),
+    include_str!("../../manifests/share.json"),
 ];
 
 impl Registry {
@@ -258,6 +263,8 @@ impl Registry {
                     title: cmd.title.clone(),
                     subtitle: tool.manifest.name.clone(),
                     mode: cmd.mode,
+                    hotkey: None,
+                    hotkey_editable: cmd.mode != Mode::NoView,
                 })
             })
             .collect()

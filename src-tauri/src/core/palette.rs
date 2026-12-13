@@ -4,6 +4,7 @@
 use tauri::{AppHandle, Manager, State, WebviewWindow};
 
 use super::{
+    hotkeys,
     registry::{Mode, PaletteEntry, Registry},
     settings::SettingsState,
     updater, windows,
@@ -25,7 +26,43 @@ pub fn registry_list(
     registry: State<'_, Registry>,
 ) -> Result<Vec<PaletteEntry>, String> {
     ensure_palette(&window)?;
-    Ok(registry.entries())
+    let mut entries = registry.entries();
+    for e in &mut entries {
+        e.hotkey = hotkeys::current(&e.tool_id, &e.command_id);
+    }
+    Ok(entries)
+}
+
+/// Liga/desliga a captura de atalho no editor da paleta (ver `hotkeys::set_capturing`).
+#[tauri::command]
+pub async fn hotkey_capture(
+    app: AppHandle,
+    window: WebviewWindow,
+    active: bool,
+) -> Result<(), String> {
+    ensure_palette(&window)?;
+    hotkeys::set_capturing(&app, active);
+    Ok(())
+}
+
+/// Troca o atalho de um comando (botão direito na paleta). `None` = padrão; `""` = nenhum.
+#[tauri::command]
+pub async fn hotkey_set(
+    app: AppHandle,
+    window: WebviewWindow,
+    registry: State<'_, Registry>,
+    tool_id: String,
+    command_id: String,
+    hotkey: Option<String>,
+) -> Result<Option<String>, String> {
+    ensure_palette(&window)?;
+    let (tool, cmd) = registry
+        .find(&tool_id, &command_id)
+        .ok_or_else(|| format!("comando desconhecido: {tool_id}/{command_id}"))?;
+    if tool_id == CORE_TOOL || cmd.mode == Mode::NoView {
+        return Err("este comando não aceita atalho".into());
+    }
+    hotkeys::set_tool_hotkey(&app, tool, cmd, hotkey)
 }
 
 /// Executa um comando escolhido na paleta. A paleta é destruída antes (fluxo do CLAUDE.md).
@@ -49,22 +86,13 @@ pub async fn run_command(
         let _ = window.close();
         return result;
     }
-    if cmd.mode == Mode::Overlay {
-        // O overlay captura a tela: a paleta precisa sumir antes, inclusive a
-        // animação de saída do DWM, senão aparece congelada no frame.
-        let _ = window.close();
-        std::thread::sleep(PALETTE_FADE);
-        return windows::launch(&app, tool, cmd);
-    }
-    // A janela abre antes da paleta fechar: assim a paleta não é a
-    // "última janela" e o trim de memória não roda no meio da abertura.
+    // A janela abre antes da paleta fechar: assim a paleta não é a "última
+    // janela" e o trim de memória não roda no meio da abertura. Overlays
+    // escondem a paleta antes de capturar (`windows::open_overlay`).
     let result = windows::launch(&app, tool, cmd);
     let _ = window.close();
     result
 }
-
-/// Tempo para a paleta sair da tela antes de uma captura.
-const PALETTE_FADE: std::time::Duration = std::time::Duration::from_millis(150);
 
 fn run_core(app: &AppHandle, command_id: &str) -> Result<(), String> {
     match command_id {

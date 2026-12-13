@@ -71,6 +71,44 @@ extern "system" {
     fn DeleteDC(hdc: isize) -> i32;
 }
 
+#[link(name = "dwmapi")]
+extern "system" {
+    fn DwmSetWindowAttribute(hwnd: isize, attribute: u32, value: *const i32, size: u32) -> i32;
+}
+
+const DWMWA_TRANSITIONS_FORCEDISABLED: u32 = 3;
+
+#[link(name = "bcrypt")]
+extern "system" {
+    fn BCryptGenRandom(alg: isize, buf: *mut u8, len: u32, flags: u32) -> i32;
+}
+
+const BCRYPT_USE_SYSTEM_PREFERRED_RNG: u32 = 0x2;
+
+pub fn random_bytes<const N: usize>() -> io::Result<[u8; N]> {
+    let mut buf = [0u8; N];
+    // SAFETY: `buf` tem N bytes; sem handle de algoritmo com a flag do RNG do sistema.
+    let status = unsafe {
+        BCryptGenRandom(
+            0,
+            buf.as_mut_ptr(),
+            N as u32,
+            BCRYPT_USE_SYSTEM_PREFERRED_RNG,
+        )
+    };
+    if status == 0 {
+        Ok(buf)
+    } else {
+        Err(io::Error::other(format!("BCryptGenRandom: 0x{status:08x}")))
+    }
+}
+
+pub fn disable_transitions(hwnd: isize) {
+    let on: i32 = 1;
+    // SAFETY: `on` vive durante a chamada; hwnd vem de uma janela viva.
+    unsafe { DwmSetWindowAttribute(hwnd, DWMWA_TRANSITIONS_FORCEDISABLED, &on, 4) };
+}
+
 const SRCCOPY: u32 = 0x00CC_0020;
 /// Inclui janelas em camadas (transparentes) na captura.
 const CAPTUREBLT: u32 = 0x4000_0000;
@@ -329,6 +367,13 @@ mod tests {
         assert_eq!((frame.width, frame.height), (16, 8));
         assert_eq!(frame.rgba.len(), 16 * 8 * 4);
         assert!(frame.rgba.as_chunks::<4>().0.iter().all(|px| px[3] == 255));
+    }
+
+    #[test]
+    fn random_bytes_differ() {
+        let a = random_bytes::<16>().unwrap();
+        let b = random_bytes::<16>().unwrap();
+        assert_ne!(a, b);
     }
 
     #[test]

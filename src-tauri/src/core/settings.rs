@@ -30,6 +30,8 @@ pub struct Settings {
     /// Atalhos de ferramentas: `"<tool-id>/<command-id>": "Ctrl+Alt+C"`.
     /// Ausente = padrão do manifest; `""` = desligado.
     pub hotkeys: BTreeMap<String, String>,
+    /// Minutos até o share derrubar o servidor sozinho.
+    pub share_timeout_minutes: u32,
 }
 
 impl Default for Settings {
@@ -39,6 +41,7 @@ impl Default for Settings {
             palette_hotkey: DEFAULT_PALETTE_HOTKEY.into(),
             autostart: false,
             hotkeys: BTreeMap::new(),
+            share_timeout_minutes: 10,
         }
     }
 }
@@ -238,6 +241,7 @@ mod tests {
             palette_hotkey: "Ctrl+Space".into(),
             autostart: true,
             hotkeys: BTreeMap::from([("dev.ocs.pick/pick".into(), String::new())]),
+            share_timeout_minutes: 5,
         };
         save(&path, &s).unwrap();
         assert_eq!(load_or_init(&path).unwrap(), (s, LoadOutcome::Loaded));

@@ -3,5 +3,5 @@
   "identifier": "palette",
   "description": "Paleta: fecha a própria janela, lista e executa comandos do registry.",
   "windows": ["palette"],
-  "permissions": ["core:window:allow-close", "allow-registry-list", "allow-run-command"]
+  "permissions": ["core:window:allow-close", "allow-registry-list", "allow-run-command", "allow-hotkey-set", "allow-hotkey-capture"]
 }

@@ -24,10 +24,19 @@ fn main() {
         .invoke_handler(tauri::generate_handler![
             core::palette::registry_list,
             core::palette::run_command,
+            core::palette::hotkey_set,
+            core::palette::hotkey_capture,
             tools::ports::ports_list,
             tools::ports::ports_kill,
             tools::pin::pin_create,
             tools::pin::pin_image,
+            tools::share::share_state,
+            tools::share::share_pick_files,
+            tools::share::share_remove,
+            tools::share::share_select_interface,
+            tools::share::share_extend,
+            tools::share::share_stop,
+            tools::share::share_add_paths,
             api::screen::screen_frame,
             api::clipboard::clipboard_write_text,
             api::storage::storage_get,
@@ -35,6 +44,7 @@ fn main() {
         ])
         .manage(api::screen::Captures::default())
         .manage(tools::pin::Pins::default())
+        .manage(tools::share::Share::default())
         .setup(|app| {
             let settings = core::settings::SettingsState::load(app.handle())?;
             app.manage(settings);

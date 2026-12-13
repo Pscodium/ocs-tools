@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-share-select-interface"
+description = "Enables the share_select_interface command without any pre-configured scope."
+commands.allow = ["share_select_interface"]
+
+[[permission]]
+identifier = "deny-share-select-interface"
+description = "Denies the share_select_interface command without any pre-configured scope."
+commands.deny = ["share_select_interface"]

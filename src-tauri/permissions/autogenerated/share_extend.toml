@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-share-extend"
+description = "Enables the share_extend command without any pre-configured scope."
+commands.allow = ["share_extend"]
+
+[[permission]]
+identifier = "deny-share-extend"
+description = "Denies the share_extend command without any pre-configured scope."
+commands.deny = ["share_extend"]

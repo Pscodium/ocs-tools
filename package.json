@@ -9,7 +9,7 @@
     "check": "svelte-check --tsconfig ./tsconfig.json --fail-on-warnings",
     "tauri": "tauri",
     "test:ui": "node --test ui/**/*.test.ts",
-    "build:isolated": "tauri build --debug --no-bundle --config src-tauri/tauri.isolated.conf.json",
+    "build:isolated": "tauri build --debug --no-bundle --features e2e --config src-tauri/tauri.isolated.conf.json",
     "e2e": "pnpm build:isolated && pnpm -C e2e test"
   },
   "dependencies": {

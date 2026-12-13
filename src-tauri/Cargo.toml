@@ -19,6 +19,8 @@ tauri-plugin-autostart = "2"
 tauri-plugin-dialog = "2"
 tauri-plugin-global-shortcut = "2"
 netstat2 = "0.11"
+qrcode = { version = "0.15", default-features = false, features = ["svg"] }
+local-ip-address = "0.6.15"
 
 [profile.release]
 codegen-units = 1
@@ -26,3 +28,7 @@ lto = true
 opt-level = "s"
 panic = "abort"
 strip = true
+
+[features]
+# Comandos só de teste (e2e). Nunca no binário de release.
+e2e = []

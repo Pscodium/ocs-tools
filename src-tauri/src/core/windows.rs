@@ -21,7 +21,7 @@ use crate::{
         screen::{Capture, Captures},
     },
     platform,
-    tools::pin::Pins,
+    tools::{pin::Pins, share},
 };
 
 pub const PALETTE: &str = "palette";
@@ -111,6 +111,8 @@ pub fn open_palette(app: &AppHandle) {
     match built {
         Ok(window) => {
             perf::mark(app, PALETTE, "window-built");
+            // Sem fade: ao abrir um overlay ela precisa sumir antes da captura.
+            platform::disable_transitions(&window);
             // Perdeu o foco → destrói (comportamento de launcher).
             let handle = app.clone();
             window.on_window_event(move |event| {
@@ -125,7 +127,11 @@ pub fn open_palette(app: &AppHandle) {
                             let _ = w.close();
                         }
                     }
-                    WindowEvent::Destroyed => on_destroyed(&handle, PALETTE),
+                    WindowEvent::Destroyed => {
+                        // Fechou no meio da edição de atalho: religa os globais.
+                        super::hotkeys::set_capturing(&handle, false);
+                        on_destroyed(&handle, PALETTE);
+                    }
                     _ => {}
                 }
             });
@@ -182,10 +188,19 @@ pub fn open_tool(app: &AppHandle, tool: &Tool, cmd: &CommandSpec) -> Result<(), 
         .map_err(|e| format!("falha ao abrir '{}': {e}", tool.manifest.name))?;
 
     let handle = app.clone();
-    window.on_window_event(move |event| {
-        if let WindowEvent::Destroyed = event {
+    let is_share = tool.manifest.id == share::TOOL_ID;
+    window.on_window_event(move |event| match event {
+        // Drag-drop nativo: os caminhos vêm do SO, nunca do JS.
+        WindowEvent::DragDrop(tauri::DragDropEvent::Drop { paths, .. }) if is_share => {
+            share::on_drop(&handle, paths.clone());
+        }
+        WindowEvent::Destroyed => {
+            if is_share {
+                handle.state::<share::Share>().stop();
+            }
             on_destroyed(&handle, &label);
         }
+        _ => {}
     });
     Ok(())
 }
@@ -217,6 +232,7 @@ fn hidden_popup(
         .visible(false)
         .build()
         .map_err(|e| format!("falha ao abrir '{title}': {e}"))?;
+    platform::disable_transitions(&window);
     // Posição antes do tamanho: ao mudar de monitor o fator de escala muda.
     let _ = window.set_position(PhysicalPosition::new(position.0, position.1));
     let _ = window.set_size(PhysicalSize::new(size.0, size.1));
@@ -242,6 +258,7 @@ pub fn open_overlay(app: &AppHandle, tool: &Tool) -> Result<(), String> {
         return Ok(());
     }
     let label = tool_label(&tool.manifest.id);
+    hide_palette_before_capture(app);
     let monitor = monitor_under_cursor(app)?;
     let (pos, size) = (*monitor.position(), *monitor.size());
     let frame = platform::capture_screen(pos.x, pos.y, size.width, size.height)
@@ -274,6 +291,17 @@ pub fn open_overlay(app: &AppHandle, tool: &Tool) -> Result<(), String> {
         }
     });
     Ok(())
+}
+
+/// A paleta aberta apareceria (meio apagada, no meio do fade) no frame. Ela
+/// nasce sem animação do DWM, então esconder é imediato; a espera cobre o
+/// próximo quadro do compositor. Vale para paleta e atalho global.
+fn hide_palette_before_capture(app: &AppHandle) {
+    if let Some(palette) = app.get_webview_window(PALETTE) {
+        let _ = palette.hide();
+        let _ = palette.close();
+        std::thread::sleep(std::time::Duration::from_millis(50));
+    }
 }
 
 /// Janela flutuante de um pin, exatamente sobre a área recortada.

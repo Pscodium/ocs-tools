@@ -12,6 +12,31 @@ pub fn trim_memory() {
     windows::trim_working_set();
 }
 
+/// Bytes aleatórios do gerador criptográfico do SO (tokens do share).
+pub fn random_bytes<const N: usize>() -> io::Result<[u8; N]> {
+    #[cfg(windows)]
+    return windows::random_bytes();
+
+    #[cfg(not(windows))]
+    {
+        use std::io::Read;
+        let mut buf = [0u8; N];
+        std::fs::File::open("/dev/urandom")?.read_exact(&mut buf)?;
+        Ok(buf)
+    }
+}
+
+/// Desliga as animações do DWM (fade ao abrir/esconder) da janela. A paleta
+/// precisa sumir na hora antes de uma captura de tela. No-op fora do Windows.
+pub fn disable_transitions(window: &tauri::WebviewWindow) {
+    #[cfg(windows)]
+    if let Ok(hwnd) = window.hwnd() {
+        windows::disable_transitions(hwnd.0 as isize);
+    }
+    #[cfg(not(windows))]
+    let _ = window;
+}
+
 /// Abre o gerenciador de arquivos com o arquivo selecionado.
 pub fn reveal_in_file_manager(path: &Path) -> io::Result<()> {
     #[cfg(windows)]

@@ -1,0 +1,15 @@
+{
+  "id": "dev.ocs.share",
+  "name": "Compartilhar na rede",
+  "version": "1.0.0",
+  "description": "Serve arquivos na rede local com QR code para baixar no celular",
+  "commands": [
+    {
+      "id": "open",
+      "title": "Compartilhar arquivo na rede",
+      "mode": "view",
+      "window": { "width": 520, "height": 640 }
+    }
+  ],
+  "permissions": ["net:local-server", "fs:read", "clipboard:write"]
+}
