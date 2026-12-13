@@ -18,6 +18,7 @@ const OPEN_BY_SPEC: Record<string, string> = {
   pick: "dev.ocs.pick",
   pin: "dev.ocs.pin",
   share: "dev.ocs.share",
+  drop: "dev.ocs.drop",
   ruler: "dev.ocs.ruler",
   plugins: "dev.ocs.plugins",
   "plugin-uuid": "dev.exemplo.uuid",
