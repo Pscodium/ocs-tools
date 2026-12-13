@@ -4,6 +4,14 @@ Todas as mudanças relevantes do OCS Tools. Formato baseado em [Keep a Changelog
 
 ## [Não lançado]
 
+### Adicionado
+- **Tema**: menu da bandeja → Tema → Seguir o Windows, Claro ou Escuro. Vale para todas as janelas, inclusive as de plugins, e troca na hora.
+- **Boas-vindas**: na primeira execução depois de instalar, a paleta abre sozinha uma vez mostrando o atalho e onde o app fica.
+- README com instalação, atalhos, ferramentas e configurações.
+
+### Corrigido
+- Com o Windows no modo claro, as janelas não piscam mais escuras ao abrir.
+
 ## [0.8.0] — 2026-12-13
 
 ### Adicionado

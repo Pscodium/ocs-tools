@@ -169,7 +169,7 @@ Cada etapa termina com medição em `docs/perf.md` e um commit/tag.
 6. ✅ **ocs-ruler** (manual).
 7. ✅ **Sistema de plugins:** manifest, loader, permissões, `@ocs/sdk`, tela de plugins e um plugin de exemplo. Migrar as nativas para o mesmo registry, se ainda não estiverem.
 8. ✅ **ocs-drop** (depois da prova de conceito do drag-out).
-9. Polimento: tema claro/escuro, onboarding mínimo, docs.
+9. ✅ Polimento: tema claro/escuro, onboarding mínimo, docs.
 
 ---
 

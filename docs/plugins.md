@@ -72,6 +72,9 @@ Toda chamada é validada no Rust contra o `permissions` do manifest. Permissões
 - Comandos das nativas (ports, share, plugins...) não existem para plugins.
 - Nada roda em background: o plugin só vive enquanto um comando está ativo.
 
+## Tema
+As janelas de plugin herdam o tema escolhido na tray (Seguir o Windows/Claro/Escuro) pelo `prefers-color-scheme` do WebView2. Use `@media (prefers-color-scheme: light)` no CSS; não leia o tema por API.
+
 ## Instalar
 "Gerenciar plugins" na paleta → **Instalar pasta** ou **Instalar .zip** (raiz do zip ou uma única pasta dentro). O app mostra as permissões pedidas e pede confirmação. Reinstalar o mesmo `id` substitui. **Abrir pasta** abre `plugins/` no Explorer.
 

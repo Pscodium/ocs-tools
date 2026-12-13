@@ -20,6 +20,7 @@ Cuidados aprendidos:
 - O msedgedriver prefixa `--` em args soltos (`palette` vira `--palette`). Por isso o app aceita `--open=palette`.
 - Depois do Esc a webview some e a sessão do driver acaba: o teste de destruição é sempre o último do spec. A destruição é conferida contando processos `msedgewebview2.exe` filhos do app (`helpers/app.ts`).
 - Unit tests do frontend: `pnpm test:ui` (`node --test`, sem dependências).
+- Specs que usam ponteiro (palette, ruler, drop) falham se o mouse real se mexer durante a rodada: não usar o PC enquanto o e2e roda e repetir antes de investigar.
 
 ## Cobertura e2e
 | Área | Spec | Abre | Ação principal | Destruição verificada | Status |
@@ -33,7 +34,8 @@ Cuidados aprendidos:
 | ruler | `specs/ruler.e2e.ts` | ✅ `--open=dev.ocs.ruler` | ✅ mede linha, setas ajustam, Tab caixa, Shift trava o eixo, Enter copia (confere o clipboard) | ✅ | ✅ |
 | plugins | `specs/plugins.e2e.ts` | ✅ `--open=dev.ocs.plugins` | ✅ remove, instala pasta (comando só do build `e2e`) com permissões traduzidas, recusa caminho inválido | ✅ | ✅ |
 | plugin uuid | `specs/plugin-uuid.e2e.ts` | ✅ `--open=dev.exemplo.uuid` (instalado no `beforeSession`) | ✅ origem `plugin.localhost`, gera e copia, `shell_open` sem permissão recusado, `ports_list` bloqueado, no-view por `--open=id/generate` | ✅ | ✅ |
-| drop | `specs/drop.e2e.ts` | — | — | — | ⏳ etapa 8 |
+| drop | `specs/drop.e2e.ts` | ✅ `--open=dev.ocs.drop` | ✅ adiciona (comando só do build `e2e`) sem repetir nem aceitar inexistente, drag-out sem botão é cancelado sem travar, remove, limpa | ✅ | ✅ |
+| boas-vindas + tema | `specs/welcome.e2e.ts` | ✅ `--open=welcome` (settings com `theme: "light"`, `onboarded: false` no `beforeSession`, restaurado depois) | ✅ dica com o atalho (ou com a tray, se o app instalado ocupa o atalho), grava `onboarded`, `prefers-color-scheme` e `--bg` claros com o Windows escuro | — | ✅ |
 
 ## Checklists manuais
 Preencher conforme as ferramentas forem criadas. Rodar antes de cada release que mexa na ferramenta.
@@ -101,4 +103,12 @@ Preencher conforme as ferramentas forem criadas. Rodar antes de cada release que
 - [ ] Plugin overlay (com `screen:capture`) abre no monitor do cursor e fecha sem sobrar processo.
 
 ### drop — etapa 8
-- [ ] Arrastar para fora até o Explorer e até o Teams.
+- [x] Arrastar do Explorer para dentro (arquivos e pasta) — 2026-12-13.
+- [x] Arrastar para fora até o Explorer (copia), Teams e navegador; vários selecionados; "arrastar todos" — 2026-12-13.
+- [x] Soltar na própria prateleira não duplica — 2026-12-13.
+
+### Tema e boas-vindas — etapa 9
+- [x] Tray → Tema → Claro/Escuro troca na hora as janelas abertas (moldura e conteúdo); "Seguir o Windows" volta a acompanhar o sistema — 2026-12-13.
+- [x] Com o Windows no modo claro, a paleta abre sem piscar escuro — 2026-12-13.
+- [ ] Instalação nova (sem `settings.json`): a paleta abre sozinha uma vez com a dica; na segunda execução, não.
+- [ ] Atualizar de uma versão anterior **não** mostra a dica.
