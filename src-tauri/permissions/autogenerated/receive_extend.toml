@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-receive-extend"
+description = "Enables the receive_extend command without any pre-configured scope."
+commands.allow = ["receive_extend"]
+
+[[permission]]
+identifier = "deny-receive-extend"
+description = "Denies the receive_extend command without any pre-configured scope."
+commands.deny = ["receive_extend"]

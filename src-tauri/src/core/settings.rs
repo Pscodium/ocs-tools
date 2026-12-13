@@ -38,6 +38,8 @@ pub struct Settings {
     /// (quem atualiza já conhece o app); só a instalação nova começa em `false`.
     #[serde(default = "yes")]
     pub onboarded: bool,
+    /// Pasta onde o ocs-receive grava. Ausente = Downloads do usuário.
+    pub receive_dir: Option<String>,
 }
 
 fn yes() -> bool {
@@ -63,6 +65,7 @@ impl Default for Settings {
             share_timeout_minutes: 10,
             theme: Theme::System,
             onboarded: false,
+            receive_dir: None,
         }
     }
 }
@@ -275,6 +278,7 @@ mod tests {
             share_timeout_minutes: 5,
             theme: Theme::Dark,
             onboarded: true,
+            receive_dir: Some("D:\\recebidos".into()),
         };
         save(&path, &s).unwrap();
         assert_eq!(load_or_init(&path).unwrap(), (s, LoadOutcome::Loaded));

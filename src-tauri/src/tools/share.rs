@@ -29,10 +29,10 @@ pub const TOOL_ID: &str = "dev.ocs.share";
 /// Avisa a janela que o estado mudou (arquivo solto, download, timeout).
 pub const CHANGED_EVENT: &str = "share-changed";
 
-const READ_TIMEOUT: Duration = Duration::from_secs(10);
-const WRITE_TIMEOUT: Duration = Duration::from_secs(30);
-const MAX_LINE: u64 = 8 * 1024;
-const MAX_HEADERS: usize = 100;
+pub(crate) const READ_TIMEOUT: Duration = Duration::from_secs(10);
+pub(crate) const WRITE_TIMEOUT: Duration = Duration::from_secs(30);
+pub(crate) const MAX_LINE: u64 = 8 * 1024;
+pub(crate) const MAX_HEADERS: usize = 100;
 
 #[derive(Debug, Clone)]
 pub struct SharedFile {
@@ -202,7 +202,7 @@ impl Share {
     }
 }
 
-fn timeout(app: &AppHandle) -> Duration {
+pub(crate) fn timeout(app: &AppHandle) -> Duration {
     let minutes = app
         .state::<SettingsState>()
         .get()
@@ -368,7 +368,7 @@ fn serve(mut stream: TcpStream, token: &str, files: &RwLock<Vec<SharedFile>>) ->
     }
 }
 
-fn respond(
+pub(crate) fn respond(
     stream: &mut TcpStream,
     status: &str,
     content_type: &str,
@@ -423,7 +423,7 @@ fn content_disposition(name: &str) -> String {
     )
 }
 
-fn pct_encode(s: &str) -> String {
+pub(crate) fn pct_encode(s: &str) -> String {
     s.bytes()
         .map(|b| match b {
             b'A'..=b'Z' | b'a'..=b'z' | b'0'..=b'9' | b'-' | b'.' | b'_' | b'~' => {
@@ -434,7 +434,7 @@ fn pct_encode(s: &str) -> String {
         .collect()
 }
 
-fn html_escape(s: &str) -> String {
+pub(crate) fn html_escape(s: &str) -> String {
     s.replace('&', "&amp;")
         .replace('<', "&lt;")
         .replace('>', "&gt;")
@@ -511,7 +511,7 @@ const VIRTUAL_HINTS: &[&str] = &[
     "bluetooth",
 ];
 
-fn rank_interfaces(list: Vec<(String, IpAddr)>) -> Vec<NetInterface> {
+pub(crate) fn rank_interfaces(list: Vec<(String, IpAddr)>) -> Vec<NetInterface> {
     let mut out: Vec<NetInterface> = Vec::new();
     for (name, ip) in list {
         let IpAddr::V4(v4) = ip else { continue };
@@ -534,7 +534,7 @@ fn rank_interfaces(list: Vec<(String, IpAddr)>) -> Vec<NetInterface> {
     out
 }
 
-fn qr_svg(url: &str) -> Option<String> {
+pub(crate) fn qr_svg(url: &str) -> Option<String> {
     let code = qrcode::QrCode::new(url.as_bytes()).ok()?;
     Some(
         code.render::<qrcode::render::svg::Color>()

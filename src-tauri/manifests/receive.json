@@ -1,0 +1,15 @@
+{
+  "id": "dev.ocs.receive",
+  "name": "Receber do celular",
+  "version": "1.0.0",
+  "description": "Recebe arquivos do celular pela rede local, com QR code",
+  "commands": [
+    {
+      "id": "open",
+      "title": "Receber arquivos do celular",
+      "mode": "view",
+      "window": { "width": 480, "height": 640 }
+    }
+  ],
+  "permissions": ["net:local-server", "fs:write", "clipboard:write"]
+}

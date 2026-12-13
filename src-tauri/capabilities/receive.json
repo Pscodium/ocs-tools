@@ -1,0 +1,19 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "tool-receive",
+  "description": "ocs-receive: servidor local temporário que recebe arquivos por PUT e grava na pasta escolhida por seletor nativo (o JS nunca passa caminhos). O backend confere as permissions do manifest (api::require).",
+  "windows": ["tool:dev_ocs_receive"],
+  "permissions": [
+    "core:window:allow-close",
+    "core:event:allow-listen",
+    "core:event:allow-unlisten",
+    "allow-receive-start",
+    "allow-receive-state",
+    "allow-receive-select-interface",
+    "allow-receive-extend",
+    "allow-receive-pick-folder",
+    "allow-receive-open-folder",
+    "allow-receive-set-folder",
+    "allow-clipboard-write-text"
+  ]
+}

@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-receive-set-folder"
+description = "Enables the receive_set_folder command without any pre-configured scope."
+commands.allow = ["receive_set_folder"]
+
+[[permission]]
+identifier = "deny-receive-set-folder"
+description = "Denies the receive_set_folder command without any pre-configured scope."
+commands.deny = ["receive_set_folder"]
