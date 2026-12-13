@@ -2,7 +2,7 @@ import { spawn, type ChildProcess } from "node:child_process";
 import { createConnection } from "node:net";
 import { homedir } from "node:os";
 import { basename, resolve } from "node:path";
-import { APP_PATH, installExamplePlugin, killApp } from "./helpers/app.ts";
+import { APP_PATH, installExamplePlugin, killApp, patchSettings, restoreSettings } from "./helpers/app.ts";
 
 const PORT = 4444;
 const tauriDriverPath = resolve(homedir(), ".cargo/bin/tauri-driver.exe");
@@ -14,6 +14,7 @@ let tauriDriver: ChildProcess | undefined;
 const OPEN_BY_SPEC: Record<string, string> = {
   palette: "palette",
   "palette-tool": "palette",
+  welcome: "welcome",
   ports: "dev.ocs.ports",
   pick: "dev.ocs.pick",
   pin: "dev.ocs.pin",
@@ -75,6 +76,8 @@ export const config: WebdriverIO.Config = {
     killApp();
     // O app lê os plugins no start: o spec do plugin precisa dele já na pasta.
     if (basename(specs[0] ?? "").startsWith("plugin-")) installExamplePlugin();
+    // Boas-vindas com tema forçado: claro aparece mesmo com o Windows escuro.
+    if (basename(specs[0] ?? "") === "welcome.e2e.ts") patchSettings({ theme: "light", onboarded: false });
     tauriDriver = spawn(tauriDriverPath, ["--native-driver", nativeDriverPath], {
       stdio: ["ignore", "inherit", "inherit"],
     });
@@ -84,5 +87,6 @@ export const config: WebdriverIO.Config = {
   afterSession: () => {
     tauriDriver?.kill();
     killApp();
+    restoreSettings();
   },
 };

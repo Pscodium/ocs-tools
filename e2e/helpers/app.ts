@@ -1,5 +1,5 @@
 import { execFileSync } from "node:child_process";
-import { cpSync, rmSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 
 /** Build isolada (`tauri.isolated.conf.json`): identifier próprio, não conflita com o app instalado. */
@@ -48,6 +48,26 @@ export function appWindowTitle(): string {
 /** Identifier da build isolada (`tauri.isolated.conf.json`): pasta de dados própria. */
 export const APP_DATA = join(process.env.APPDATA ?? "", "dev.ocs.tools.isolated");
 export const EXAMPLE_PLUGIN = resolve(import.meta.dirname, "../../plugins-examples/uuid");
+
+const SETTINGS = join(APP_DATA, "settings.json");
+let savedSettings: string | null = null;
+
+/** Altera campos do settings.json antes do app subir; `restoreSettings` desfaz. */
+export function patchSettings(patch: Record<string, unknown>): void {
+  savedSettings = existsSync(SETTINGS) ? readFileSync(SETTINGS, "utf8") : null;
+  const current = savedSettings ? JSON.parse(savedSettings) : {};
+  mkdirSync(APP_DATA, { recursive: true });
+  writeFileSync(SETTINGS, JSON.stringify({ ...current, ...patch }, null, 2));
+}
+
+export function restoreSettings(): void {
+  if (savedSettings !== null) writeFileSync(SETTINGS, savedSettings);
+  savedSettings = null;
+}
+
+export function readSettings(): Record<string, unknown> {
+  return JSON.parse(readFileSync(SETTINGS, "utf8"));
+}
 
 /** Copia o plugin de exemplo direto para a pasta de plugins (como se já estivesse instalado). */
 export function installExamplePlugin(): void {
