@@ -4,6 +4,8 @@ Todas as mudanças relevantes do OCS Tools. Formato baseado em [Keep a Changelog
 
 ## [Não lançado]
 
+## [0.5.0] — 2026-12-12
+
 ### Adicionado
 - **Compartilhar na rede** ("Compartilhar arquivo na rede" na paleta): arraste arquivos para a janela (ou escolha pelo seletor) e baixe no celular lendo o QR code, pela rede local. O link tem um código aleatório, o servidor só fica no ar enquanto houver arquivo na lista e cai ao fechar a janela ou depois de 10 minutos (configurável em `shareTimeoutMinutes`; dá para renovar). Escolha da rede quando houver VPN ou vários adaptadores, contador de downloads e botão para copiar o link.
 - Atalhos visíveis na paleta, ao lado de cada comando. **Botão direito** num comando abre o editor: pressione a nova combinação e Enter; também dá para remover ou restaurar o padrão. Vale na hora, sem reiniciar.
@@ -65,7 +67,8 @@ Primeira versão: a base do app em segundo plano, com atualização automática.
 - Opção "Iniciar com o Windows" no menu da bandeja (desligada por padrão).
 - Versão atual exibida no menu da bandeja.
 
-[Não lançado]: https://github.com/Pscodium/ocs-tools/compare/v0.4.1...HEAD
+[Não lançado]: https://github.com/Pscodium/ocs-tools/compare/v0.5.0...HEAD
+[0.5.0]: https://github.com/Pscodium/ocs-tools/compare/v0.4.1...v0.5.0
 [0.4.1]: https://github.com/Pscodium/ocs-tools/compare/v0.4.0...v0.4.1
 [0.4.0]: https://github.com/Pscodium/ocs-tools/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/Pscodium/ocs-tools/compare/v0.2.0...v0.3.0
