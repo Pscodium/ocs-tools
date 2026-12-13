@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-drop-remove"
+description = "Enables the drop_remove command without any pre-configured scope."
+commands.allow = ["drop_remove"]
+
+[[permission]]
+identifier = "deny-drop-remove"
+description = "Denies the drop_remove command without any pre-configured scope."
+commands.deny = ["drop_remove"]

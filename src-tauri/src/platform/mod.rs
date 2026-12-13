@@ -64,6 +64,26 @@ pub fn disable_transitions(window: &tauri::WebviewWindow) {
     let _ = window;
 }
 
+/// Arrasta arquivos da janela para outro app (drag nativo do SO). Bloqueia até
+/// soltar; chamar na thread principal com o botão do mouse pressionado.
+/// Devolve o efeito (0 = cancelado).
+pub fn drag_files(window: &tauri::WebviewWindow, paths: &[std::path::PathBuf]) -> io::Result<u32> {
+    #[cfg(windows)]
+    {
+        let hwnd = window.hwnd().map_err(io::Error::other)?;
+        windows::drag_files(hwnd.0 as isize, paths)
+    }
+
+    #[cfg(not(windows))]
+    {
+        let _ = (window, paths);
+        Err(io::Error::new(
+            io::ErrorKind::Unsupported,
+            "ainda não suportado neste SO",
+        ))
+    }
+}
+
 /// Abre o gerenciador de arquivos com o arquivo selecionado.
 pub fn reveal_in_file_manager(path: &Path) -> io::Result<()> {
     #[cfg(windows)]

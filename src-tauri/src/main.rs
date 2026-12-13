@@ -38,6 +38,11 @@ fn main() {
             tools::share::share_extend,
             tools::share::share_stop,
             tools::share::share_add_paths,
+            tools::drop::drop_state,
+            tools::drop::drop_remove,
+            tools::drop::drop_clear,
+            tools::drop::drop_drag_out,
+            tools::drop::drop_add_paths,
             api::screen::screen_frame,
             api::clipboard::clipboard_write_text,
             api::storage::storage_get,
@@ -58,6 +63,7 @@ fn main() {
         .manage(api::screen::Captures::default())
         .manage(tools::pin::Pins::default())
         .manage(tools::share::Share::default())
+        .manage(tools::drop::Shelf::default())
         .setup(|app| {
             let settings = core::settings::SettingsState::load(app.handle())?;
             app.manage(settings);

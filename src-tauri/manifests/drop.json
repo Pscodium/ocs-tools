@@ -1,0 +1,15 @@
+{
+  "id": "dev.ocs.drop",
+  "name": "Prateleira",
+  "version": "1.0.0",
+  "description": "Guarda arquivos arrastados para soltar depois em outro lugar",
+  "commands": [
+    {
+      "id": "open",
+      "title": "Prateleira de arquivos",
+      "mode": "view",
+      "window": { "width": 300, "height": 420 }
+    }
+  ],
+  "permissions": ["fs:read"]
+}

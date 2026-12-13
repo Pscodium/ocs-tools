@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-drop-clear"
+description = "Enables the drop_clear command without any pre-configured scope."
+commands.allow = ["drop_clear"]
+
+[[permission]]
+identifier = "deny-drop-clear"
+description = "Denies the drop_clear command without any pre-configured scope."
+commands.deny = ["drop_clear"]

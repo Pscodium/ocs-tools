@@ -228,6 +228,7 @@ const BUILTIN_MANIFESTS: &[&str] = &[
     include_str!("../../manifests/pick.json"),
     include_str!("../../manifests/pin.json"),
     include_str!("../../manifests/share.json"),
+    include_str!("../../manifests/drop.json"),
     include_str!("../../manifests/ruler.json"),
     include_str!("../../manifests/plugins.json"),
 ];

@@ -425,6 +425,164 @@ pub fn set_clipboard_text(text: &str) -> io::Result<()> {
     result
 }
 
+// --- Drag-out (ocs-drop) -----------------------------------------------------
+// O shell monta o IDataObject (CF_HDROP, shell IDList, etc.) e o drop source
+// padrão (`SHDoDragDrop` com `pdsrc` nulo): nada de implementar COM à mão.
+
+#[repr(C)]
+struct Guid(u32, u16, u16, [u8; 8]);
+
+const IID_IDATAOBJECT: Guid = Guid(0x0000_010e, 0, 0, [0xC0, 0, 0, 0, 0, 0, 0, 0x46]);
+const DROPEFFECT_COPY: u32 = 1;
+const DROPEFFECT_LINK: u32 = 4;
+
+#[link(name = "shell32")]
+extern "system" {
+    fn SHParseDisplayName(
+        name: *const u16,
+        bind_ctx: *mut std::ffi::c_void,
+        pidl: *mut *mut std::ffi::c_void,
+        sfgao_in: u32,
+        sfgao_out: *mut u32,
+    ) -> i32;
+    fn SHCreateDataObject(
+        folder: *const std::ffi::c_void,
+        cidl: u32,
+        apidl: *const *const std::ffi::c_void,
+        inner: *mut std::ffi::c_void,
+        riid: *const Guid,
+        out: *mut *mut std::ffi::c_void,
+    ) -> i32;
+    fn SHDoDragDrop(
+        hwnd: isize,
+        data: *mut std::ffi::c_void,
+        source: *mut std::ffi::c_void,
+        effects: u32,
+        effect: *mut u32,
+    ) -> i32;
+    fn ILFindLastID(pidl: *const std::ffi::c_void) -> *mut std::ffi::c_void;
+    fn ILFree(pidl: *mut std::ffi::c_void);
+}
+
+#[link(name = "user32")]
+extern "system" {
+    fn GetAsyncKeyState(key: i32) -> i16;
+    fn GetSystemMetrics(index: i32) -> i32;
+}
+
+/// Botão primário do mouse pressionado agora (respeita botões trocados).
+fn primary_button_down() -> bool {
+    const SM_SWAPBUTTON: i32 = 23;
+    // SAFETY: funções sem ponteiros.
+    unsafe {
+        let key = if GetSystemMetrics(SM_SWAPBUTTON) != 0 {
+            2
+        } else {
+            1
+        };
+        GetAsyncKeyState(key) as u16 & 0x8000 != 0
+    }
+}
+
+/// PIDL absoluto, liberado no drop.
+struct Pidl(*mut std::ffi::c_void);
+
+impl Pidl {
+    fn parse(path: &Path) -> io::Result<Self> {
+        let name = wide(&path.to_string_lossy());
+        let mut pidl = std::ptr::null_mut();
+        // SAFETY: string terminada em nul; `pidl` recebe memória do shell.
+        let hr = unsafe {
+            SHParseDisplayName(
+                name.as_ptr(),
+                std::ptr::null_mut(),
+                &mut pidl,
+                0,
+                std::ptr::null_mut(),
+            )
+        };
+        if hr < 0 || pidl.is_null() {
+            return Err(io::Error::other(format!(
+                "'{}' não encontrado (0x{hr:08X})",
+                path.display()
+            )));
+        }
+        Ok(Self(pidl))
+    }
+}
+
+impl Drop for Pidl {
+    fn drop(&mut self) {
+        // SAFETY: alocado por SHParseDisplayName, liberado uma vez.
+        unsafe { ILFree(self.0) };
+    }
+}
+
+/// Arrasto nativo de arquivos para fora (Explorer, Teams, navegador...).
+/// Bloqueia até soltar: chamar na thread principal (STA, OLE já iniciado pelo
+/// tao) com o botão do mouse ainda pressionado. Devolve o efeito (0 = cancelado).
+pub fn drag_files(hwnd: isize, paths: &[std::path::PathBuf]) -> io::Result<u32> {
+    // Botão já solto (clique rápido): o loop modal do DoDragDrop ficaria
+    // esperando a próxima mensagem de mouse e travaria a thread principal.
+    if paths.is_empty() || !primary_button_down() {
+        return Ok(0);
+    }
+    let items = paths
+        .iter()
+        .map(|p| Pidl::parse(p))
+        .collect::<io::Result<Vec<_>>>()?;
+    // Mesma pasta (caso comum): pasta pai + filhos. Senão, desktop + absolutos.
+    let parent = paths[0].parent();
+    let same_parent = parent.is_some() && paths.iter().all(|p| p.parent() == parent);
+    let folder = match parent {
+        Some(dir) if same_parent => Some(Pidl::parse(dir)?),
+        _ => None,
+    };
+    let children: Vec<*const std::ffi::c_void> = items
+        .iter()
+        .map(|p| match folder {
+            // SAFETY: PIDL válido; o ponteiro aponta para dentro dele.
+            Some(_) => (unsafe { ILFindLastID(p.0) }) as *const _,
+            None => p.0 as *const _,
+        })
+        .collect();
+
+    let mut data = std::ptr::null_mut();
+    // SAFETY: PIDLs vivos durante a chamada (o shell copia); `data` recebe um
+    // IDataObject com uma referência, solta no fim via vtable[2] (Release).
+    unsafe {
+        let hr = SHCreateDataObject(
+            folder
+                .as_ref()
+                .map_or(std::ptr::null(), |f| f.0 as *const _),
+            children.len() as u32,
+            children.as_ptr(),
+            std::ptr::null_mut(),
+            &IID_IDATAOBJECT,
+            &mut data,
+        );
+        if hr < 0 || data.is_null() {
+            return Err(io::Error::other(format!("SHCreateDataObject: 0x{hr:08X}")));
+        }
+        let mut effect = 0u32;
+        let hr = SHDoDragDrop(
+            hwnd,
+            data,
+            std::ptr::null_mut(),
+            DROPEFFECT_COPY | DROPEFFECT_LINK,
+            &mut effect,
+        );
+        let vtable =
+            *(data as *const *const unsafe extern "system" fn(*mut std::ffi::c_void) -> u32);
+        (*vtable.add(2))(data);
+        // DRAGDROP_S_DROP (0x40100) e DRAGDROP_S_CANCEL (0x40101) são sucesso.
+        if hr < 0 {
+            return Err(io::Error::other(format!("SHDoDragDrop: 0x{hr:08X}")));
+        }
+        Ok(if hr == 0x0004_0101 { 0 } else { effect })
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

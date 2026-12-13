@@ -21,6 +21,7 @@ export default defineConfig({
         pin: resolve(import.meta.dirname, "ui/tools/pin/index.html"),
         pinView: resolve(import.meta.dirname, "ui/tools/pin/view.html"),
         share: resolve(import.meta.dirname, "ui/tools/share/index.html"),
+        drop: resolve(import.meta.dirname, "ui/tools/drop/index.html"),
         ruler: resolve(import.meta.dirname, "ui/tools/ruler/index.html"),
         plugins: resolve(import.meta.dirname, "ui/tools/plugins/index.html"),
       },

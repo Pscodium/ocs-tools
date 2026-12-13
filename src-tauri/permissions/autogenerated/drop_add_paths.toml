@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-drop-add-paths"
+description = "Enables the drop_add_paths command without any pre-configured scope."
+commands.allow = ["drop_add_paths"]
+
+[[permission]]
+identifier = "deny-drop-add-paths"
+description = "Denies the drop_add_paths command without any pre-configured scope."
+commands.deny = ["drop_add_paths"]
