@@ -64,6 +64,16 @@ pub fn disable_transitions(window: &tauri::WebviewWindow) {
     let _ = window;
 }
 
+/// O Windows está no tema escuro para apps (decide a cor da moldura antes do
+/// WebView2 subir). Fora do Windows, escuro.
+pub fn system_prefers_dark() -> bool {
+    #[cfg(windows)]
+    return windows::system_prefers_dark();
+
+    #[cfg(not(windows))]
+    true
+}
+
 /// Arrasta arquivos da janela para outro app (drag nativo do SO). Bloqueia até
 /// soltar; chamar na thread principal com o botão do mouse pressionado.
 /// Devolve o efeito (0 = cancelado).

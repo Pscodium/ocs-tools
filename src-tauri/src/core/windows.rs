@@ -14,6 +14,7 @@ use tauri::{
 use super::{
     perf,
     registry::{CommandSpec, Mode, Registry, Source, Tool},
+    settings::{self, SettingsState},
 };
 use crate::{
     api::{
@@ -26,7 +27,37 @@ use crate::{
 
 pub const PALETTE: &str = "palette";
 const TOOL_PREFIX: &str = "tool:";
-const BACKGROUND: Color = Color(0x1b, 0x1c, 0x1f, 0xff);
+/// `--bg` de `ui/shared/theme.css`: a moldura nasce com a cor do tema.
+const DARK_BACKGROUND: Color = Color(0x1b, 0x1c, 0x1f, 0xff);
+const LIGHT_BACKGROUND: Color = Color(0xf7, 0xf7, 0xf8, 0xff);
+/// Alvo do `--open` que abre a paleta com a dica de boas-vindas.
+const WELCOME: &str = "welcome";
+
+/// Tema forçado (`None` = segue o Windows) e a cor de fundo correspondente.
+/// O tema vale para a moldura e para o `prefers-color-scheme` do WebView2.
+fn theme(app: &AppHandle) -> (Option<tauri::Theme>, Color) {
+    let (forced, dark) = match app.state::<SettingsState>().get().theme {
+        settings::Theme::System => (None, platform::system_prefers_dark()),
+        settings::Theme::Light => (Some(tauri::Theme::Light), false),
+        settings::Theme::Dark => (Some(tauri::Theme::Dark), true),
+    };
+    (
+        forced,
+        if dark {
+            DARK_BACKGROUND
+        } else {
+            LIGHT_BACKGROUND
+        },
+    )
+}
+
+/// Aplica o tema atual às janelas abertas (troca pela tray).
+pub fn apply_theme(app: &AppHandle) {
+    let (forced, _) = theme(app);
+    for window in app.webview_windows().values() {
+        let _ = window.set_theme(forced);
+    }
+}
 
 /// Label da janela de uma ferramenta. `.` não é permitido em labels; `_` não
 /// existe em ids de ferramenta (ver `registry::is_slug`), então a troca é reversível.
@@ -46,12 +77,15 @@ pub fn tool_id_from_label(label: &str) -> Option<String> {
 pub fn handle_args(app: &AppHandle, argv: &[String], second_instance: bool) {
     match open_target(argv) {
         Some(PALETTE) => open_palette(app),
+        Some(WELCOME) => open_palette_with(app, true),
         Some(tool_id) => {
             if let Err(err) = open_tool_by_id(app, tool_id) {
                 eprintln!("--open {tool_id}: {err}");
             }
         }
         None if second_instance => open_palette(app),
+        // Primeira execução: mostra onde o app mora e qual é o atalho, uma vez.
+        None if !app.state::<SettingsState>().get().onboarded => open_palette_with(app, true),
         None => {}
     }
 }
@@ -77,6 +111,15 @@ pub fn toggle_palette(app: &AppHandle) {
 }
 
 pub fn open_palette(app: &AppHandle) {
+    open_palette_with(app, false);
+}
+
+fn open_palette_with(app: &AppHandle, welcome: bool) {
+    if welcome {
+        if let Err(err) = app.state::<SettingsState>().update(|s| s.onboarded = true) {
+            eprintln!("settings: {err}");
+        }
+    }
     if let Some(window) = app.get_webview_window(PALETTE) {
         let _ = window.set_focus();
         return;
@@ -87,6 +130,16 @@ pub fn open_palette(app: &AppHandle) {
     // conteúdo chega quando o WebView2 termina de subir (~300 ms, ADR 0007).
     // O blur só fecha depois do primeiro foco, para ignorar eventos da criação.
     let armed = Arc::new(AtomicBool::new(false));
+    let (forced_theme, background) = theme(app);
+    // Boas-vindas: a paleta recebe o atalho atual ("" = sem atalho).
+    let welcome_script = if welcome {
+        format!(
+            "window.__OCS_WELCOME__ = {};",
+            serde_json::Value::from(super::hotkeys::palette_hotkey().unwrap_or_default())
+        )
+    } else {
+        String::new()
+    };
     let built =
         WebviewWindowBuilder::new(app, PALETTE, WebviewUrl::App("palette/index.html".into()))
             .title("OCS Tools")
@@ -96,7 +149,9 @@ pub fn open_palette(app: &AppHandle) {
             .always_on_top(true)
             .skip_taskbar(true)
             .center()
-            .background_color(BACKGROUND)
+            .theme(forced_theme)
+            .background_color(background)
+            .initialization_script(&welcome_script)
             .on_page_load(move |window, payload| {
                 if payload.event() == PageLoadEvent::Started {
                     perf::mark(window.app_handle(), PALETTE, "page-started");
@@ -204,6 +259,7 @@ fn run_hidden(app: &AppHandle, tool: &Tool, cmd: &CommandSpec) -> Result<(), Str
     }
     let window = WebviewWindowBuilder::new(app, &label, tool_url(tool, cmd)?)
         .title(&tool.manifest.name)
+        .theme(theme(app).0)
         .visible(false)
         .skip_taskbar(true)
         .build()
@@ -239,12 +295,14 @@ pub fn open_tool(app: &AppHandle, tool: &Tool, cmd: &CommandSpec) -> Result<(), 
     let size = cmd.window.ok_or("comando sem 'window' no manifest")?;
     let url = tool_url(tool, cmd)?;
 
+    let (forced_theme, background) = theme(app);
     let window = WebviewWindowBuilder::new(app, &label, url)
         .title(&tool.manifest.name)
+        .theme(forced_theme)
         .inner_size(size.width, size.height)
         .min_inner_size(size.width.min(480.0), size.height.min(320.0))
         .center()
-        .background_color(BACKGROUND)
+        .background_color(background)
         .focused(true)
         .build()
         .map_err(|e| format!("falha ao abrir '{}': {e}", tool.manifest.name))?;
@@ -289,8 +347,10 @@ fn hidden_popup(
     size: (u32, u32),
     transparent: bool,
 ) -> Result<WebviewWindow, String> {
+    let (forced_theme, background) = theme(app);
     let window = WebviewWindowBuilder::new(app, label, url)
         .title(title)
+        .theme(forced_theme)
         .decorations(false)
         .resizable(false)
         .always_on_top(true)
@@ -300,7 +360,7 @@ fn hidden_popup(
         .background_color(if transparent {
             Color(0, 0, 0, 0)
         } else {
-            BACKGROUND
+            background
         })
         .visible(false)
         .build()

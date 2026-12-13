@@ -32,6 +32,25 @@ pub struct Settings {
     pub hotkeys: BTreeMap<String, String>,
     /// Minutos até o share derrubar o servidor sozinho.
     pub share_timeout_minutes: u32,
+    /// Tema das janelas: segue o Windows ou fixo.
+    pub theme: Theme,
+    /// Já viu a dica de boas-vindas. Ausente num arquivo existente = `true`
+    /// (quem atualiza já conhece o app); só a instalação nova começa em `false`.
+    #[serde(default = "yes")]
+    pub onboarded: bool,
+}
+
+fn yes() -> bool {
+    true
+}
+
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum Theme {
+    #[default]
+    System,
+    Light,
+    Dark,
 }
 
 impl Default for Settings {
@@ -42,6 +61,8 @@ impl Default for Settings {
             autostart: false,
             hotkeys: BTreeMap::new(),
             share_timeout_minutes: 10,
+            theme: Theme::System,
+            onboarded: false,
         }
     }
 }
@@ -181,6 +202,16 @@ mod tests {
         assert_eq!(outcome, LoadOutcome::Loaded);
         assert!(s.autostart);
         assert_eq!(s.palette_hotkey, DEFAULT_PALETTE_HOTKEY);
+        assert_eq!(s.theme, Theme::System);
+        assert!(s.onboarded, "quem atualiza não vê boas-vindas");
+    }
+
+    #[test]
+    fn fresh_install_is_not_onboarded_and_theme_parses() {
+        assert!(!Settings::default().onboarded);
+        let s: Settings = serde_json::from_str(r#"{ "theme": "light" }"#).unwrap();
+        assert_eq!(s.theme, Theme::Light);
+        assert!(serde_json::from_str::<Settings>(r#"{ "theme": "azul" }"#).is_err());
     }
 
     #[test]
@@ -242,6 +273,8 @@ mod tests {
             autostart: true,
             hotkeys: BTreeMap::from([("dev.ocs.pick/pick".into(), String::new())]),
             share_timeout_minutes: 5,
+            theme: Theme::Dark,
+            onboarded: true,
         };
         save(&path, &s).unwrap();
         assert_eq!(load_or_init(&path).unwrap(), (s, LoadOutcome::Loaded));

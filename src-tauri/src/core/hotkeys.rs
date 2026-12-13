@@ -297,6 +297,11 @@ pub fn palette_label() -> String {
     }
 }
 
+/// Atalho da paleta registrado com sucesso, se houver.
+pub fn palette_hotkey() -> Option<String> {
+    PALETTE_HOTKEY.get()?.as_ref().ok().cloned()
+}
+
 #[cfg(test)]
 mod tests {
     use tauri_plugin_global_shortcut::Shortcut;

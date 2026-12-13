@@ -425,6 +425,42 @@ pub fn set_clipboard_text(text: &str) -> io::Result<()> {
     result
 }
 
+#[link(name = "advapi32")]
+extern "system" {
+    fn RegGetValueW(
+        key: isize,
+        subkey: *const u16,
+        value: *const u16,
+        flags: u32,
+        kind: *mut u32,
+        data: *mut std::ffi::c_void,
+        len: *mut u32,
+    ) -> i32;
+}
+
+/// `AppsUseLightTheme` do usuário. Sem o valor (Windows antigo), escuro.
+pub fn system_prefers_dark() -> bool {
+    const HKEY_CURRENT_USER: isize = 0x8000_0001_u32 as i32 as isize;
+    const RRF_RT_REG_DWORD: u32 = 0x10;
+    let key = wide(r"Software\Microsoft\Windows\CurrentVersion\Themes\Personalize");
+    let value = wide("AppsUseLightTheme");
+    let mut data = 0u32;
+    let mut len = 4u32;
+    // SAFETY: strings terminadas em nul; `data` tem os 4 bytes de um DWORD.
+    let status = unsafe {
+        RegGetValueW(
+            HKEY_CURRENT_USER,
+            key.as_ptr(),
+            value.as_ptr(),
+            RRF_RT_REG_DWORD,
+            std::ptr::null_mut(),
+            (&mut data as *mut u32).cast(),
+            &mut len,
+        )
+    };
+    status != 0 || data == 0
+}
+
 // --- Drag-out (ocs-drop) -----------------------------------------------------
 // O shell monta o IDataObject (CF_HDROP, shell IDList, etc.) e o drop source
 // padrão (`SHDoDragDrop` com `pdsrc` nulo): nada de implementar COM à mão.

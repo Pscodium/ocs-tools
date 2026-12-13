@@ -33,6 +33,9 @@
 
   const results = $derived(search(entries, query));
 
+  /** Primeira execução: o backend injeta o atalho da paleta ("" = nenhum). */
+  const welcome = (window as unknown as { __OCS_WELCOME__?: string }).__OCS_WELCOME__;
+
   invoke<Entry[]>("registry_list")
     .then((list) => (entries = list))
     .catch((e) => (error = String(e)));
@@ -123,6 +126,14 @@
     spellcheck="false"
   />
 
+  {#if welcome !== undefined && !query}
+    <p class="welcome" data-testid="palette-welcome">
+      O OCS Tools fica na bandeja do Windows, sem gastar nada enquanto espera.
+      {#if welcome}Abra esta paleta de qualquer lugar com <kbd>{welcome}</kbd>.{:else}Clique no ícone da bandeja para abrir esta paleta.{/if}
+      Botão direito num item muda o atalho dele.
+    </p>
+  {/if}
+
   {#if error}
     <p class="message error" data-testid="palette-error">{error}</p>
   {:else if results.length === 0}
@@ -188,6 +199,13 @@
     background: transparent;
     color: var(--fg);
     outline: none;
+  }
+  .welcome {
+    margin: 8px 10px 0;
+    padding: 10px 12px;
+    border-radius: 8px;
+    background: var(--selection);
+    font-size: 0.9rem;
   }
   ul {
     list-style: none;
