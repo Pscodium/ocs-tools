@@ -1,0 +1,15 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "tool-ruler",
+  "description": "ocs-ruler: overlay de medição sobre o frame congelado. Nenhum backend próprio: só a Core API (api::require confere o manifest).",
+  "windows": ["tool:dev_ocs_ruler"],
+  "permissions": [
+    "core:window:allow-close",
+    "core:window:allow-show",
+    "core:window:allow-set-focus",
+    "allow-screen-frame",
+    "allow-clipboard-write-text",
+    "allow-storage-get",
+    "allow-storage-set"
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "id": "dev.ocs.ruler",
+  "name": "Régua",
+  "version": "1.0.0",
+  "description": "Mede distâncias e áreas em pixels sobre a tela congelada",
+  "commands": [{ "id": "measure", "title": "Medir na tela", "mode": "overlay" }],
+  "hotkeys": [{ "command": "measure", "default": "Ctrl+Alt+R" }],
+  "permissions": ["screen:capture", "clipboard:write", "storage"]
+}
