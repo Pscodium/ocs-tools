@@ -31,6 +31,9 @@ fn main() {
             tools::ports::ports_kill,
             tools::pin::pin_create,
             tools::pin::pin_image,
+            tools::ocr::ocr_region,
+            api::clipboard::clipboard_write_image,
+            api::fs::fs_save,
             tools::share::share_state,
             tools::share::share_pick_files,
             tools::share::share_remove,
@@ -38,6 +41,13 @@ fn main() {
             tools::share::share_extend,
             tools::share::share_stop,
             tools::share::share_add_paths,
+            tools::receive::receive_start,
+            tools::receive::receive_state,
+            tools::receive::receive_select_interface,
+            tools::receive::receive_extend,
+            tools::receive::receive_pick_folder,
+            tools::receive::receive_open_folder,
+            tools::receive::receive_set_folder,
             tools::drop::drop_state,
             tools::drop::drop_remove,
             tools::drop::drop_clear,
@@ -65,6 +75,7 @@ fn main() {
         .manage(api::screen::Captures::default())
         .manage(tools::pin::Pins::default())
         .manage(tools::share::Share::default())
+        .manage(tools::receive::Receive::default())
         .manage(tools::drop::Shelf::default())
         .setup(|app| {
             let settings = core::settings::SettingsState::load(app.handle())?;
