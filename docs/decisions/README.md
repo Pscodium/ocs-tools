@@ -18,3 +18,4 @@ Antes de propor algo que contradiga uma decisão **Aceita**, ler o ADR e propor 
 | [0010](0010-share-servidor-std-sem-axum.md) | ocs-share: servidor HTTP em std::net (sem axum/tokio), token na URL, arquivos só por seletor ou drop nativo | Aceita | 2026-12-12 |
 | [0011](0011-atalhos-editaveis-na-paleta.md) | Atalhos editáveis pela paleta (botão direito), globais suspensos durante a captura; paleta sem animação do DWM | Aceita | 2026-12-12 |
 | [0012](0012-sistema-de-plugins.md) | Plugins: origem plugin://, capability remota como teto + api::require, no-view em webview oculta, instalação por pasta/zip | Aceita | 2026-12-13 |
+| [0013](0013-drop-drag-out-shdodragdrop.md) | ocs-drop: drag-out por SHCreateDataObject + SHDoDragDrop em FFI (sem crate drag), só copiar/atalho, prateleira guarda caminhos | Aceita | 2026-12-13 |

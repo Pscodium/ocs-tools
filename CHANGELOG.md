@@ -4,6 +4,9 @@ Todas as mudanças relevantes do OCS Tools. Formato baseado em [Keep a Changelog
 
 ## [Não lançado]
 
+### Adicionado
+- **Prateleira (ocs-drop)**: janela flutuante para onde se arrastam arquivos e pastas e de onde eles são arrastados depois para o Explorer, o Teams, o navegador etc. Seleção com Ctrl/Shift, arrastar todos de uma vez, Delete remove. Arrastar para fora copia (ou cria atalho), nunca move. Fechar a janela esvazia a prateleira.
+
 ## [0.7.0] — 2026-12-13
 
 ### Adicionado
