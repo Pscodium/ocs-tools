@@ -30,7 +30,7 @@ Cuidados aprendidos:
 | pick | `specs/pick.e2e.ts` | ✅ `--open=dev.ocs.pick` | ✅ frame desenhado, lupa com a cor sob o cursor, Tab cicla HEX/RGB/HSL, clique copia (confere o clipboard) | ✅ | ✅ |
 | pin | `specs/pin.e2e.ts` | ✅ `--open=dev.ocs.pin` | ✅ arrastar cria o pin e fecha o overlay | ✅ | ✅ |
 | share | `specs/share.e2e.ts` | ✅ `--open=dev.ocs.share` | ✅ adiciona (comando só do build `e2e`), URL/QR, baixa pela LAN com nome UTF-8, 404 com token errado, parar derruba | ✅ (e servidor cai) | ✅ |
-| ruler | `specs/ruler.e2e.ts` | — | — | — | ⏳ etapa 6 |
+| ruler | `specs/ruler.e2e.ts` | ✅ `--open=dev.ocs.ruler` | ✅ mede linha, setas ajustam, Tab caixa, Shift trava o eixo, Enter copia (confere o clipboard) | ✅ | ✅ |
 | plugins | `specs/plugins.e2e.ts` | — | — | — | ⏳ etapa 7 |
 | drop | `specs/drop.e2e.ts` | — | — | — | ⏳ etapa 8 |
 
@@ -76,6 +76,11 @@ Preencher conforme as ferramentas forem criadas. Rodar antes de cada release que
 - [ ] O pin nasce exatamente sobre a área escolhida, nítido (1:1 em pixels físicos).
 - [ ] Arrastar move; roda = zoom; Ctrl+roda = opacidade; `0` volta a 100%; Esc fecha.
 - [ ] Vários pins ao mesmo tempo; fechar um não afeta os outros. Fechar o último volta ao idle.
+
+### ruler — etapa 6
+- [ ] Medida bate com a real em 100%, 125% e 150% (ex.: medir um botão de tamanho conhecido no DevTools).
+- [ ] Shift durante o arraste trava horizontal/vertical; botão direito sai.
+- [ ] `Ctrl+Alt+R` abre a régua; com a paleta aberta ela não aparece no frame.
 
 ### share — etapa 5
 - [ ] Prompt do firewall do Windows na primeira execução (permitir em redes privadas).

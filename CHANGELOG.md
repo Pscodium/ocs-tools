@@ -4,6 +4,9 @@ Todas as mudanças relevantes do OCS Tools. Formato baseado em [Keep a Changelog
 
 ## [Não lançado]
 
+### Adicionado
+- **Régua** ("Medir na tela" na paleta ou `Ctrl+Alt+R`): congela a tela e mede em pixels reais. Arraste para medir uma distância (mostra o comprimento e a largura × altura); Tab alterna para caixa (largura × altura); Shift trava na horizontal ou vertical; setas ajustam a ponta 1 px (Shift: 10); Enter copia a medida; Esc sai.
+
 ## [0.5.0] — 2026-12-12
 
 ### Adicionado
