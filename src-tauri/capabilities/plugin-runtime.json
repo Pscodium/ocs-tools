@@ -12,6 +12,8 @@
     "allow-window-set-size",
     "allow-window-start-dragging",
     "allow-clipboard-write-text",
+    "allow-clipboard-write-image",
+    "allow-fs-save",
     "allow-clipboard-read-text",
     "allow-storage-get",
     "allow-storage-set",

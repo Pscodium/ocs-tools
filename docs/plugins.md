@@ -57,14 +57,18 @@ Tipos em `ui/sdk/ocs.d.ts`. `apiVersion` = 1; quebras só em versão major.
 | API | permissão |
 |---|---|
 | `clipboard.writeText(text)` | `clipboard:write` |
+| `clipboard.writeImage({width, height, data})` RGBA (ou `ImageData`) | `clipboard:write` |
 | `clipboard.readText()` | `clipboard:read` |
+| `fs.save(nome, Blob/ArrayBuffer/Uint8Array/string)` → nome salvo ou `null` | `fs:write` ("Salvar como" nativo; o plugin não vê o caminho) |
 | `storage.get/set/remove(key)` | `storage` (JSON por plugin, apagado ao desinstalar) |
 | `screen.frame()` → `{width, height, data}` RGBA | `screen:capture` (só overlay) |
 | `shell.open(url)` | `shell:open` (http, https, mailto) |
 | `win.setSize(w, h)`, `win.startDragging()` | `window` |
 | `win.close()`, `win.show()`, `done()` | nenhuma |
 
-Toda chamada é validada no Rust contra o `permissions` do manifest. Permissões ainda **reservadas** (aceitas no manifest, sem API): `notification`, `fs:read`, `fs:write`, `process:list`, `process:kill`, `net:local-server`.
+Toda chamada é validada no Rust contra o `permissions` do manifest. Permissões ainda **reservadas** (aceitas no manifest, sem API): `notification`, `fs:read`, `process:list`, `process:kill`, `net:local-server`.
+
+**Ler arquivos** não precisa de permissão: janelas de plugin recebem o `File` de um drag-drop HTML (`ondrop` → `e.dataTransfer.files`) ou de um `<input type="file">`. Os dois exigem um gesto do usuário e só entregam o conteúdo, nunca o caminho (ADR 0016).
 
 ## Sandbox
 - Origem própria: `http://plugin.localhost/<id>/`. Arquivos fora da pasta do plugin são recusados.

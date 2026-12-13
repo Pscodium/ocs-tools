@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-fs-save"
+description = "Enables the fs_save command without any pre-configured scope."
+commands.allow = ["fs_save"]
+
+[[permission]]
+identifier = "deny-fs-save"
+description = "Denies the fs_save command without any pre-configured scope."
+commands.deny = ["fs_save"]

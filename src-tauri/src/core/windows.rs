@@ -22,7 +22,7 @@ use crate::{
         screen::{Capture, Captures},
     },
     platform,
-    tools::{drop, pin::Pins, share},
+    tools::{drop, pin::Pins, receive, share},
 };
 
 pub const PALETTE: &str = "palette";
@@ -296,14 +296,20 @@ pub fn open_tool(app: &AppHandle, tool: &Tool, cmd: &CommandSpec) -> Result<(), 
     let url = tool_url(tool, cmd)?;
 
     let (forced_theme, background) = theme(app);
-    let window = WebviewWindowBuilder::new(app, &label, url)
+    let mut builder = WebviewWindowBuilder::new(app, &label, url)
         .title(&tool.manifest.name)
         .theme(forced_theme)
         .inner_size(size.width, size.height)
         .min_inner_size(size.width.min(480.0), size.height.min(320.0))
         .center()
         .background_color(background)
-        .focused(true)
+        .focused(true);
+    // Plugin recebe arquivos arrastados como `File` no JS (drag-drop HTML), só
+    // o conteúdo e nunca o caminho; as nativas usam o evento nativo (caminhos).
+    if tool.is_plugin() {
+        builder = builder.disable_drag_drop_handler();
+    }
+    let window = builder
         .build()
         .map_err(|e| format!("falha ao abrir '{}': {e}", tool.manifest.name))?;
 
@@ -314,6 +320,7 @@ pub fn open_tool(app: &AppHandle, tool: &Tool, cmd: &CommandSpec) -> Result<(), 
     }
     let handle = app.clone();
     let is_share = tool.manifest.id == share::TOOL_ID;
+    let is_receive = tool.manifest.id == receive::TOOL_ID;
     window.on_window_event(move |event| match event {
         // Drag-drop nativo: os caminhos vêm do SO, nunca do JS.
         WindowEvent::DragDrop(tauri::DragDropEvent::Drop { paths, .. }) if is_share => {
@@ -325,6 +332,9 @@ pub fn open_tool(app: &AppHandle, tool: &Tool, cmd: &CommandSpec) -> Result<(), 
         WindowEvent::Destroyed => {
             if is_share {
                 handle.state::<share::Share>().stop();
+            }
+            if is_receive {
+                handle.state::<receive::Receive>().stop();
             }
             if is_drop {
                 handle.state::<drop::Shelf>().clear();

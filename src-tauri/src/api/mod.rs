@@ -3,6 +3,7 @@
 //! É a mesma checagem que os plugins (etapa 7) vão usar.
 
 pub mod clipboard;
+pub mod fs;
 pub mod screen;
 pub mod shell;
 pub mod storage;

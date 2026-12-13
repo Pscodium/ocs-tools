@@ -4,6 +4,10 @@ export declare const command: string | null;
 export declare const clipboard: {
   writeText(text: string): Promise<void>;
   readText(): Promise<string | null>;
+  writeImage(image: { width: number; height: number; data: Uint8ClampedArray | Uint8Array }): Promise<void>;
+};
+export declare const fs: {
+  save(name: string, data: Blob | ArrayBuffer | Uint8Array | string): Promise<string | null>;
 };
 export declare const storage: {
   get<T = unknown>(key: string): Promise<T | null>;
@@ -31,6 +35,7 @@ declare const ocs: {
   storage: typeof storage;
   screen: typeof screen;
   shell: typeof shell;
+  fs: typeof fs;
   window: typeof win;
   done: typeof done;
 };
