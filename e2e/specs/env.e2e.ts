@@ -23,7 +23,7 @@ describe("env", () => {
 
   it("quebra o PATH em linhas e copia um item", async () => {
     await $('[data-testid="env-search"]').setValue("");
-    const path = row("Path", "system");
+    const path = row("path", "system");
     await path.$('[data-testid="env-toggle"]').click();
     const first = path.$('[data-testid="env-items"] button');
     const text = await first.getText();

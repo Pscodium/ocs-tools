@@ -52,7 +52,7 @@
 
   <ul data-testid="env-list">
     {#each shown as r (keyOf(r))}
-      <li data-testid="env-row" data-name={r.name} data-scope={r.scope}>
+      <li data-testid="env-row" data-name={r.name.toLowerCase()} data-scope={r.scope}>
         <div class="row">
           <button class="name" title="Copiar nome" onclick={() => copy(r.name, r.name)}>{r.name}</button>
           <span class="badge">{r.scope === "user" ? "usuário" : "sistema"}</span>

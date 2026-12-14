@@ -181,12 +181,13 @@ if (opt("--mark")) {
 }
 
 if (has("--pull-ci")) {
-  // Baixa o status.json do último CI verde desta branch e importa o que bate com o código local.
+  // Baixa o status.json do último CI concluído desta branch (verde ou não: só as specs
+  // que passaram estão nele) e importa o que bate com o código local.
   const gh = (a) => execFileSync("gh", a, { cwd: ROOT, encoding: "utf8" }).trim();
   const branch = execFileSync("git", ["branch", "--show-current"], { cwd: ROOT, encoding: "utf8" }).trim();
-  const id = gh(["run", "list", "--workflow", "ci.yml", "--branch", branch, "--status", "success", "--limit", "1", "--json", "databaseId", "-q", ".[0].databaseId"]);
+  const id = gh(["run", "list", "--workflow", "ci.yml", "--branch", branch, "--status", "completed", "--limit", "1", "--json", "databaseId", "-q", ".[0].databaseId"]);
   if (!id) {
-    console.log("nenhum CI verde nesta branch");
+    console.log("nenhum CI concluído nesta branch");
     process.exit(0);
   }
   const dir = join(ROOT, "e2e/logs/ci-status");

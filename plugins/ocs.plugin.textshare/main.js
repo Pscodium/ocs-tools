@@ -5,12 +5,13 @@ import { bytes, kind, MAX_BYTES, size, wifi } from "./lib.js";
 const $ = (id) => document.getElementById(id);
 let mode = "text";
 let seq = 0;
+let timer = 0;
 
 function content() {
   return mode === "wifi" ? ($("ssid").value ? wifi($("ssid").value, $("pass").value) : "") : $("input").value;
 }
 
-async function render() {
+function render() {
   const text = content();
   const s = size(text);
   const n = bytes(text);
@@ -23,10 +24,17 @@ async function render() {
         ? `Grande demais: ${n} de no máximo ${MAX_BYTES} bytes.`
         : `${label} · ${n} bytes${s === "dense" ? " · QR denso, aproxime a câmera" : ""}`;
   const mine = ++seq;
+  clearTimeout(timer);
   if (s === "empty" || s === "too-big") {
     $("qr").replaceChildren();
     return;
   }
+  // Espera parar de digitar: um QR por tecla enfileiraria centenas de chamadas.
+  timer = setTimeout(() => draw(text, mine), 150);
+}
+
+async function draw(text, mine) {
+  if (mine !== seq) return;
   try {
     const svg = await ocs.qr.svg(text.trim() || text);
     if (mine === seq) $("qr").innerHTML = svg; // SVG gerado pelo app (só retângulos), não pelo usuário

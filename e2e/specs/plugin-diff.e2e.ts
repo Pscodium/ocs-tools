@@ -7,8 +7,8 @@ describe("plugin oficial: comparar textos", () => {
     await $('[data-testid="diff-a"]').setValue("const total = 10;\nfim");
     await $('[data-testid="diff-b"]').setValue("const soma = 10;\nfim\nnova");
     await expect($('[data-testid="diff-stats"]')).toHaveText("+1 −0 ~1 linhas");
-    const marks = await $$('[data-testid="diff-out"] mark');
-    expect(await Promise.all(marks.map((m) => m.getText()))).toEqual(["total", "soma"]);
+    const marks = await $$('[data-testid="diff-out"] mark').map((m) => m.getText());
+    expect(marks).toEqual(["total", "soma"]);
   });
 
   it("ignorar maiúsculas deixa iguais", async () => {
