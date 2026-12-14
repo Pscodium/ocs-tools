@@ -1,107 +1,107 @@
 {
   "specs": {
     "calc": {
-      "hash": "f56c55e0c39af96f",
+      "hash": "dc94e4eaaa5669c3",
       "date": "2026-12-14"
     },
     "drop": {
-      "hash": "48200811ab4baabf",
+      "hash": "9f19d9a7af7e45b2",
       "date": "2026-12-14"
     },
     "note": {
-      "hash": "7d35af2d156b5b4a",
+      "hash": "a126f4e1ee47942f",
       "date": "2026-12-14"
     },
     "ocr": {
-      "hash": "ff44d6bccfaf422f",
+      "hash": "b92d0875d0875a07",
       "date": "2026-12-14"
     },
     "palette": {
-      "hash": "316eec52df75f726",
+      "hash": "baf112771539013a",
       "date": "2026-12-14"
     },
     "palette-calc": {
-      "hash": "3ee6d94fc90a9f6e",
+      "hash": "b34f6ed3d9c3d5dd",
       "date": "2026-12-14"
     },
     "palette-tool": {
-      "hash": "f6a3912f1b3d42d3",
+      "hash": "f9d7b6f86afbe183",
       "date": "2026-12-14"
     },
     "pick": {
-      "hash": "8b3607038b13266e",
+      "hash": "40fcdd5af8a2603d",
       "date": "2026-12-14"
     },
     "pin": {
-      "hash": "41e6bf97598162f8",
+      "hash": "666dc76d96111515",
       "date": "2026-12-14"
     },
     "plugin-blur": {
-      "hash": "613ad7be880a4c37",
+      "hash": "a5c64eaedf78238b",
       "date": "2026-12-14"
     },
     "plugin-case": {
-      "hash": "4d2a63c54bf2a213",
+      "hash": "47dc0508a408bc02",
       "date": "2026-12-14"
     },
     "plugin-count": {
-      "hash": "7e5816c9ed0db2d6",
+      "hash": "ff77212041fc3c7d",
       "date": "2026-12-14"
     },
     "plugin-encode": {
-      "hash": "18654a8e7e103bfe",
+      "hash": "f8a05d5d45fcdf8d",
       "date": "2026-12-14"
     },
     "plugin-ids": {
-      "hash": "2e4f0dc4f308ea64",
+      "hash": "28f9efdff735ab88",
       "date": "2026-12-14"
     },
     "plugin-img": {
-      "hash": "d99bdff0212b5e8b",
+      "hash": "cc3aa4ad6e7bed46",
       "date": "2026-12-14"
     },
     "plugin-json": {
-      "hash": "2604c4d21e740ea1",
+      "hash": "7d2ac6709b560982",
       "date": "2026-12-14"
     },
     "plugin-snap": {
-      "hash": "01fb7986633d8ab2",
+      "hash": "677fb22669f1e824",
       "date": "2026-12-14"
     },
     "plugin-time": {
-      "hash": "ff69c1588432111c",
+      "hash": "44305c5e30039885",
       "date": "2026-12-14"
     },
     "plugin-uuid": {
-      "hash": "0bde73ae5c8315e4",
+      "hash": "4ca375443cf40773",
       "date": "2026-12-14"
     },
     "plugins": {
-      "hash": "a04861eb32524078",
+      "hash": "9055024e7f36ad80",
       "date": "2026-12-14"
     },
     "ports": {
-      "hash": "13383fb963bf5211",
+      "hash": "34adf236688b6480",
       "date": "2026-12-14"
     },
     "receive": {
-      "hash": "d1b4ef52135dde13",
+      "hash": "644d23ab73c3e961",
       "date": "2026-12-14"
     },
     "ruler": {
-      "hash": "a51000367fc46570",
+      "hash": "36fac77f958e6e59",
       "date": "2026-12-14"
     },
     "share": {
-      "hash": "c5be4c49fb29694b",
+      "hash": "2889ea370ec837f3",
       "date": "2026-12-14"
     },
     "store": {
-      "hash": "fdcbabf079ad9a0c",
+      "hash": "09bac849714e976f",
       "date": "2026-12-14"
     },
     "welcome": {
-      "hash": "3aeae6d359fcbb31",
+      "hash": "e955fa28e5ee8bb3",
       "date": "2026-12-14"
     }
   },
