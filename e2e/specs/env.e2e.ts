@@ -26,7 +26,7 @@ describe("env", () => {
     await $('[data-testid="env-search"]').setValue("path");
     const path = row("path", "system");
     await path.$('[data-testid="env-toggle"]').click();
-    const first = path.$('[data-testid="env-items"] button');
+    const [first] = await path.$$('[data-testid="env-items"] button');
     const text = await first.getText();
     expect(text).not.toContain(";");
     await first.click();
