@@ -3,6 +3,8 @@
 use std::{io, path::Path};
 
 #[cfg(windows)]
+mod env;
+#[cfg(windows)]
 mod ocr;
 #[cfg(windows)]
 mod windows;
@@ -38,6 +40,37 @@ pub fn get_clipboard_text() -> io::Result<Option<String>> {
         io::ErrorKind::Unsupported,
         "ainda não suportado neste SO",
     ))
+}
+
+/// Variável de ambiente persistida (ocs-env). `expanded` = `value` com `%VAR%` resolvido.
+#[derive(Debug, Clone, serde::Serialize)]
+pub struct EnvVar {
+    pub name: String,
+    pub value: String,
+    pub expanded: String,
+}
+
+/// Variáveis do usuário (`system = false`) ou do sistema, como estão gravadas no SO.
+pub fn env_vars(system: bool) -> io::Result<Vec<EnvVar>> {
+    #[cfg(windows)]
+    return env::env_vars(system);
+
+    #[cfg(not(windows))]
+    {
+        // Fora do Windows não há separação usuário/sistema: devolve o ambiente do processo.
+        if system {
+            return Ok(Vec::new());
+        }
+        let mut vars: Vec<EnvVar> = std::env::vars()
+            .map(|(name, value)| EnvVar {
+                expanded: value.clone(),
+                name,
+                value,
+            })
+            .collect();
+        vars.sort_by_key(|v| v.name.to_lowercase());
+        Ok(vars)
+    }
 }
 
 /// Abre uma URL (já validada) no app padrão.

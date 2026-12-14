@@ -19,6 +19,7 @@
     "allow-storage-get",
     "allow-storage-set",
     "allow-screen-frame",
-    "allow-shell-open"
+    "allow-shell-open",
+    "allow-qr-svg"
   ]
 }

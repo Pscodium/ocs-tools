@@ -1,0 +1,11 @@
+{
+  "id": "ocs.plugin.diff",
+  "name": "Comparar textos",
+  "version": "1.0.0",
+  "minAppVersion": "0.10.0",
+  "description": "Cola dois textos e vê as diferenças lado a lado, com destaque das palavras trocadas. Ignora caixa ou espaços se quiser.",
+  "commands": [
+    { "id": "open", "title": "Comparar textos (diff)", "mode": "view", "window": { "width": 900, "height": 640 } }
+  ],
+  "permissions": ["clipboard:read", "clipboard:write"]
+}

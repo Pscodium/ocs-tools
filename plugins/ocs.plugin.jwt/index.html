@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <title>JWT</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <main>
+      <div class="row"><span class="muted grow">Token (fica só neste computador)</span><button id="paste">Colar</button></div>
+      <textarea id="input" data-testid="jwt-input" spellcheck="false" autofocus placeholder="eyJhbGciOi…"></textarea>
+      <p id="error" class="error" data-testid="jwt-error" hidden></p>
+      <section id="out" hidden>
+        <div class="row">
+          <span id="status" class="badge" data-testid="jwt-status"></span>
+          <span id="alg" class="muted grow" data-testid="jwt-alg"></span>
+          <span class="muted">assinatura não verificada</span>
+        </div>
+        <ul id="dates" data-testid="jwt-dates"></ul>
+        <div class="row"><span class="muted grow">Payload</span><button id="copy-payload" data-testid="jwt-copy-payload">Copiar</button></div>
+        <pre id="payload" data-testid="jwt-payload"></pre>
+        <div class="row"><span class="muted grow">Header</span><button id="copy-header">Copiar</button></div>
+        <pre id="header" data-testid="jwt-header"></pre>
+      </section>
+    </main>
+    <script type="module" src="main.js"></script>
+  </body>
+</html>

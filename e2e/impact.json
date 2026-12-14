@@ -40,6 +40,7 @@
     "drop": { "open": "dev.ocs.drop", "pointer": true, "paths": ["ui/tools/drop/", "src-tauri/src/tools/drop.rs", "src-tauri/manifests/drop.json", "src-tauri/capabilities/drop.json"] },
     "note": { "open": "dev.ocs.note", "paths": ["ui/tools/note/", "src-tauri/src/tools/note.rs", "src-tauri/manifests/note.json", "src-tauri/capabilities/note.json"] },
     "calc": { "open": "dev.ocs.calc", "paths": ["ui/tools/calc/", "ui/shared/calc.ts", "src-tauri/src/tools/calc.rs", "src-tauri/manifests/calc.json", "src-tauri/capabilities/calc.json"] },
+    "env": { "open": "dev.ocs.env", "paths": ["ui/tools/env/", "src-tauri/src/tools/env.rs", "src-tauri/src/platform/env.rs", "src-tauri/manifests/env.json", "src-tauri/capabilities/env.json"] },
     "plugins": { "open": "dev.ocs.plugins", "paths": ["ui/tools/plugins/", "src-tauri/manifests/plugins.json", "src-tauri/capabilities/plugins.json"] },
     "store": { "open": "dev.ocs.plugins", "paths": ["ui/tools/plugins/", "src-tauri/src/plugins/store.rs", "src-tauri/manifests/plugins.json", "src-tauri/capabilities/plugins.json", "e2e/fixtures/plugins/", "scripts/build-plugins.mjs"] },
     "plugin-uuid": { "open": "dev.exemplo.uuid", "paths": ["plugins-examples/uuid/"] },
@@ -51,6 +52,9 @@
     "plugin-json": { "open": "ocs.plugin.json/open", "plugin": "ocs.plugin.json", "clipboard": "{\"b\":1,\"users\":[{\"name\":\"Ana\"},{\"name\":\"Bia\"}]}" },
     "plugin-time": { "open": "ocs.plugin.time/open", "plugin": "ocs.plugin.time", "clipboard": "texto qualquer" },
     "plugin-count": { "open": "ocs.plugin.count/open", "plugin": "ocs.plugin.count", "clipboard": "Olá mundo. Olá de novo!" },
+    "plugin-jwt": { "open": "ocs.plugin.jwt/open", "plugin": "ocs.plugin.jwt", "clipboard": "Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiI0MiIsIm5hbWUiOiJBbmEiLCJleHAiOjQxMDI0NDQ4MDB9.sig" },
+    "plugin-diff": { "open": "ocs.plugin.diff/open", "plugin": "ocs.plugin.diff" },
+    "plugin-textshare": { "open": "ocs.plugin.textshare/open", "plugin": "ocs.plugin.textshare", "clipboard": "https://example.com/ocs", "paths": ["src-tauri/src/api/qr.rs"] },
     "plugin-case": { "open": "ocs.plugin.case/open", "plugin": "ocs.plugin.case", "clipboard": "user id value" }
   }
 }

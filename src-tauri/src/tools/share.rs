@@ -535,14 +535,7 @@ pub(crate) fn rank_interfaces(list: Vec<(String, IpAddr)>) -> Vec<NetInterface> 
 }
 
 pub(crate) fn qr_svg(url: &str) -> Option<String> {
-    let code = qrcode::QrCode::new(url.as_bytes()).ok()?;
-    Some(
-        code.render::<qrcode::render::svg::Color>()
-            .min_dimensions(220, 220)
-            .dark_color(qrcode::render::svg::Color("#000000"))
-            .light_color(qrcode::render::svg::Color("#ffffff"))
-            .build(),
-    )
+    crate::api::qr::svg(url).ok()
 }
 
 #[derive(Debug, Serialize)]

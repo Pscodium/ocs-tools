@@ -3,6 +3,7 @@
 
 pub mod calc;
 pub mod drop;
+pub mod env;
 pub mod note;
 pub mod ocr;
 pub mod pin;

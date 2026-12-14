@@ -1,0 +1,11 @@
+{
+  "id": "ocs.plugin.jwt",
+  "name": "JWT",
+  "version": "1.0.0",
+  "minAppVersion": "0.10.0",
+  "description": "Decodifica JWT: header, payload e datas (exp, iat, nbf) legíveis, com aviso de expirado. Tudo local: o token nunca sai do computador.",
+  "commands": [
+    { "id": "open", "title": "Decodificar JWT", "mode": "view", "window": { "width": 600, "height": 620 } }
+  ],
+  "permissions": ["clipboard:read", "clipboard:write"]
+}

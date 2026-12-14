@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Texto para o celular</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <main>
+      <div class="row">
+        <button id="tab-text" class="active" data-testid="ts-tab-text">Texto / link</button>
+        <button id="tab-wifi" data-testid="ts-tab-wifi">Wi-Fi</button>
+        <span class="grow"></span>
+        <button id="paste">Colar</button>
+      </div>
+      <textarea id="input" data-testid="ts-input" spellcheck="false" autofocus placeholder="Texto ou link…"></textarea>
+      <div id="wifi" class="wifi" hidden>
+        <input id="ssid" data-testid="ts-ssid" placeholder="Nome da rede" spellcheck="false" />
+        <input id="pass" data-testid="ts-pass" placeholder="Senha (vazio = aberta)" spellcheck="false" />
+      </div>
+      <p id="info" class="muted" data-testid="ts-info"></p>
+      <div id="qr" class="qr" data-testid="ts-qr"></div>
+      <p class="muted">Aponte a câmera do celular. Nada passa pela rede: o conteúdo está dentro do QR.</p>
+    </main>
+    <script type="module" src="main.js"></script>
+  </body>
+</html>

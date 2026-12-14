@@ -234,6 +234,7 @@ const BUILTIN_MANIFESTS: &[&str] = &[
     include_str!("../../manifests/receive.json"),
     include_str!("../../manifests/note.json"),
     include_str!("../../manifests/calc.json"),
+    include_str!("../../manifests/env.json"),
     include_str!("../../manifests/plugins.json"),
 ];
 

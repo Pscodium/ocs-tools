@@ -21,6 +21,8 @@ export interface Frame {
 }
 export declare const screen: { frame(): Promise<Frame> };
 export declare const shell: { open(url: string): Promise<void> };
+/** QR em SVG; rejeita texto vazio ou acima de 2953 bytes. */
+export declare const qr: { svg(text: string): Promise<string> };
 export declare const win: {
   close(): Promise<void>;
   show(): Promise<void>;
@@ -37,6 +39,7 @@ declare const ocs: {
   screen: typeof screen;
   shell: typeof shell;
   fs: typeof fs;
+  qr: typeof qr;
   window: typeof win;
   done: typeof done;
 };

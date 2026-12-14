@@ -71,6 +71,11 @@ export const shell = {
   open: (url) => call("shell_open", { url }),
 };
 
+/** QR code em SVG (texto até 2953 bytes). Sem permissão: é só cálculo. */
+export const qr = {
+  svg: (text) => call("qr_svg", { text }),
+};
+
 /** Janela do próprio plugin. `setSize`/`startDragging`/`setAlwaysOnTop` exigem `window`. */
 export const win = {
   close: () => call("window_close"),
@@ -83,4 +88,4 @@ export const win = {
 /** Fim de um comando `no-view` (ou de qualquer janela): fecha e libera tudo. */
 export const done = () => win.close();
 
-export default { apiVersion, command, clipboard, storage, screen, shell, fs, window: win, done };
+export default { apiVersion, command, clipboard, storage, screen, shell, fs, qr, window: win, done };

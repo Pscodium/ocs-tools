@@ -1,0 +1,11 @@
+{
+  "id": "ocs.plugin.textshare",
+  "name": "Texto para o celular",
+  "version": "1.0.0",
+  "minAppVersion": "0.14.0",
+  "description": "Mostra um texto ou link como QR code para abrir no celular pela câmera. Sem servidor nem rede: o conteúdo vai dentro do QR.",
+  "commands": [
+    { "id": "open", "title": "Texto ou link para o celular (QR)", "mode": "view", "window": { "width": 420, "height": 600 } }
+  ],
+  "permissions": ["clipboard:read"]
+}

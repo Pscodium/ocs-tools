@@ -26,6 +26,7 @@ export default defineConfig({
         ocr: resolve(import.meta.dirname, "ui/tools/ocr/index.html"),
         note: resolve(import.meta.dirname, "ui/tools/note/index.html"),
         calc: resolve(import.meta.dirname, "ui/tools/calc/index.html"),
+        env: resolve(import.meta.dirname, "ui/tools/env/index.html"),
         ruler: resolve(import.meta.dirname, "ui/tools/ruler/index.html"),
         plugins: resolve(import.meta.dirname, "ui/tools/plugins/index.html"),
       },

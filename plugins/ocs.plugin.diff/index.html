@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Comparar textos</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <main>
+      <div class="inputs">
+        <div class="pane">
+          <div class="row"><span class="muted grow">Original</span><button id="paste-a" data-testid="diff-paste-a">Colar</button></div>
+          <textarea id="a" data-testid="diff-a" spellcheck="false" autofocus></textarea>
+        </div>
+        <div class="pane">
+          <div class="row"><span class="muted grow">Novo</span><button id="paste-b" data-testid="diff-paste-b">Colar</button></div>
+          <textarea id="b" data-testid="diff-b" spellcheck="false"></textarea>
+        </div>
+      </div>
+      <div class="row">
+        <label><input type="checkbox" id="case" data-testid="diff-ignore-case" /> ignorar maiúsculas</label>
+        <label><input type="checkbox" id="space" data-testid="diff-ignore-space" /> ignorar espaços</label>
+        <span id="stats" class="muted grow" data-testid="diff-stats"></span>
+        <button id="swap" title="Trocar os lados">⇄</button>
+        <button id="copy" data-testid="diff-copy">Copiar diff</button>
+      </div>
+      <div id="out" class="out" data-testid="diff-out"></div>
+    </main>
+    <script type="module" src="main.js"></script>
+  </body>
+</html>

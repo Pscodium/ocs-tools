@@ -4,6 +4,7 @@
 
 pub mod clipboard;
 pub mod fs;
+pub mod qr;
 pub mod screen;
 pub mod shell;
 pub mod storage;
