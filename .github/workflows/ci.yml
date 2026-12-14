@@ -90,6 +90,22 @@ jobs:
           FORCE: ${{ inputs.specs }}
         run: node scripts/affected.mjs --run --no-wait ${FORCE:+--only "$FORCE"}
 
+      # Sem sessão criada ("DevToolsActivePort"): o app sobe sozinho e mostra o que acontece.
+      - name: Diagnóstico do app
+        if: failure()
+        shell: pwsh
+        run: |
+          $exe = "src-tauri/target/debug/ocs-tools-isolated.exe"
+          $env:RUST_BACKTRACE = "1"
+          $p = Start-Process $exe -ArgumentList "--open=dev.ocs.calc" -PassThru -RedirectStandardOutput out.txt -RedirectStandardError err.txt
+          Start-Sleep 10
+          "vivo: $(-not $p.HasExited)  exit: $($p.ExitCode)"
+          Get-CimInstance Win32_Process | Where-Object { $_.Name -match 'ocs-tools|msedgewebview2' } | Select-Object Name, ProcessId, ParentProcessId | Format-Table | Out-String
+          "--- stdout"; Get-Content out.txt -ErrorAction SilentlyContinue
+          "--- stderr"; Get-Content err.txt -ErrorAction SilentlyContinue
+          "--- sessão"; query session 2>&1; [Environment]::UserInteractive
+          Stop-Process $p -Force -ErrorAction SilentlyContinue
+
       - uses: actions/upload-artifact@v4
         if: always() && steps.affected.outputs.count != '0'
         with:
