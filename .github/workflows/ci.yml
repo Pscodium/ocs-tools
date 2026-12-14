@@ -5,6 +5,11 @@ on:
     branches: [master]
   pull_request:
   workflow_dispatch:
+    inputs:
+      specs:
+        description: "Forçar specs e2e (ex.: calc,pick). Vazio = só as pendentes."
+        required: false
+        default: ""
 
 jobs:
   check:
@@ -47,7 +52,10 @@ jobs:
       - name: Specs pendentes
         id: affected
         shell: bash
+        env:
+          FORCE: ${{ inputs.specs }}
         run: |
+          if [ -n "$FORCE" ]; then echo "count=forced" >> "$GITHUB_OUTPUT"; echo "forçadas: $FORCE"; exit 0; fi
           stale=$(node -p "JSON.parse(require('child_process').execFileSync('node',['scripts/affected.mjs','--json'])).stale.length")
           echo "count=$stale" >> "$GITHUB_OUTPUT"
           node scripts/affected.mjs || true
@@ -77,7 +85,10 @@ jobs:
 
       - name: E2E
         if: steps.affected.outputs.count != '0'
-        run: node scripts/affected.mjs --run --no-wait
+        shell: bash
+        env:
+          FORCE: ${{ inputs.specs }}
+        run: node scripts/affected.mjs --run --no-wait ${FORCE:+--only "$FORCE"}
 
       - uses: actions/upload-artifact@v4
         if: always() && steps.affected.outputs.count != '0'
