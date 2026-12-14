@@ -4,6 +4,11 @@ Todas as mudanças relevantes do OCS Tools. Formato baseado em [Keep a Changelog
 
 ## [Não lançado]
 
+## [0.13.0] — 2026-12-14
+
+### Alterado
+- Releases mais leves: a loja só baixa de novo os plugins oficiais que mudaram de versão.
+
 ## [0.12.0] — 2026-12-14
 
 ### Adicionado
@@ -124,7 +129,8 @@ Primeira versão: a base do app em segundo plano, com atualização automática.
 - Opção "Iniciar com o Windows" no menu da bandeja (desligada por padrão).
 - Versão atual exibida no menu da bandeja.
 
-[Não lançado]: https://github.com/Pscodium/ocs-tools/compare/v0.12.0...HEAD
+[Não lançado]: https://github.com/Pscodium/ocs-tools/compare/v0.13.0...HEAD
+[0.13.0]: https://github.com/Pscodium/ocs-tools/compare/v0.12.0...v0.13.0
 [0.12.0]: https://github.com/Pscodium/ocs-tools/compare/v0.11.0...v0.12.0
 [0.11.0]: https://github.com/Pscodium/ocs-tools/compare/v0.10.0...v0.11.0
 [0.10.0]: https://github.com/Pscodium/ocs-tools/compare/v0.9.0...v0.10.0
