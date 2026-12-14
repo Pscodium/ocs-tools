@@ -47,16 +47,22 @@ const files = listFiles();
 const under = (f, prefixes) => prefixes.some((p) => (p.endsWith("/") ? f.startsWith(p) : f === p));
 
 // A versão do app muda a cada release (bump-version.mjs) e não muda comportamento:
-// nesses arquivos ela vira um marcador, senão toda release deixaria as specs pendentes.
-const APP_VERSION = JSON.parse(readFileSync(join(ROOT, "package.json"), "utf8")).version;
-const VERSIONED = new Set(["package.json", "src-tauri/Cargo.toml", "src-tauri/Cargo.lock", "src-tauri/tauri.conf.json", "ui/sdk/package.json"]);
+// nesses arquivos só o campo de versão DO APP vira marcador (dependências com o
+// mesmo número continuam contando), senão toda release deixaria as specs pendentes.
+const VERSIONED = {
+  "package.json": [/^(\s*"version"\s*:\s*)"[^"]*"/m],
+  "ui/sdk/package.json": [/^(\s*"version"\s*:\s*)"[^"]*"/m],
+  "src-tauri/tauri.conf.json": [/^(\s*"version"\s*:\s*)"[^"]*"/m],
+  "src-tauri/Cargo.toml": [/^(version\s*=\s*)"[^"]*"/m],
+  "src-tauri/Cargo.lock": [/(name = "ocs-tools"\nversion = )"[^"]*"/],
+};
 
 const fileHash = new Map();
 function hashOf(f) {
   if (!fileHash.has(f)) {
     // CRLF/LF não muda o hash (checkout no Windows x CI).
     let text = readFileSync(join(ROOT, f)).toString("latin1").replace(/\r\n/g, "\n");
-    if (VERSIONED.has(f)) text = text.replaceAll(`"${APP_VERSION}"`, '"@app@"');
+    for (const re of VERSIONED[f] ?? []) text = text.replace(re, '$1"@app@"');
     fileHash.set(f, createHash("sha1").update(text, "latin1").digest("hex"));
   }
   return fileHash.get(f);
