@@ -96,14 +96,19 @@ jobs:
         shell: pwsh
         run: |
           $exe = "src-tauri/target/debug/ocs-tools-isolated.exe"
-          $env:RUST_BACKTRACE = "1"
-          $p = Start-Process $exe -ArgumentList "--open=dev.ocs.calc" -PassThru -RedirectStandardOutput out.txt -RedirectStandardError err.txt
+          Get-Process ocs-tools-isolated -ErrorAction SilentlyContinue | Stop-Process -Force
+          "--- políticas WebView2/Edge"
+          reg query "HKLM\SOFTWARE\Policies\Microsoft\Edge" /s 2>&1 | Select-Object -First 40
+          $env:WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS = "--remote-debugging-port=9222"
+          $p = Start-Process $exe -ArgumentList "--open=dev.ocs.calc" -PassThru
           Start-Sleep 10
-          "vivo: $(-not $p.HasExited)  exit: $($p.ExitCode)"
-          Get-CimInstance Win32_Process | Where-Object { $_.Name -match 'ocs-tools|msedgewebview2' } | Select-Object Name, ProcessId, ParentProcessId | Format-Table | Out-String
-          "--- stdout"; Get-Content out.txt -ErrorAction SilentlyContinue
-          "--- stderr"; Get-Content err.txt -ErrorAction SilentlyContinue
-          "--- sessão"; query session 2>&1; [Environment]::UserInteractive
+          "vivo: $(-not $p.HasExited)"
+          "--- devtools 9222"
+          try { (Invoke-WebRequest http://127.0.0.1:9222/json/version -UseBasicParsing).Content } catch { "sem devtools: $_" }
+          "--- DevToolsActivePort"
+          Get-ChildItem -Recurse -Force "$env:LOCALAPPDATA","$env:TEMP" -Filter DevToolsActivePort -ErrorAction SilentlyContinue | Select-Object FullName
+          "--- linhas de comando webview"
+          Get-CimInstance Win32_Process -Filter "Name='msedgewebview2.exe'" | Select-Object -First 1 -ExpandProperty CommandLine
           Stop-Process $p -Force -ErrorAction SilentlyContinue
 
       - uses: actions/upload-artifact@v4
