@@ -100,6 +100,7 @@ Princípio 6: **medir, não supor.** Toda etapa e toda release adicionam linhas 
 | 2026-12-13 | v0.11.0 | 1.94 | — |
 | 2026-12-14 | v0.12.0 | 1.95 | — |
 | 2026-12-14 | v0.13.0 | 1.95 | — |
+| 2026-12-14 | v0.13.1 | 1.95 | — |
 
 > Etapa 4: o frame de 1920×1080 chega ao JS em **74 ms** (build debug) como `ArrayBuffer`. Antes de liberar `connect-src ipc:` na CSP, todo IPC caía no fallback `postMessage` e o mesmo frame levava **4,6 s** (bytes viravam array JSON). Ver ADR 0009.
 
