@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Data e hora</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <main>
+      <input id="input" data-testid="time-input" spellcheck="false" autofocus placeholder="1734100000 · 2026-12-13 10:00 · 13/12/2026 · agora + 3h" />
+      <p id="status" class="muted" data-testid="time-status"></p>
+      <div class="scroll">
+        <table><tbody id="rows" data-testid="time-rows"></tbody></table>
+        <p class="muted">Fusos</p>
+        <table><tbody id="zones" data-testid="time-zones"></tbody></table>
+        <div class="row" style="margin-top: 8px">
+          <input id="zone" list="zonelist" class="grow" placeholder="Adicionar fuso (ex.: Europe/Lisbon)" data-testid="time-zone-input" />
+          <datalist id="zonelist"></datalist>
+          <button id="add">Adicionar</button>
+        </div>
+      </div>
+      <p class="muted">Clique num valor para copiar · Esc fecha</p>
+    </main>
+    <script type="module" src="main.js"></script>
+  </body>
+</html>

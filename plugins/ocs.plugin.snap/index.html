@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Captura com anotação</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <canvas id="screen"></canvas>
+    <div id="shade" class="full"></div>
+    <div id="area" hidden></div>
+    <div id="sel" hidden></div>
+    <input id="text" hidden spellcheck="false" data-testid="snap-text" />
+    <div id="hint" class="hint" data-testid="snap-hint"></div>
+    <div id="bar" class="bar" hidden data-testid="snap-bar">
+      <div id="tools" class="group"></div>
+      <div id="colors" class="group"></div>
+      <div class="group">
+        <button id="undo" title="Desfazer (Ctrl+Z)">↶</button>
+      </div>
+      <div class="group">
+        <button id="save" title="Salvar PNG (Ctrl+S)" data-testid="snap-save">Salvar</button>
+        <button id="copy" class="primary" title="Copiar (Enter ou Ctrl+C)" data-testid="snap-copy">Copiar</button>
+      </div>
+    </div>
+    <script type="module" src="main.js"></script>
+  </body>
+</html>

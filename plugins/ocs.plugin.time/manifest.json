@@ -1,0 +1,13 @@
+{
+  "id": "ocs.plugin.time",
+  "name": "Data e hora",
+  "version": "1.0.0",
+  "minAppVersion": "0.10.0",
+  "description": "Converte timestamp Unix ⇄ data, mostra em vários fusos e faz contas como \"agora + 3h\". Um atalho copia o timestamp atual.",
+  "commands": [
+    { "id": "open", "title": "Data e hora: timestamp, fusos, contas", "mode": "view", "window": { "width": 560, "height": 560 } },
+    { "id": "copy-now", "title": "Copiar timestamp Unix atual", "mode": "no-view" }
+  ],
+  "hotkeys": [{ "command": "copy-now", "default": null }],
+  "permissions": ["clipboard:read", "clipboard:write", "storage"]
+}

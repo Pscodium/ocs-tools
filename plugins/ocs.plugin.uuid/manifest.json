@@ -1,0 +1,13 @@
+{
+  "id": "ocs.plugin.uuid",
+  "name": "Gerador de ids",
+  "version": "1.0.0",
+  "minAppVersion": "0.10.0",
+  "description": "Gera UUID v4 e v7, ULID e nanoid. Um atalho gera e copia direto.",
+  "commands": [
+    { "id": "generate", "title": "Gerar id e copiar", "mode": "no-view" },
+    { "id": "open", "title": "Gerador de ids (UUID, ULID, nanoid)", "mode": "view", "window": { "width": 480, "height": 460 } }
+  ],
+  "hotkeys": [{ "command": "generate", "default": null }],
+  "permissions": ["clipboard:write", "storage"]
+}

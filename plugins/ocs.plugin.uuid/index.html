@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Gerador de ids</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <main>
+      <div class="row" id="kinds" data-testid="uuid-kinds"></div>
+      <div class="row">
+        <label><input type="checkbox" id="upper" /> Maiúsculas</label>
+        <label><input type="checkbox" id="hyphens" checked /> Hífens</label>
+        <span class="grow"></span>
+        <label class="muted">Quantos <input id="count" type="number" min="1" max="100" value="1" style="width: 64px" /></label>
+        <button id="generate" class="primary" data-testid="uuid-generate">Gerar e copiar</button>
+      </div>
+      <p id="status" class="muted" data-testid="uuid-status">Enter gera · clique num id para copiar · Esc fecha</p>
+      <ul id="list" data-testid="uuid-list"></ul>
+    </main>
+    <script type="module" src="main.js"></script>
+  </body>
+</html>

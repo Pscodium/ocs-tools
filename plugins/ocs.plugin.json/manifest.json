@@ -1,0 +1,13 @@
+{
+  "id": "ocs.plugin.json",
+  "name": "JSON",
+  "version": "1.0.0",
+  "minAppVersion": "0.10.0",
+  "description": "Formata, valida, minifica, ordena chaves e consulta JSON por caminho (a.b[0], users[*].name). Também formata o JSON do clipboard direto.",
+  "commands": [
+    { "id": "open", "title": "JSON: formatar, validar e consultar", "mode": "view", "window": { "width": 820, "height": 560 } },
+    { "id": "format-clipboard", "title": "Formatar JSON do clipboard", "mode": "no-view" }
+  ],
+  "hotkeys": [{ "command": "format-clipboard", "default": null }],
+  "permissions": ["clipboard:read", "clipboard:write", "storage"]
+}

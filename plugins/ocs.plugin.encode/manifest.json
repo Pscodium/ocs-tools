@@ -1,0 +1,11 @@
+{
+  "id": "ocs.plugin.encode",
+  "name": "Codificar / decodificar",
+  "version": "1.0.0",
+  "minAppVersion": "0.10.0",
+  "description": "Base64, Base64 URL, URL, HTML, hex e \\u escape, nos dois sentidos, com palpite do formato.",
+  "commands": [
+    { "id": "open", "title": "Codificar / decodificar (Base64, URL, HTML, hex)", "mode": "view", "window": { "width": 620, "height": 520 } }
+  ],
+  "permissions": ["clipboard:read", "clipboard:write", "storage"]
+}

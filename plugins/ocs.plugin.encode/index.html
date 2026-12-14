@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Codificar / decodificar</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <main>
+      <div class="row" id="codecs" data-testid="encode-codecs"></div>
+      <div class="row">
+        <button id="encode" data-testid="encode-dir-encode">Codificar</button>
+        <button id="decode" data-testid="encode-dir-decode">Decodificar</button>
+        <button id="swap" title="Usar a saída como entrada">⇅ Trocar</button>
+        <span class="grow"></span>
+        <button id="paste">Colar</button>
+      </div>
+      <div class="pane">
+        <span class="muted">Entrada</span>
+        <textarea id="input" data-testid="encode-input" spellcheck="false" autofocus></textarea>
+      </div>
+      <div class="pane">
+        <div class="row"><span class="muted grow">Saída</span><span id="hint" class="muted"></span></div>
+        <textarea id="output" data-testid="encode-output" spellcheck="false" readonly></textarea>
+      </div>
+      <div class="row">
+        <p id="status" class="error grow" data-testid="encode-status"></p>
+        <button id="copy" class="primary" data-testid="encode-copy">Copiar saída <kbd>Ctrl+Enter</kbd></button>
+      </div>
+    </main>
+    <script type="module" src="main.js"></script>
+  </body>
+</html>

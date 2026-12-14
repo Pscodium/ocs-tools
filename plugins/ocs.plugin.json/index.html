@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <title>JSON</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <main>
+      <div class="row">
+        <select id="indent" data-testid="json-indent">
+          <option value="2">2 espaços</option>
+          <option value="4">4 espaços</option>
+          <option value="tab">Tab</option>
+          <option value="0">Minificado</option>
+        </select>
+        <label><input type="checkbox" id="sort" /> Ordenar chaves</label>
+        <span class="grow"></span>
+        <button id="paste">Colar</button>
+        <button id="copy" class="primary" data-testid="json-copy">Copiar resultado <kbd>Ctrl+Enter</kbd></button>
+      </div>
+      <div class="row">
+        <input id="query" data-testid="json-query" placeholder="Caminho (opcional): users[0].name · users[*].email · $.a['b c']" spellcheck="false" />
+      </div>
+      <div class="panes">
+        <div class="pane">
+          <span class="muted">Entrada</span>
+          <textarea id="input" data-testid="json-input" spellcheck="false" autofocus placeholder="Cole um JSON aqui"></textarea>
+        </div>
+        <div class="pane">
+          <span class="muted">Resultado</span>
+          <textarea id="output" data-testid="json-output" spellcheck="false" readonly></textarea>
+        </div>
+      </div>
+      <p id="status" class="muted" data-testid="json-status"></p>
+    </main>
+    <script type="module" src="main.js"></script>
+  </body>
+</html>

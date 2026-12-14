@@ -1,0 +1,10 @@
+{
+  "id": "ocs.plugin.snap",
+  "name": "Captura com anotação",
+  "version": "1.0.0",
+  "minAppVersion": "0.10.0",
+  "description": "Captura uma área ou a tela inteira, anota com seta, retângulo, caneta, marca-texto, texto e desfoque, e copia ou salva em PNG.",
+  "commands": [{ "id": "snap", "title": "Capturar tela com anotação", "mode": "overlay" }],
+  "hotkeys": [{ "command": "snap", "default": "Ctrl+Alt+S" }],
+  "permissions": ["screen:capture", "clipboard:write", "fs:write", "storage"]
+}
