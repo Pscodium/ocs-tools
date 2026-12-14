@@ -38,12 +38,19 @@ const OPEN_BY_SPEC: Record<string, string> = {
   "plugin-time": "ocs.plugin.time/open",
   ocr: "dev.ocs.ocr",
   receive: "dev.ocs.receive",
+  note: "dev.ocs.note",
+  calc: "dev.ocs.calc",
+  "palette-calc": "palette",
+  "plugin-count": "ocs.plugin.count/open",
+  "plugin-case": "ocs.plugin.case/open",
 };
 
 /** Clipboard antes da janela abrir (plugins que leem o clipboard ao abrir). */
 const CLIPBOARD_BY_SPEC: Record<string, string> = {
   "plugin-json": '{"b":1,"users":[{"name":"Ana"},{"name":"Bia"}]}',
   "plugin-time": "texto qualquer",
+  "plugin-count": "Olá mundo. Olá de novo!",
+  "plugin-case": "user id value",
 };
 
 function openTarget(specs: string[]): string {
