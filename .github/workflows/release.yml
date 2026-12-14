@@ -48,16 +48,29 @@ jobs:
             echo 'CHANGELOG_EOF'
           } >> "$GITHUB_OUTPUT"
 
-      # O ci.yml já testou este commit no push para master: não repetir (ADR 0018).
+      # O ci.yml testa este commit no push para master (commit e tag saem juntos):
+      # espera ele terminar e, se ficou verde, não repete os testes (ADR 0018).
       - name: CI verde neste commit?
         id: ci
         shell: bash
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          ok=$(gh run list --workflow ci.yml --commit "$GITHUB_SHA" --status success --limit 1 --json databaseId -q 'length')
-          echo "green=$([ "$ok" = "1" ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
-          echo "ci.yml verde neste commit: $ok"
+          id=""
+          for i in $(seq 1 12); do
+            id=$(gh run list --workflow ci.yml --commit "$GITHUB_SHA" --event push --limit 1 --json databaseId -q '.[0].databaseId')
+            [ -n "$id" ] && break
+            sleep 10
+          done
+          green=false
+          if [ -n "$id" ]; then
+            echo "esperando ci.yml (run $id)…"
+            gh run watch "$id" --interval 20 --exit-status > /dev/null && green=true
+          else
+            echo "nenhum ci.yml para este commit"
+          fi
+          echo "green=$green" >> "$GITHUB_OUTPUT"
+          echo "ci.yml verde neste commit: $green"
 
       - name: Testes
         if: steps.ci.outputs.green != 'true'
