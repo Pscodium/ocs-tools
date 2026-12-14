@@ -46,11 +46,17 @@ function listFiles() {
 const files = listFiles();
 const under = (f, prefixes) => prefixes.some((p) => (p.endsWith("/") ? f.startsWith(p) : f === p));
 
+// A versão do app muda a cada release (bump-version.mjs) e não muda comportamento:
+// nesses arquivos ela vira um marcador, senão toda release deixaria as specs pendentes.
+const APP_VERSION = JSON.parse(readFileSync(join(ROOT, "package.json"), "utf8")).version;
+const VERSIONED = new Set(["package.json", "src-tauri/Cargo.toml", "src-tauri/Cargo.lock", "src-tauri/tauri.conf.json"]);
+
 const fileHash = new Map();
 function hashOf(f) {
   if (!fileHash.has(f)) {
     // CRLF/LF não muda o hash (checkout no Windows x CI).
-    const text = readFileSync(join(ROOT, f)).toString("latin1").replace(/\r\n/g, "\n");
+    let text = readFileSync(join(ROOT, f)).toString("latin1").replace(/\r\n/g, "\n");
+    if (VERSIONED.has(f)) text = text.replaceAll(`"${APP_VERSION}"`, '"@app@"');
     fileHash.set(f, createHash("sha1").update(text, "latin1").digest("hex"));
   }
   return fileHash.get(f);
