@@ -2,6 +2,7 @@ import { execFileSync, spawn, type ChildProcess } from "node:child_process";
 import { createConnection } from "node:net";
 import { homedir } from "node:os";
 import { basename, resolve } from "node:path";
+import { setClipboardText } from "./helpers/clipboard.ts";
 import { APP_PATH, installExamplePlugin, installOfficialPlugins, killApp, patchSettings, restoreSettings } from "./helpers/app.ts";
 
 const PORT = 4444;
@@ -30,8 +31,19 @@ const OPEN_BY_SPEC: Record<string, string> = {
   "plugin-uuid": "dev.exemplo.uuid",
   "plugin-img": "ocs.plugin.img",
   "plugin-blur": "ocs.plugin.blur",
+  "plugin-snap": "ocs.plugin.snap",
+  "plugin-ids": "ocs.plugin.uuid/open",
+  "plugin-encode": "ocs.plugin.encode/open",
+  "plugin-json": "ocs.plugin.json/open",
+  "plugin-time": "ocs.plugin.time/open",
   ocr: "dev.ocs.ocr",
   receive: "dev.ocs.receive",
+};
+
+/** Clipboard antes da janela abrir (plugins que leem o clipboard ao abrir). */
+const CLIPBOARD_BY_SPEC: Record<string, string> = {
+  "plugin-json": '{"b":1,"users":[{"name":"Ana"},{"name":"Bia"}]}',
+  "plugin-time": "texto qualquer",
 };
 
 function openTarget(specs: string[]): string {
@@ -94,6 +106,8 @@ export const config: WebdriverIO.Config = {
     options.args = [`--open=${openTarget(specs)}`];
     killApp();
     // O app lê os plugins no start: o spec do plugin precisa dele já na pasta.
+    const clip = CLIPBOARD_BY_SPEC[basename(specs[0] ?? "").replace(/\.e2e\.ts$/, "")];
+    if (clip !== undefined) setClipboardText(clip);
     if (basename(specs[0] ?? "").startsWith("plugin-")) {
       installExamplePlugin();
       installOfficialPlugins();
