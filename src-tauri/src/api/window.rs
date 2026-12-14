@@ -35,3 +35,9 @@ pub async fn window_start_dragging(window: WebviewWindow) -> Result<(), String> 
     api::require(&window, "window")?;
     window.start_dragging().map_err(|e| e.to_string())
 }
+
+#[tauri::command]
+pub async fn window_set_always_on_top(window: WebviewWindow, value: bool) -> Result<(), String> {
+    api::require(&window, "window")?;
+    window.set_always_on_top(value).map_err(|e| e.to_string())
+}

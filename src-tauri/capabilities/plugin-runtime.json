@@ -11,6 +11,7 @@
     "allow-window-show",
     "allow-window-set-size",
     "allow-window-start-dragging",
+    "allow-window-set-always-on-top",
     "allow-clipboard-write-text",
     "allow-clipboard-write-image",
     "allow-fs-save",

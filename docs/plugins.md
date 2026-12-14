@@ -63,7 +63,7 @@ Tipos em `ui/sdk/ocs.d.ts`. `apiVersion` = 1; quebras só em versão major.
 | `storage.get/set/remove(key)` | `storage` (JSON por plugin, apagado ao desinstalar) |
 | `screen.frame()` → `{width, height, data}` RGBA | `screen:capture` (só overlay) |
 | `shell.open(url)` | `shell:open` (http, https, mailto) |
-| `win.setSize(w, h)`, `win.startDragging()` | `window` |
+| `win.setSize(w, h)`, `win.startDragging()`, `win.setAlwaysOnTop(bool)` | `window` |
 | `win.close()`, `win.show()`, `done()` | nenhuma |
 
 Toda chamada é validada no Rust contra o `permissions` do manifest. Permissões ainda **reservadas** (aceitas no manifest, sem API): `notification`, `fs:read`, `process:list`, `process:kill`, `net:local-server`.

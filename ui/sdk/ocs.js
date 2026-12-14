@@ -71,12 +71,13 @@ export const shell = {
   open: (url) => call("shell_open", { url }),
 };
 
-/** Janela do próprio plugin. `setSize`/`startDragging` exigem `window`. */
+/** Janela do próprio plugin. `setSize`/`startDragging`/`setAlwaysOnTop` exigem `window`. */
 export const win = {
   close: () => call("window_close"),
   show: () => call("window_show"),
   setSize: (width, height) => call("window_set_size", { width, height }),
   startDragging: () => call("window_start_dragging"),
+  setAlwaysOnTop: (value) => call("window_set_always_on_top", { value }),
 };
 
 /** Fim de um comando `no-view` (ou de qualquer janela): fecha e libera tudo. */

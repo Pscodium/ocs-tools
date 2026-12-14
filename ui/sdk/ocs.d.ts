@@ -26,6 +26,7 @@ export declare const win: {
   show(): Promise<void>;
   setSize(width: number, height: number): Promise<void>;
   startDragging(): Promise<void>;
+  setAlwaysOnTop(value: boolean): Promise<void>;
 };
 export declare function done(): Promise<void>;
 declare const ocs: {
