@@ -4,6 +4,8 @@ Todas as mudanças relevantes do OCS Tools. Formato baseado em [Keep a Changelog
 
 ## [Não lançado]
 
+## [0.14.0] — 2026-12-14
+
 ### Adicionado
 - **Variáveis de ambiente**: lista e busca as variáveis do usuário e do sistema, copia nome ou valor e abre o PATH (e outras listas) em linhas, destacando entradas repetidas.
 - Plugin oficial **JWT**: decodifica header e payload, mostra expiração e datas legíveis e avisa se o token expirou. Tudo local.
@@ -141,7 +143,8 @@ Primeira versão: a base do app em segundo plano, com atualização automática.
 - Opção "Iniciar com o Windows" no menu da bandeja (desligada por padrão).
 - Versão atual exibida no menu da bandeja.
 
-[Não lançado]: https://github.com/Pscodium/ocs-tools/compare/v0.13.1...HEAD
+[Não lançado]: https://github.com/Pscodium/ocs-tools/compare/v0.14.0...HEAD
+[0.14.0]: https://github.com/Pscodium/ocs-tools/compare/v0.13.1...v0.14.0
 [0.13.1]: https://github.com/Pscodium/ocs-tools/compare/v0.13.0...v0.13.1
 [0.13.0]: https://github.com/Pscodium/ocs-tools/compare/v0.12.0...v0.13.0
 [0.12.0]: https://github.com/Pscodium/ocs-tools/compare/v0.11.0...v0.12.0

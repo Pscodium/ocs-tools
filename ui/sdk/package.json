@@ -1,6 +1,6 @@
 {
   "name": "@ocs/sdk",
-  "version": "0.13.1",
+  "version": "0.14.0",
   "description": "Core API do OCS Tools para plugins (apiVersion 1)",
   "type": "module",
   "main": "ocs.js",
