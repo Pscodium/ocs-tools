@@ -173,6 +173,7 @@ Cada etapa termina com medição em `docs/perf.md` e um commit/tag.
 9. ✅ Polimento: tema claro/escuro, onboarding mínimo, docs.
 10. ✅ **Loja de plugins oficiais** (ADR 0015). As próximas ferramentas saem de `docs/ideias.md`.
 11. ✅ **ocs-ocr** e **ocs-receive** (nativas), **Imagens** e **Print com desfoque** (plugins oficiais) (ADR 0016).
+12. ✅ **ocs-note** e **ocs-calc** (nativas; calc na busca da paleta), **Contar texto** e **Maiúsculas e formatos** (plugins oficiais) (ADR 0017).
 
 ---
 

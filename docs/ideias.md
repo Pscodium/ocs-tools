@@ -4,7 +4,7 @@ Banco de ideias para próximas ferramentas (nativas ou plugins). Nada aqui está
 
 Todas as ideias seguem os princípios do `CLAUDE.md`: **custo zero em idle**, tudo lazy e nada de polling. Cada item responde à pergunta "custa algo quando não está em uso?".
 
-Feitas: **ocs-ocr** e **ocs-receive** (nativas); **ocs-img**, **ocs-blur**, **ocs-snap**, **ocs-encode**, **ocs-uuid**, **ocs-json** e **ocs-time** (plugins oficiais, na Loja).
+Feitas: **ocs-ocr**, **ocs-receive**, **ocs-note** e **ocs-calc** (nativas); **ocs-img**, **ocs-blur**, **ocs-snap**, **ocs-encode**, **ocs-uuid**, **ocs-json**, **ocs-time**, **ocs-count** e **ocs-case** (plugins oficiais, na Loja).
 
 Legenda:
 - **Tipo (sugestão):** 🔌 cabe como plugin oficial (só Core API, vai para a Loja) · 🦀 precisa de backend Rust nativo. A decisão final é sempre do usuário (skill `nova-ferramenta`).
@@ -40,7 +40,7 @@ Legenda:
 | **ocs-regex** | Testa regex com destaque dos matches e grupos | 🔌 | 🟢 | — |
 | **ocs-diff** | Cola dois textos → diff lado a lado | 🔌 | 🟡 | — |
 | **ocs-cron** | Explica expressão cron em português e mostra próximas execuções | 🔌 | 🟢 | — |
-| **ocs-case** | Converte texto: camelCase, snake_case, kebab, UPPER, Title, slug | 🔌 | 🟢 | — |
+| **ocs-case** ✅ plugin oficial | Converte texto: camelCase, snake_case, kebab, UPPER, Title, slug | 🔌 | 🟢 | — |
 | **ocs-lorem** | Gera lorem ipsum, nomes, CPF/CNPJ válidos de teste, e-mails fake | 🔌 | 🟢 | — |
 | **ocs-env** | Lista/busca variáveis de ambiente do usuário e do sistema; copia valor; mostra PATH quebrado em linhas | 🦀 | 🟢 | — |
 | **ocs-hosts** | Edita o arquivo `hosts` com toggle por linha (pede elevação só na hora de salvar) | 🦀 | 🟡 | — |
@@ -73,15 +73,15 @@ Legenda:
 |---|---|---|---|---|
 | **ocs-snippets** | Trechos de texto salvos, busca na paleta e cola. Sem expansão automática (exigiria hook de teclado) | 🔌 | 🟢 | storage KV |
 | **ocs-clean** | Limpa o clipboard: remove formatação, espaços extras, quebras, aspas tortas | 🔌 | 🟢 | comando no-view |
-| **ocs-count** | Conta caracteres, palavras, linhas e tempo de leitura do texto copiado | 🔌 | 🟢 | — |
-| **ocs-calc** | Calculadora direto na paleta (expressões, unidades, conversão px↔rem, bytes) | 🔌 | 🟡 | paleta |
+| **ocs-count** ✅ plugin oficial | Conta caracteres, palavras, linhas e tempo de leitura do texto copiado | 🔌 | 🟢 | — |
+| **ocs-calc** ✅ nativa | Calculadora direto na paleta (expressões, unidades, conversão px↔rem, bytes) | 🔌 | 🟡 | paleta |
 
 ## 6. Produtividade leve
 
 | Ferramenta | O que faz | Tipo | Dif. | Reuso |
 |---|---|---|---|---|
 | **ocs-timer** | Timer/pomodoro. **Atenção:** o agendamento precisa ser one-shot no Rust (thread dormindo até o alvo), nunca tick por segundo. Janela só quando aberta | 🦀 | 🟡 | notification |
-| **ocs-note** | Nota rápida flutuante always-on-top (tipo post-it), salva em arquivo ao fechar | 🔌 | 🟢 | pin (janela flutuante) |
+| **ocs-note** ✅ nativa | Nota rápida flutuante always-on-top (tipo post-it), salva em arquivo ao fechar | 🔌 | 🟢 | pin (janela flutuante) |
 | **ocs-window** | Ações na janela ativa: sempre no topo, opacidade, centralizar, tamanho fixo (1280×720 para gravar) | 🦀 | 🟡 | — |
 | **ocs-type** | Digita o texto do clipboard como teclas (para campos que bloqueiam colar, VMs, RDP) | 🦀 | 🟢 | — |
 

@@ -29,6 +29,8 @@ O app se atualiza sozinho: ele procura versão nova cerca de 30 segundos depois 
 | Compartilhar arquivo na rede | — | Arraste arquivos e baixe no celular pelo QR code, na mesma rede Wi-Fi. O link expira em 10 minutos. |
 | Receber do celular | — | Mostra um QR code; no celular, escolha os arquivos e eles caem na pasta Downloads (ou na que você escolher). |
 | Prateleira de arquivos | — | Janela flutuante: arraste arquivos para dentro e, depois, de dentro para outra pasta, o Teams ou o navegador. |
+| Nota rápida | `Ctrl+Alt+N` | Post-it que fica por cima das janelas e salva sozinho (o 📌 solta). |
+| Calculadora | — | Digite a conta direto na busca da paleta (`2*(3+4)`, `24px em rem`, `1.5 GB em MB`, `255 em hex`) e Enter copia; ou abra a janela com histórico. |
 | Gerenciar plugins | — | Loja de plugins oficiais, instalados e instalação local. |
 
 Plugins oficiais na Loja:
@@ -42,6 +44,8 @@ Plugins oficiais na Loja:
 | Codificar / decodificar | Base64, URL, HTML, hex, `\u` escape. |
 | JSON | Formata, valida (linha e coluna do erro), minifica e consulta por caminho. |
 | Data e hora | Timestamp ⇄ data, fusos, contas como `agora + 3h`. |
+| Contar texto | Caracteres, palavras, linhas, frases, bytes, tempo de leitura e de fala. |
+| Maiúsculas e formatos | camelCase, PascalCase, snake_case, kebab-case, CONSTANTE, Título, slug… |
 
 Fechar uma ferramenta libera tudo o que ela usava (memória, servidor, capturas).
 

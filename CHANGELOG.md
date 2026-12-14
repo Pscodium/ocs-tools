@@ -4,6 +4,13 @@ Todas as mudanças relevantes do OCS Tools. Formato baseado em [Keep a Changelog
 
 ## [Não lançado]
 
+### Adicionado
+- **Calculadora** direto na paleta: digite uma conta na busca (`2*(3+4)`, `200 + 10%`, `24px em rem`, `1.5 GB em MB`, `255 em hex`) e Enter copia o resultado. Também abre numa janela com histórico.
+- **Nota rápida** (`Ctrl+Alt+N`): um post-it que fica por cima das outras janelas e salva sozinho enquanto você digita.
+- Plugin oficial **Contar texto**: caracteres, palavras, linhas, frases, bytes e tempo de leitura e de fala do texto copiado.
+- Plugin oficial **Maiúsculas e formatos**: converte para camelCase, PascalCase, snake_case, kebab-case, CONSTANTE, Título, frase, slug e outros; clique copia.
+- Plugins podem fixar a própria janela por cima das outras (`win.setAlwaysOnTop`).
+
 ## [0.11.0] — 2026-12-13
 
 ### Adicionado
