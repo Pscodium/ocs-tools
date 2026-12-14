@@ -33,6 +33,25 @@ const LIGHT_BACKGROUND: Color = Color(0xf7, 0xf7, 0xf8, 0xff);
 /// Alvo do `--open` que abre a paleta com a dica de boas-vindas.
 const WELCOME: &str = "welcome";
 
+/// Toda janela nasce aqui. Na build `e2e`, repassa `WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS`
+/// (onde o msedgedriver põe `--remote-debugging-port`): os args padrão do wry
+/// substituem a variável, e sem isso o driver não conecta em máquina limpa (CI).
+fn new_window<'a>(
+    app: &'a AppHandle,
+    label: impl Into<String>,
+    url: WebviewUrl,
+) -> WebviewWindowBuilder<'a, tauri::Wry, AppHandle> {
+    let builder = WebviewWindowBuilder::new(app, label, url);
+    #[cfg(feature = "e2e")]
+    let builder = match std::env::var("WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS") {
+        Ok(extra) if !extra.is_empty() => builder.additional_browser_args(&format!(
+            "--disable-features=msWebOOUI,msPdfOOUI,msSmartScreenProtection {extra}"
+        )),
+        _ => builder,
+    };
+    builder
+}
+
 /// Tema forçado (`None` = segue o Windows) e a cor de fundo correspondente.
 /// O tema vale para a moldura e para o `prefers-color-scheme` do WebView2.
 fn theme(app: &AppHandle) -> (Option<tauri::Theme>, Color) {
@@ -140,28 +159,27 @@ fn open_palette_with(app: &AppHandle, welcome: bool) {
     } else {
         String::new()
     };
-    let built =
-        WebviewWindowBuilder::new(app, PALETTE, WebviewUrl::App("palette/index.html".into()))
-            .title("OCS Tools")
-            .inner_size(640.0, 400.0)
-            .resizable(false)
-            .decorations(false)
-            .always_on_top(true)
-            .skip_taskbar(true)
-            .center()
-            .theme(forced_theme)
-            .background_color(background)
-            .initialization_script(&welcome_script)
-            .on_page_load(move |window, payload| {
-                if payload.event() == PageLoadEvent::Started {
-                    perf::mark(window.app_handle(), PALETTE, "page-started");
-                }
-                if payload.event() == PageLoadEvent::Finished {
-                    let _ = window.set_focus();
-                    perf::finish(window.app_handle(), PALETTE);
-                }
-            })
-            .build();
+    let built = new_window(app, PALETTE, WebviewUrl::App("palette/index.html".into()))
+        .title("OCS Tools")
+        .inner_size(640.0, 400.0)
+        .resizable(false)
+        .decorations(false)
+        .always_on_top(true)
+        .skip_taskbar(true)
+        .center()
+        .theme(forced_theme)
+        .background_color(background)
+        .initialization_script(&welcome_script)
+        .on_page_load(move |window, payload| {
+            if payload.event() == PageLoadEvent::Started {
+                perf::mark(window.app_handle(), PALETTE, "page-started");
+            }
+            if payload.event() == PageLoadEvent::Finished {
+                let _ = window.set_focus();
+                perf::finish(window.app_handle(), PALETTE);
+            }
+        })
+        .build();
 
     match built {
         Ok(window) => {
@@ -257,7 +275,7 @@ fn run_hidden(app: &AppHandle, tool: &Tool, cmd: &CommandSpec) -> Result<(), Str
     if app.get_webview_window(&label).is_some() {
         return Ok(());
     }
-    let window = WebviewWindowBuilder::new(app, &label, tool_url(tool, cmd)?)
+    let window = new_window(app, &label, tool_url(tool, cmd)?)
         .title(&tool.manifest.name)
         .theme(theme(app).0)
         .visible(false)
@@ -296,7 +314,7 @@ pub fn open_tool(app: &AppHandle, tool: &Tool, cmd: &CommandSpec) -> Result<(), 
     let url = tool_url(tool, cmd)?;
 
     let (forced_theme, background) = theme(app);
-    let mut builder = WebviewWindowBuilder::new(app, &label, url)
+    let mut builder = new_window(app, &label, url)
         .title(&tool.manifest.name)
         .theme(forced_theme)
         .inner_size(size.width, size.height)
@@ -359,7 +377,7 @@ fn hidden_popup(
     transparent: bool,
 ) -> Result<WebviewWindow, String> {
     let (forced_theme, background) = theme(app);
-    let window = WebviewWindowBuilder::new(app, label, url)
+    let window = new_window(app, label, url)
         .title(title)
         .theme(forced_theme)
         .decorations(false)
