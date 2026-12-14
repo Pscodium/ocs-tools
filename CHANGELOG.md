@@ -4,6 +4,8 @@ Todas as mudanças relevantes do OCS Tools. Formato baseado em [Keep a Changelog
 
 ## [Não lançado]
 
+## [0.10.0] — 2026-12-13
+
 ### Adicionado
 - **Loja de plugins**: a janela de plugins abre na aba **Loja**, com os plugins oficiais gratuitos, busca e instalação com um clique (as permissões continuam sendo mostradas antes). Pacotes assinados e conferidos antes de instalar. A loja só é consultada com a janela aberta.
 - Aba **Instalados**: plugins com o selo Oficial ou Externo, e as ferramentas embutidas.
@@ -104,7 +106,8 @@ Primeira versão: a base do app em segundo plano, com atualização automática.
 - Opção "Iniciar com o Windows" no menu da bandeja (desligada por padrão).
 - Versão atual exibida no menu da bandeja.
 
-[Não lançado]: https://github.com/Pscodium/ocs-tools/compare/v0.9.0...HEAD
+[Não lançado]: https://github.com/Pscodium/ocs-tools/compare/v0.10.0...HEAD
+[0.10.0]: https://github.com/Pscodium/ocs-tools/compare/v0.9.0...v0.10.0
 [0.9.0]: https://github.com/Pscodium/ocs-tools/compare/v0.8.0...v0.9.0
 [0.8.0]: https://github.com/Pscodium/ocs-tools/compare/v0.7.0...v0.8.0
 [0.7.0]: https://github.com/Pscodium/ocs-tools/compare/v0.6.0...v0.7.0
