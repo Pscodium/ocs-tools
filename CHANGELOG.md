@@ -4,6 +4,8 @@ Todas as mudanças relevantes do OCS Tools. Formato baseado em [Keep a Changelog
 
 ## [Não lançado]
 
+## [0.12.0] — 2026-12-14
+
 ### Adicionado
 - **Calculadora** direto na paleta: digite uma conta na busca (`2*(3+4)`, `200 + 10%`, `24px em rem`, `1.5 GB em MB`, `255 em hex`) e Enter copia o resultado. Também abre numa janela com histórico.
 - **Nota rápida** (`Ctrl+Alt+N`): um post-it que fica por cima das outras janelas e salva sozinho enquanto você digita.
@@ -122,7 +124,8 @@ Primeira versão: a base do app em segundo plano, com atualização automática.
 - Opção "Iniciar com o Windows" no menu da bandeja (desligada por padrão).
 - Versão atual exibida no menu da bandeja.
 
-[Não lançado]: https://github.com/Pscodium/ocs-tools/compare/v0.11.0...HEAD
+[Não lançado]: https://github.com/Pscodium/ocs-tools/compare/v0.12.0...HEAD
+[0.12.0]: https://github.com/Pscodium/ocs-tools/compare/v0.11.0...v0.12.0
 [0.11.0]: https://github.com/Pscodium/ocs-tools/compare/v0.10.0...v0.11.0
 [0.10.0]: https://github.com/Pscodium/ocs-tools/compare/v0.9.0...v0.10.0
 [0.9.0]: https://github.com/Pscodium/ocs-tools/compare/v0.8.0...v0.9.0
