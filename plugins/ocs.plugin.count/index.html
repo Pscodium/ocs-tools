@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Contar texto</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <main>
+      <div class="grid" id="stats" data-testid="count-stats"></div>
+      <div class="pane">
+        <div class="row"><span class="muted grow">Texto</span><button id="paste">Colar</button><button id="clear">Limpar</button></div>
+        <textarea id="input" data-testid="count-input" spellcheck="false" autofocus></textarea>
+      </div>
+      <p id="top" class="muted" data-testid="count-top"></p>
+    </main>
+    <script type="module" src="main.js"></script>
+  </body>
+</html>

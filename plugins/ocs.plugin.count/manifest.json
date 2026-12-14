@@ -1,0 +1,11 @@
+{
+  "id": "ocs.plugin.count",
+  "name": "Contar texto",
+  "version": "1.0.0",
+  "minAppVersion": "0.10.0",
+  "description": "Conta caracteres, palavras, linhas, frases e bytes, com tempo de leitura e de fala. Abre com o texto copiado.",
+  "commands": [
+    { "id": "open", "title": "Contar caracteres e palavras", "mode": "view", "window": { "width": 560, "height": 480 } }
+  ],
+  "permissions": ["clipboard:read"]
+}

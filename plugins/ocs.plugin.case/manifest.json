@@ -1,0 +1,11 @@
+{
+  "id": "ocs.plugin.case",
+  "name": "Maiúsculas e formatos",
+  "version": "1.0.0",
+  "minAppVersion": "0.10.0",
+  "description": "Converte texto para camelCase, PascalCase, snake_case, kebab-case, CONSTANTE, Título, frase, slug, MAIÚSCULAS e minúsculas. Abre com o texto copiado.",
+  "commands": [
+    { "id": "open", "title": "Converter caixa: camelCase, snake_case, slug…", "mode": "view", "window": { "width": 560, "height": 560 } }
+  ],
+  "permissions": ["clipboard:read", "clipboard:write"]
+}

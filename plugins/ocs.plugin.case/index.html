@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Maiúsculas e formatos</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <main>
+      <div class="row"><span class="muted grow">Texto</span><button id="paste">Colar</button></div>
+      <textarea id="input" data-testid="case-input" spellcheck="false" autofocus></textarea>
+      <ul id="list" data-testid="case-list"></ul>
+      <p id="status" class="muted" data-testid="case-status">Clique numa linha (ou ↑↓ + Enter) para copiar.</p>
+    </main>
+    <script type="module" src="main.js"></script>
+  </body>
+</html>
