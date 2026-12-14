@@ -4,7 +4,7 @@ Banco de ideias para próximas ferramentas (nativas ou plugins). Nada aqui está
 
 Todas as ideias seguem os princípios do `CLAUDE.md`: **custo zero em idle**, tudo lazy e nada de polling. Cada item responde à pergunta "custa algo quando não está em uso?".
 
-Feitas: **ocs-ocr** e **ocs-receive** (nativas), **ocs-img** e **ocs-blur** (plugins oficiais, na Loja). ADR 0016.
+Feitas: **ocs-ocr** e **ocs-receive** (nativas); **ocs-img**, **ocs-blur**, **ocs-snap**, **ocs-encode**, **ocs-uuid**, **ocs-json** e **ocs-time** (plugins oficiais, na Loja).
 
 Legenda:
 - **Tipo (sugestão):** 🔌 cabe como plugin oficial (só Core API, vai para a Loja) · 🦀 precisa de backend Rust nativo. A decisão final é sempre do usuário (skill `nova-ferramenta`).
@@ -18,7 +18,7 @@ Legenda:
 | Ferramenta | O que faz | Tipo | Dif. | Reuso |
 |---|---|---|---|---|
 | **ocs-ocr** ✅ nativa | Seleciona área → extrai texto e copia. Usa `Windows.Media.Ocr` (já vem no Windows, sem modelo embutido) | 🦀 | 🟡 | region-select, captura GDI |
-| **ocs-snap** | Captura área/janela/tela → copia, salva ou abre anotação rápida (seta, retângulo, blur, texto) | 🦀 | 🟡 | region-select, pin |
+| **ocs-snap** ✅ plugin oficial | Captura área/janela/tela → copia, salva ou abre anotação rápida (seta, retângulo, blur, texto) | 🦀 | 🟡 | region-select, pin |
 | **ocs-qr-read** | Seleciona área com QR code na tela → decodifica e copia o texto/URL | 🦀 | 🟡 | region-select |
 | **ocs-contrast** | Pega duas cores (texto/fundo) e mostra razão de contraste WCAG (AA/AAA) | 🔌 | 🟢 | pick |
 | **ocs-palette** | Seleciona área → extrai as N cores dominantes (k-means simples) | 🦀 | 🟡 | region-select |
@@ -31,12 +31,12 @@ Legenda:
 
 | Ferramenta | O que faz | Tipo | Dif. | Reuso |
 |---|---|---|---|---|
-| **ocs-json** | Cola JSON → formata, valida, minifica, consulta por caminho (`a.b[0]`) | 🔌 | 🟢 | — |
+| **ocs-json** ✅ plugin oficial | Cola JSON → formata, valida, minifica, consulta por caminho (`a.b[0]`) | 🔌 | 🟢 | — |
 | **ocs-jwt** | Decodifica JWT (header/payload/expiração legível). Nunca envia nada pra fora | 🔌 | 🟢 | — |
-| **ocs-encode** | Base64, URL encode, HTML entities, hex, ida e volta | 🔌 | 🟢 | — |
+| **ocs-encode** ✅ plugin oficial | Base64, URL encode, HTML entities, hex, ida e volta | 🔌 | 🟢 | — |
 | **ocs-hash** | Hash de texto ou arquivo arrastado (MD5, SHA-1, SHA-256); compara com hash esperado | 🦀 | 🟢 | drop |
-| **ocs-uuid** | Gera UUID v4/v7, ULID, nanoid; copia direto (comando no-view) | 🔌 | 🟢 | plugin de exemplo |
-| **ocs-time** | Timestamp Unix ⇄ data, fusos horários, "daqui a 3h em UTC" | 🔌 | 🟢 | — |
+| **ocs-uuid** ✅ plugin oficial | Gera UUID v4/v7, ULID, nanoid; copia direto (comando no-view) | 🔌 | 🟢 | plugin de exemplo |
+| **ocs-time** ✅ plugin oficial | Timestamp Unix ⇄ data, fusos horários, "daqui a 3h em UTC" | 🔌 | 🟢 | — |
 | **ocs-regex** | Testa regex com destaque dos matches e grupos | 🔌 | 🟢 | — |
 | **ocs-diff** | Cola dois textos → diff lado a lado | 🔌 | 🟡 | — |
 | **ocs-cron** | Explica expressão cron em português e mostra próximas execuções | 🔌 | 🟢 | — |
@@ -92,10 +92,10 @@ Legenda:
 Mais valor com menos risco, reaproveitando o que já existe:
 
 1. ~~**ocs-ocr**~~ ✅ alto uso diário, reusa region-select, OCR nativo do Windows sem dependência pesada.
-2. **ocs-json / ocs-jwt / ocs-encode / ocs-uuid**: bons candidatos a **plugins** de exemplo, provando que a Core API basta.
+2. ~~**ocs-json / ocs-encode / ocs-uuid**~~ ✅ (falta **ocs-jwt**): bons candidatos a **plugins** de exemplo, provando que a Core API basta.
 3. ~~**ocs-receive**~~ ✅ fecha o ciclo do share com pouco código novo.
 4. **ocs-lock**: problema real no Windows, mesma família do ports.
-5. **ocs-snap**: completa o trio pick/pin/ruler.
+5. ~~**ocs-snap**~~ ✅ completa o trio pick/pin/ruler.
 
 ## Ideias descartadas de cara (ferem os princípios)
 

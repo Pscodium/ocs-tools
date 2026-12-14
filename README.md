@@ -31,7 +31,17 @@ O app se atualiza sozinho: ele procura versão nova cerca de 30 segundos depois 
 | Prateleira de arquivos | — | Janela flutuante: arraste arquivos para dentro e, depois, de dentro para outra pasta, o Teams ou o navegador. |
 | Gerenciar plugins | — | Loja de plugins oficiais, instalados e instalação local. |
 
-Plugins oficiais na Loja: **Imagens** (redimensiona, converte para PNG/JPEG/WebP, comprime e remove EXIF) e **Print com desfoque** (seleciona uma área, esconde dados com desfoque ou pixelização e copia a imagem).
+Plugins oficiais na Loja:
+
+| Plugin | O que faz |
+|---|---|
+| Captura com anotação (`Ctrl+Alt+S`) | Área ou tela inteira; seta, retângulo, caneta, marca-texto, texto e desfoque; copia ou salva PNG. |
+| Print com desfoque | Seleciona uma área, esconde dados com desfoque ou pixelização e copia a imagem. |
+| Imagens | Redimensiona, converte para PNG/JPEG/WebP, comprime e remove EXIF. |
+| Gerador de ids | UUID v4/v7, ULID, nanoid; atalho opcional que gera e copia. |
+| Codificar / decodificar | Base64, URL, HTML, hex, `\u` escape. |
+| JSON | Formata, valida (linha e coluna do erro), minifica e consulta por caminho. |
+| Data e hora | Timestamp ⇄ data, fusos, contas como `agora + 3h`. |
 
 Fechar uma ferramenta libera tudo o que ela usava (memória, servidor, capturas).
 

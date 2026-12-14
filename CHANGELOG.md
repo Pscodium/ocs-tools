@@ -4,6 +4,13 @@ Todas as mudanças relevantes do OCS Tools. Formato baseado em [Keep a Changelog
 
 ## [Não lançado]
 
+### Adicionado
+- Plugin oficial **Captura com anotação** (`Ctrl+Alt+S`): captura uma área ou a tela inteira (Enter), anota com seta, retângulo, caneta, marca-texto, texto e desfoque, e copia ou salva em PNG.
+- Plugin oficial **Gerador de ids**: UUID v4 e v7, ULID e nanoid, um ou em lote. Tem um comando que gera e copia direto, com atalho opcional.
+- Plugin oficial **Codificar / decodificar**: Base64, Base64 URL, URL, HTML, hex e `\u` escape, nos dois sentidos, com palpite do formato ao colar.
+- Plugin oficial **JSON**: formata, minifica, ordena chaves, aponta o erro por linha e coluna e consulta por caminho (`users[*].name`). Tem um comando que formata o JSON do clipboard no lugar.
+- Plugin oficial **Data e hora**: timestamp Unix ⇄ data, vários fusos, contas como `agora + 3h` e um comando que copia o timestamp atual.
+
 ## [0.10.0] — 2026-12-13
 
 ### Adicionado
