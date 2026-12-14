@@ -4,6 +4,8 @@ Todas as mudanças relevantes do OCS Tools. Formato baseado em [Keep a Changelog
 
 ## [Não lançado]
 
+## [0.11.0] — 2026-12-13
+
 ### Adicionado
 - Plugin oficial **Captura com anotação** (`Ctrl+Alt+S`): captura uma área ou a tela inteira (Enter), anota com seta, retângulo, caneta, marca-texto, texto e desfoque, e copia ou salva em PNG.
 - Plugin oficial **Gerador de ids**: UUID v4 e v7, ULID e nanoid, um ou em lote. Tem um comando que gera e copia direto, com atalho opcional.
@@ -113,7 +115,8 @@ Primeira versão: a base do app em segundo plano, com atualização automática.
 - Opção "Iniciar com o Windows" no menu da bandeja (desligada por padrão).
 - Versão atual exibida no menu da bandeja.
 
-[Não lançado]: https://github.com/Pscodium/ocs-tools/compare/v0.10.0...HEAD
+[Não lançado]: https://github.com/Pscodium/ocs-tools/compare/v0.11.0...HEAD
+[0.11.0]: https://github.com/Pscodium/ocs-tools/compare/v0.10.0...v0.11.0
 [0.10.0]: https://github.com/Pscodium/ocs-tools/compare/v0.9.0...v0.10.0
 [0.9.0]: https://github.com/Pscodium/ocs-tools/compare/v0.8.0...v0.9.0
 [0.8.0]: https://github.com/Pscodium/ocs-tools/compare/v0.7.0...v0.8.0
