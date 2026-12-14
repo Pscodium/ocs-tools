@@ -44,7 +44,7 @@ for (const name of existsSync(src) ? readdirSync(src).sort() : []) {
   const zip = join(out, file);
   // bsdtar (vem no Windows 10+) cria zip com -a pela extensão. Caminho fixo:
   // o tar do Git Bash é GNU e não faz zip.
-  execFileSync(TAR, ["-a", "-c", "-f", zip, "-C", dir, "."]);
+  execFileSync(TAR, ["-a", "-c", "-f", zip, "--exclude", "*.test.mjs", "-C", dir, "."]);
   plugins.push({
     id: m.id,
     name: m.name,
