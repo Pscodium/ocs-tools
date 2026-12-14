@@ -1,0 +1,15 @@
+{
+  "id": "dev.ocs.calc",
+  "name": "Calculadora",
+  "version": "1.0.0",
+  "description": "Contas e conversões (px↔rem, bytes, hex) direto na paleta ou em janela com histórico",
+  "commands": [
+    {
+      "id": "open",
+      "title": "Calculadora",
+      "mode": "view",
+      "window": { "width": 420, "height": 480 }
+    }
+  ],
+  "permissions": ["clipboard:write"]
+}

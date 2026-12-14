@@ -22,7 +22,7 @@ use crate::{
         screen::{Capture, Captures},
     },
     platform,
-    tools::{drop, pin::Pins, receive, share},
+    tools::{drop, note, pin::Pins, receive, share},
 };
 
 pub const PALETTE: &str = "palette";
@@ -315,7 +315,8 @@ pub fn open_tool(app: &AppHandle, tool: &Tool, cmd: &CommandSpec) -> Result<(), 
 
     let is_drop = tool.manifest.id == drop::TOOL_ID;
     // A prateleira flutua sobre os outros apps: é de lá que se arrasta.
-    if is_drop {
+    // A nota também: é um post-it, fica por cima até o usuário soltar o pino.
+    if is_drop || tool.manifest.id == note::TOOL_ID {
         let _ = window.set_always_on_top(true);
     }
     let handle = app.clone();

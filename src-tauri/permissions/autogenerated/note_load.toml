@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-note-load"
+description = "Enables the note_load command without any pre-configured scope."
+commands.allow = ["note_load"]
+
+[[permission]]
+identifier = "deny-note-load"
+description = "Denies the note_load command without any pre-configured scope."
+commands.deny = ["note_load"]

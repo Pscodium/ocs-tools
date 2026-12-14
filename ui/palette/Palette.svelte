@@ -1,5 +1,6 @@
 <script lang="ts">
   import { closeSelf, invoke } from "../shared/tauri";
+  import { evaluate } from "../shared/calc";
   import { search } from "./fuzzy";
   import { toAccelerator } from "./hotkey";
 
@@ -32,6 +33,10 @@
   });
 
   const results = $derived(search(entries, query));
+  /** ocs-calc: conta digitada na busca vira a primeira linha (Enter copia). */
+  const calc = $derived(evaluate(query));
+  const offset = $derived(calc ? 1 : 0);
+  const total = $derived(results.length + offset);
 
   /** Primeira execução: o backend injeta o atalho da paleta ("" = nenhum). */
   const welcome = (window as unknown as { __OCS_WELCOME__?: string }).__OCS_WELCOME__;
@@ -48,7 +53,7 @@
 
   // Mantém o item selecionado visível ao navegar com as setas.
   $effect(() => {
-    list?.children[selected]?.scrollIntoView({ block: "nearest" });
+    list?.children[selected - offset]?.scrollIntoView({ block: "nearest" });
   });
 
   function run(entry: Entry | undefined) {
@@ -56,6 +61,16 @@
     invoke("run_command", { toolId: entry.toolId, commandId: entry.commandId }).catch(
       (e) => (error = String(e)),
     );
+  }
+
+  async function copyCalc() {
+    if (!calc) return;
+    try {
+      await invoke("calc_copy", { text: calc.text });
+      closeSelf();
+    } catch (e) {
+      error = String(e);
+    }
   }
 
   function openEditor(entry: Entry, e: MouseEvent) {
@@ -100,15 +115,16 @@
         break;
       case "ArrowDown":
         e.preventDefault();
-        if (results.length) selected = (selected + 1) % results.length;
+        if (total) selected = (selected + 1) % total;
         break;
       case "ArrowUp":
         e.preventDefault();
-        if (results.length) selected = (selected - 1 + results.length) % results.length;
+        if (total) selected = (selected - 1 + total) % total;
         break;
       case "Enter":
         e.preventDefault();
-        run(results[selected]);
+        if (calc && selected === 0) copyCalc();
+        else run(results[selected - offset]);
         break;
     }
   }
@@ -134,15 +150,33 @@
     </p>
   {/if}
 
+  {#if calc}
+    <!-- svelte-ignore a11y_click_events_have_key_events -->
+    <div
+      class="calc"
+      class:selected={selected === 0}
+      role="option"
+      aria-selected={selected === 0}
+      tabindex="-1"
+      data-testid="palette-calc"
+      onmousemove={() => (selected = 0)}
+      onclick={copyCalc}
+    >
+      <span class="calc-value">= {calc.text}</span>
+      <span class="subtitle">Enter copia</span>
+    </div>
+  {/if}
+
   {#if error}
     <p class="message error" data-testid="palette-error">{error}</p>
-  {:else if results.length === 0}
+  {:else if results.length === 0 && !calc}
     <p class="message" data-testid="palette-empty">
       {entries.length ? "Nenhum resultado." : "Nenhuma ferramenta registrada."}
     </p>
   {:else}
     <ul bind:this={list} role="listbox">
-      {#each results as entry, i (entry.toolId + "/" + entry.commandId)}
+      {#each results as entry, j (entry.toolId + "/" + entry.commandId)}
+        {@const i = j + offset}
         <li
           role="option"
           aria-selected={i === selected}
@@ -221,6 +255,22 @@
     padding: 9px 12px;
     border-radius: 6px;
     cursor: default;
+  }
+  .calc {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin: 6px 6px 0;
+    padding: 9px 12px;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+  }
+  .calc.selected {
+    background: var(--selection);
+  }
+  .calc-value {
+    font: 1.05rem ui-monospace, "Cascadia Mono", monospace;
+    user-select: text;
   }
   li.selected {
     background: var(--selection);

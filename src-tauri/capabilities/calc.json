@@ -1,0 +1,7 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "tool-calc",
+  "description": "ocs-calc: a conta roda no JS; só copiar passa pelo backend (api::require).",
+  "windows": ["tool:dev_ocs_calc"],
+  "permissions": ["core:window:allow-close", "allow-clipboard-write-text"]
+}

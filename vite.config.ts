@@ -24,6 +24,8 @@ export default defineConfig({
         share: resolve(import.meta.dirname, "ui/tools/share/index.html"),
         drop: resolve(import.meta.dirname, "ui/tools/drop/index.html"),
         ocr: resolve(import.meta.dirname, "ui/tools/ocr/index.html"),
+        note: resolve(import.meta.dirname, "ui/tools/note/index.html"),
+        calc: resolve(import.meta.dirname, "ui/tools/calc/index.html"),
         ruler: resolve(import.meta.dirname, "ui/tools/ruler/index.html"),
         plugins: resolve(import.meta.dirname, "ui/tools/plugins/index.html"),
       },

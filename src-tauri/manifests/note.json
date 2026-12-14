@@ -1,0 +1,16 @@
+{
+  "id": "dev.ocs.note",
+  "name": "Nota rápida",
+  "version": "1.0.0",
+  "description": "Nota flutuante sempre por cima das janelas, salva sozinha em arquivo",
+  "commands": [
+    {
+      "id": "open",
+      "title": "Nota rápida",
+      "mode": "view",
+      "window": { "width": 340, "height": 360 }
+    }
+  ],
+  "hotkeys": [{ "command": "open", "default": "Ctrl+Alt+N" }],
+  "permissions": ["fs:write", "clipboard:write", "window"]
+}
