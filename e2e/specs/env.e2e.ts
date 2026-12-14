@@ -22,7 +22,8 @@ describe("env", () => {
   });
 
   it("quebra o PATH em linhas e copia um item", async () => {
-    await $('[data-testid="env-search"]').setValue("");
+    // setValue("") não dispara `input`: busca algo que mantém o PATH na lista.
+    await $('[data-testid="env-search"]').setValue("path");
     const path = row("path", "system");
     await path.$('[data-testid="env-toggle"]').click();
     const first = path.$('[data-testid="env-items"] button');

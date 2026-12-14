@@ -48,6 +48,10 @@
       "hash": "26ad200ada2993e9",
       "date": "2026-12-14"
     },
+    "plugin-diff": {
+      "hash": "2b89e66da9bbc15c",
+      "date": "2026-12-14"
+    },
     "plugin-encode": {
       "hash": "4706faab30cbdbbf",
       "date": "2026-12-14"
@@ -70,6 +74,10 @@
     },
     "plugin-snap": {
       "hash": "1be001f2e80c5a7a",
+      "date": "2026-12-14"
+    },
+    "plugin-textshare": {
+      "hash": "e7a5b7aaf81c327f",
       "date": "2026-12-14"
     },
     "plugin-time": {
@@ -125,6 +133,11 @@
       "hash": "286a0ef0955c16c2",
       "date": "2026-12-14"
     },
+    "ocs.plugin.diff": {
+      "version": "1.0.0",
+      "hash": "07538d2045d1ef5c",
+      "date": "2026-12-14"
+    },
     "ocs.plugin.encode": {
       "version": "1.0.0",
       "hash": "0476b7a562cef0d9",
@@ -148,6 +161,11 @@
     "ocs.plugin.snap": {
       "version": "1.0.0",
       "hash": "b402e98243d8b92c",
+      "date": "2026-12-14"
+    },
+    "ocs.plugin.textshare": {
+      "version": "1.0.0",
+      "hash": "92438fc8b91308d7",
       "date": "2026-12-14"
     },
     "ocs.plugin.time": {
