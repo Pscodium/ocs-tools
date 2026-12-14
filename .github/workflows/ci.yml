@@ -4,6 +4,7 @@ on:
   push:
     branches: [master]
   pull_request:
+  workflow_dispatch:
 
 jobs:
   check:
@@ -25,9 +26,61 @@ jobs:
           workspaces: src-tauri
 
       - run: pnpm install --frozen-lockfile
+      # Plugin oficial alterado sem bump de versão (ADR 0018).
+      - run: node scripts/affected.mjs --check
       - run: pnpm check
       - run: pnpm test:ui
       - run: pnpm build
       - run: cargo fmt --manifest-path src-tauri/Cargo.toml --check
       - run: cargo clippy --manifest-path src-tauri/Cargo.toml --all-targets -- -D warnings
       - run: cargo test --manifest-path src-tauri/Cargo.toml
+
+  # E2E só das specs pendentes (hash ≠ e2e/status.json). Roda fora do PC do usuário:
+  # ninguém mexe no mouse. O status.json resultante vira artefato; local:
+  # `node scripts/affected.mjs --pull-ci` importa e commita.
+  e2e:
+    needs: check
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Specs pendentes
+        id: affected
+        shell: bash
+        run: |
+          stale=$(node -p "JSON.parse(require('child_process').execFileSync('node',['scripts/affected.mjs','--json'])).stale.length")
+          echo "count=$stale" >> "$GITHUB_OUTPUT"
+          node scripts/affected.mjs || true
+
+      - uses: pnpm/action-setup@v6
+        if: steps.affected.outputs.count != '0'
+      - uses: actions/setup-node@v7
+        if: steps.affected.outputs.count != '0'
+        with:
+          node-version: lts/*
+          cache: pnpm
+      - uses: dtolnay/rust-toolchain@stable
+        if: steps.affected.outputs.count != '0'
+      - uses: Swatinem/rust-cache@v2
+        if: steps.affected.outputs.count != '0'
+        with:
+          workspaces: src-tauri
+          key: e2e
+
+      - name: Dependências e tauri-driver
+        if: steps.affected.outputs.count != '0'
+        shell: bash
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm -C e2e install --frozen-lockfile
+          command -v tauri-driver || cargo install tauri-driver --locked
+
+      - name: E2E
+        if: steps.affected.outputs.count != '0'
+        run: node scripts/affected.mjs --run --no-wait
+
+      - uses: actions/upload-artifact@v4
+        if: always() && steps.affected.outputs.count != '0'
+        with:
+          name: e2e-status
+          path: e2e/status.json

@@ -10,7 +10,9 @@
     "tauri": "tauri",
     "test:ui": "node --test ui/**/*.test.ts plugins/**/*.test.mjs",
     "build:isolated": "tauri build --debug --no-bundle --features e2e --config src-tauri/tauri.isolated.conf.json",
-    "e2e": "pnpm build:isolated && pnpm -C e2e test"
+    "e2e": "node scripts/affected.mjs --run",
+    "e2e:all": "node scripts/affected.mjs --run --all",
+    "e2e:status": "node scripts/affected.mjs"
   },
   "dependencies": {
     "@tauri-apps/api": "^2.13.0",

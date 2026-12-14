@@ -4,6 +4,9 @@
 //
 //   node scripts/build-plugins.mjs <tag>                 → dist-plugins/, URLs da release <tag>
 //   node scripts/build-plugins.mjs --src X --out Y       → sem tag (e2e: URLs fictícias, sem assinatura)
+//   --prev <catalog.json>                                 → plugin com mesma id+versão no catálogo anterior
+//                                                           reaproveita url/tamanho/assinatura (não zipa nem
+//                                                           assina de novo; o zip fica na release antiga). ADR 0018.
 import { execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
@@ -21,6 +24,12 @@ const base = tag
   : "https://example.invalid/store";
 const TAR =
   process.platform === "win32" ? join(process.env.SystemRoot ?? "C:\\Windows", "System32", "tar.exe") : "bsdtar";
+const prevFile = opt("--prev");
+const prev = new Map(
+  prevFile && existsSync(prevFile)
+    ? JSON.parse(readFileSync(prevFile, "utf8")).plugins.map((p) => [`${p.id}@${p.version}`, p])
+    : [],
+);
 const signing = Boolean(process.env.TAURI_SIGNING_PRIVATE_KEY);
 
 function sign(file) {
@@ -39,6 +48,23 @@ for (const name of existsSync(src) ? readdirSync(src).sort() : []) {
   const m = JSON.parse(readFileSync(join(dir, "manifest.json"), "utf8"));
   if (m.id !== name || !m.id.startsWith("ocs.plugin.")) {
     throw new Error(`${name}: id precisa ser igual à pasta e começar com ocs.plugin.`);
+  }
+  const reuse = prev.get(`${m.id}@${m.version}`);
+  if (reuse) {
+    plugins.push({
+      id: m.id,
+      name: m.name,
+      version: m.version,
+      description: m.description ?? "",
+      minAppVersion: m.minAppVersion ?? null,
+      permissions: m.permissions ?? [],
+      commands: (m.commands ?? []).map((c) => c.title),
+      url: reuse.url,
+      size: reuse.size,
+      signature: reuse.signature,
+    });
+    console.log(`  ${m.id} ${m.version} (mesma versão: reaproveitado)`);
+    continue;
   }
   const file = `${m.id}-${m.version}.zip`;
   const zip = join(out, file);

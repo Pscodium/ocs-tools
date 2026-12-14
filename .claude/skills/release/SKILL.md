@@ -46,8 +46,11 @@ cargo clippy --manifest-path src-tauri/Cargo.toml --all-targets -- -D warnings
 cargo test --manifest-path src-tauri/Cargo.toml
 pnpm check            # svelte-check / tsc
 pnpm build            # frontend
-pnpm e2e              # skill e2e — todos os specs
+node scripts/affected.mjs --check   # plugin mudou sem bump?
+node scripts/affected.mjs --pull-ci # importa o que o CI já validou
+pnpm e2e              # só specs pendentes (ADR 0018); avisar o usuário antes
 ```
+Specs que o e2e marcou verdes vão para `e2e/status.json` e entram no commit da release.
 Qualquer falha → parar, mostrar a saída, não seguir.
 
 ## 5. Build completa local
@@ -68,7 +71,7 @@ Adicionar a linha impressa na tabela de `docs/perf.md`. RAM idle > 25 MB ou CPU 
 
 ## 7. Commit e tag
 - Marcar a etapa no roadmap do `CLAUDE.md` com ✅ se a release fecha uma etapa.
-- Commit (skill `commit`, **sem co-author**): `chore(release): vX.Y.Z` com `package.json`, `Cargo.toml`, `Cargo.lock`, `tauri.conf.json`, `CHANGELOG.md`, `docs/perf.md`, `CLAUDE.md`.
+- Commit (skill `commit`, **sem co-author**): `chore(release): vX.Y.Z` com `package.json`, `Cargo.toml`, `Cargo.lock`, `tauri.conf.json`, `CHANGELOG.md`, `docs/perf.md`, `CLAUDE.md`, `e2e/status.json`.
 - Tag anotada: `git tag -a vX.Y.Z -m "OCS Tools vX.Y.Z"`.
 
 ## 8. Publicar (ação externa — confirmar antes)
@@ -88,5 +91,5 @@ Versão, link da release, tamanho do instalador, RAM/CPU idle medidos, resultado
 
 ## Nunca
 - Commitar chaves do updater (`*.key`) ou colocar a senha em arquivo.
-- Pular testes ou e2e "porque é só um patch".
+- Pular testes ou e2e "porque é só um patch". (Pular spec **sem pendência** pelo hash não é pular: é o ADR 0018.)
 - Reescrever/forçar tag já publicada; corrigir com nova versão patch.

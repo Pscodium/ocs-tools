@@ -39,11 +39,16 @@ Script na raiz: `pnpm e2e` → `pnpm build:isolated` (debug, `tauri.isolated.con
 
 Overlays (pick, ruler, região do pin) têm partes que o WebDriver não cobre bem (captura de tela, DPI, multi-monitor): automatizar o que der (abrir, Esc fecha, destruição) e manter o **checklist manual** em `docs/testing.md`.
 
+## Seletivo (ADR 0018)
+- `pnpm e2e:status`: quais specs estão pendentes e por quê. `pnpm e2e` roda **só** as pendentes (sem pendente, nem builda); `pnpm e2e:all` roda tudo.
+- Specs verdes ficam em `e2e/status.json` (commitar junto). Spec nova = entrada em `e2e/impact.json`.
+- **Antes de rodar local, avisar o usuário** (ele usa o PC): quais specs, quantas são de ponteiro, e esperar ok. Alternativa: deixar o job `e2e` do CI rodar e depois `node scripts/affected.mjs --pull-ci`.
+
 ## Passo a passo
 1. Ler `docs/testing.md` (cobertura atual) e o código da feature a testar.
 2. Garantir os requisitos acima; se faltar, implementar o mínimo.
 3. Escrever/atualizar `e2e/specs/<tool>.e2e.ts` usando os helpers. Testes independentes entre si (cada um abre e fecha o que usa).
-4. Rodar: `pnpm e2e` (ou `pnpm -C e2e test -- --spec specs/<tool>.e2e.ts` para um só). Se falhar, investigar a causa raiz — não aumentar timeout às cegas nem marcar `.skip` sem avisar.
+4. Rodar: `pnpm e2e` (só pendentes) ou `node scripts/affected.mjs --run --only <spec>`. Se falhar, investigar a causa raiz — não aumentar timeout às cegas nem marcar `.skip` sem avisar.
 5. Atualizar a tabela de cobertura e o checklist manual em `docs/testing.md`.
 6. Reportar: specs criados/alterados, resultado (passou/falhou com a saída), o que ficou manual.
 7. Sugerir commit `test(e2e): cobre <tool> ...` via skill `commit`.

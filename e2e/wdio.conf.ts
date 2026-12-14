@@ -1,4 +1,5 @@
 import { execFileSync, spawn, type ChildProcess } from "node:child_process";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { createConnection } from "node:net";
 import { homedir } from "node:os";
 import { basename, resolve } from "node:path";
@@ -15,48 +16,21 @@ let tauriDriver: ChildProcess | undefined;
 const STORE_DIR = resolve(import.meta.dirname, ".store");
 process.env.OCS_STORE_DIR = STORE_DIR;
 
-/** O que cada spec abre (`--open=<alvo>`). Uma sessão por spec. */
-const OPEN_BY_SPEC: Record<string, string> = {
-  palette: "palette",
-  "palette-tool": "palette",
-  welcome: "welcome",
-  ports: "dev.ocs.ports",
-  pick: "dev.ocs.pick",
-  pin: "dev.ocs.pin",
-  share: "dev.ocs.share",
-  drop: "dev.ocs.drop",
-  ruler: "dev.ocs.ruler",
-  plugins: "dev.ocs.plugins",
-  store: "dev.ocs.plugins",
-  "plugin-uuid": "dev.exemplo.uuid",
-  "plugin-img": "ocs.plugin.img",
-  "plugin-blur": "ocs.plugin.blur",
-  "plugin-snap": "ocs.plugin.snap",
-  "plugin-ids": "ocs.plugin.uuid/open",
-  "plugin-encode": "ocs.plugin.encode/open",
-  "plugin-json": "ocs.plugin.json/open",
-  "plugin-time": "ocs.plugin.time/open",
-  ocr: "dev.ocs.ocr",
-  receive: "dev.ocs.receive",
-  note: "dev.ocs.note",
-  calc: "dev.ocs.calc",
-  "palette-calc": "palette",
-  "plugin-count": "ocs.plugin.count/open",
-  "plugin-case": "ocs.plugin.case/open",
-};
+/** Registro das specs (alvo do `--open`, clipboard, impacto): e2e/impact.json (ADR 0018). */
+type SpecInfo = { open: string; clipboard?: string; pointer?: boolean; plugin?: string; paths?: string[] };
+const IMPACT: Record<string, SpecInfo> = JSON.parse(
+  readFileSync(resolve(import.meta.dirname, "impact.json"), "utf8"),
+).specs;
+const RESULTS = resolve(import.meta.dirname, "logs/results");
+const specName = (specs: string[]) => basename(specs[0] ?? "").replace(/\.e2e\.ts$/, "");
 
-/** Clipboard antes da janela abrir (plugins que leem o clipboard ao abrir). */
-const CLIPBOARD_BY_SPEC: Record<string, string> = {
-  "plugin-json": '{"b":1,"users":[{"name":"Ana"},{"name":"Bia"}]}',
-  "plugin-time": "texto qualquer",
-  "plugin-count": "Olá mundo. Olá de novo!",
-  "plugin-case": "user id value",
-};
+/** `E2E_SPECS=a,b` (vindo de scripts/affected.mjs) roda só essas; sem ele, todas. */
+const SELECTED = process.env.E2E_SPECS?.split(",").filter(Boolean);
 
 function openTarget(specs: string[]): string {
-  const name = basename(specs[0] ?? "").replace(/\.e2e\.ts$/, "");
-  const target = OPEN_BY_SPEC[name];
-  if (!target) throw new Error(`spec '${name}' sem alvo em OPEN_BY_SPEC (wdio.conf.ts)`);
+  const name = specName(specs);
+  const target = IMPACT[name]?.open;
+  if (!target) throw new Error(`spec '${name}' sem entrada em e2e/impact.json`);
   return target;
 }
 
@@ -81,7 +55,7 @@ function waitForPort(port: number, timeoutMs = 10_000): Promise<void> {
 
 export const config: WebdriverIO.Config = {
   runner: "local",
-  specs: ["./specs/**/*.e2e.ts"],
+  specs: SELECTED ? SELECTED.map((n) => `./specs/${n}.e2e.ts`) : ["./specs/**/*.e2e.ts"],
   maxInstances: 1,
   hostname: "127.0.0.1",
   port: PORT,
@@ -113,7 +87,7 @@ export const config: WebdriverIO.Config = {
     options.args = [`--open=${openTarget(specs)}`];
     killApp();
     // O app lê os plugins no start: o spec do plugin precisa dele já na pasta.
-    const clip = CLIPBOARD_BY_SPEC[basename(specs[0] ?? "").replace(/\.e2e\.ts$/, "")];
+    const clip = IMPACT[specName(specs)]?.clipboard;
     if (clip !== undefined) setClipboardText(clip);
     if (basename(specs[0] ?? "").startsWith("plugin-")) {
       installExamplePlugin();
@@ -125,6 +99,13 @@ export const config: WebdriverIO.Config = {
       stdio: ["ignore", "inherit", "inherit"],
     });
     await waitForPort(PORT);
+  },
+
+  // Resultado por spec: scripts/affected.mjs grava as verdes em e2e/status.json.
+  after: (result: number, _caps: unknown, specs: string[]) => {
+    mkdirSync(RESULTS, { recursive: true });
+    const spec = specName(specs);
+    writeFileSync(resolve(RESULTS, `${spec}.json`), JSON.stringify({ spec, failures: result }));
   },
 
   afterSession: () => {

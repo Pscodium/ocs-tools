@@ -19,4 +19,5 @@ Regra: **nunca decidir sozinho.** A pergunta é obrigatória, mesmo que `docs/id
    - **Nativa:** backend em `src-tauri/src/tools/<nome>/`, UI em `ui/tools/<nome>/`, registrar no registry com o mesmo contrato de manifest (ADR 0003).
 4. Responder a pergunta do CLAUDE.md: "custa algo quando não está em uso?". Se sim, redesenhar antes de codar.
 5. Se a escolha fugir da recomendação ou exigir permissão nova, registrar ADR (skill `decision`).
-6. Ao terminar: atualizar `docs/ideias.md` (marcar ✅ e o tipo escolhido), `CHANGELOG.md`, `docs/perf.md`, e rodar a skill `e2e`.
+6. Registrar a spec em `e2e/impact.json` (`open`, `paths` só da ferramenta, `pointer` se usar mouse/overlay, `plugin` se for plugin oficial). Caminho compartilhado não entra em `paths` (fica global).
+7. Ao terminar: atualizar `docs/ideias.md` (marcar ✅ e o tipo escolhido), `CHANGELOG.md`, `docs/perf.md`, e rodar a skill `e2e`.

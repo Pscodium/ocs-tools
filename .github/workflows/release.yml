@@ -48,9 +48,22 @@ jobs:
             echo 'CHANGELOG_EOF'
           } >> "$GITHUB_OUTPUT"
 
+      # O ci.yml já testou este commit no push para master: não repetir (ADR 0018).
+      - name: CI verde neste commit?
+        id: ci
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          ok=$(gh run list --workflow ci.yml --commit "$GITHUB_SHA" --status success --limit 1 --json databaseId -q 'length')
+          echo "green=$([ "$ok" = "1" ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
+          echo "ci.yml verde neste commit: $ok"
+
       - name: Testes
+        if: steps.ci.outputs.green != 'true'
         shell: bash # bash -e: para no primeiro comando que falhar (pwsh só olha o último)
         run: |
+          node scripts/affected.mjs --check
           pnpm check
           pnpm test:ui
           pnpm build
@@ -81,6 +94,8 @@ jobs:
         run: node scripts/fix-updater-urls.mjs ${{ github.ref_name }}
 
       # Loja (ADR 0015): zips + catalog.json assinados com a chave do updater.
+      # Só plugins com versão nova são zipados/assinados/enviados; os outros
+      # continuam apontando para o zip da release em que saíram (ADR 0018).
       - name: Catálogo de plugins oficiais
         shell: bash
         env:
@@ -88,5 +103,7 @@ jobs:
           TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
           TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
         run: |
-          node scripts/build-plugins.mjs "${GITHUB_REF_NAME}"
+          prev=$(gh release list --exclude-drafts --limit 1 --json tagName -q '.[0].tagName')
+          if [ -n "$prev" ]; then gh release download "$prev" -p catalog.json -D prev-catalog || true; fi
+          node scripts/build-plugins.mjs "${GITHUB_REF_NAME}" --prev prev-catalog/catalog.json
           gh release upload "${GITHUB_REF_NAME}" dist-plugins/* --clobber

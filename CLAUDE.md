@@ -188,4 +188,5 @@ Cada etapa termina com medição em `docs/perf.md` e um commit/tag.
 - Ao terminar uma etapa: atualizar o roadmap acima (marcar ✅), `docs/perf.md` e o `CHANGELOG.md`.
 - **Commits:** formato `tipo(modulo): resumo` em português, **sem `Co-Authored-By` nem qualquer atribuição ao Claude** (skill `commit`).
 - **Memória do projeto:** grandes decisões viram ADR em `docs/decisions/` (skill `decision`). Ler os ADRs antes de contradizê-los. Mapa da pasta em `docs/README.md`.
-- **Skills do projeto** (`.claude/skills/`): `commit`, `decision`, `e2e`, `release`, `nova-ferramenta` (sempre pergunta nativa × plugin).
+- **Skills do projeto** (`.claude/skills/`): `commit`, `decision`, `e2e`, `release`, `nova-ferramenta` (sempre pergunta nativa × plugin), `plugin-versao` (bump obrigatório ao mexer em plugin oficial).
+- **E2E seletivo (ADR 0018):** `pnpm e2e` roda só as specs pendentes por hash (`e2e/impact.json`, `e2e/status.json`). Avisar o usuário antes de rodar e2e local (mouse quebra specs de ponteiro).

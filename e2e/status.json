@@ -1,0 +1,155 @@
+{
+  "specs": {
+    "calc": {
+      "hash": "f56c55e0c39af96f",
+      "date": "2026-12-14"
+    },
+    "drop": {
+      "hash": "48200811ab4baabf",
+      "date": "2026-12-14"
+    },
+    "note": {
+      "hash": "7d35af2d156b5b4a",
+      "date": "2026-12-14"
+    },
+    "ocr": {
+      "hash": "ff44d6bccfaf422f",
+      "date": "2026-12-14"
+    },
+    "palette": {
+      "hash": "316eec52df75f726",
+      "date": "2026-12-14"
+    },
+    "palette-calc": {
+      "hash": "3ee6d94fc90a9f6e",
+      "date": "2026-12-14"
+    },
+    "palette-tool": {
+      "hash": "f6a3912f1b3d42d3",
+      "date": "2026-12-14"
+    },
+    "pick": {
+      "hash": "8b3607038b13266e",
+      "date": "2026-12-14"
+    },
+    "pin": {
+      "hash": "41e6bf97598162f8",
+      "date": "2026-12-14"
+    },
+    "plugin-blur": {
+      "hash": "613ad7be880a4c37",
+      "date": "2026-12-14"
+    },
+    "plugin-case": {
+      "hash": "4d2a63c54bf2a213",
+      "date": "2026-12-14"
+    },
+    "plugin-count": {
+      "hash": "7e5816c9ed0db2d6",
+      "date": "2026-12-14"
+    },
+    "plugin-encode": {
+      "hash": "18654a8e7e103bfe",
+      "date": "2026-12-14"
+    },
+    "plugin-ids": {
+      "hash": "2e4f0dc4f308ea64",
+      "date": "2026-12-14"
+    },
+    "plugin-img": {
+      "hash": "d99bdff0212b5e8b",
+      "date": "2026-12-14"
+    },
+    "plugin-json": {
+      "hash": "2604c4d21e740ea1",
+      "date": "2026-12-14"
+    },
+    "plugin-snap": {
+      "hash": "01fb7986633d8ab2",
+      "date": "2026-12-14"
+    },
+    "plugin-time": {
+      "hash": "ff69c1588432111c",
+      "date": "2026-12-14"
+    },
+    "plugin-uuid": {
+      "hash": "0bde73ae5c8315e4",
+      "date": "2026-12-14"
+    },
+    "plugins": {
+      "hash": "a04861eb32524078",
+      "date": "2026-12-14"
+    },
+    "ports": {
+      "hash": "13383fb963bf5211",
+      "date": "2026-12-14"
+    },
+    "receive": {
+      "hash": "d1b4ef52135dde13",
+      "date": "2026-12-14"
+    },
+    "ruler": {
+      "hash": "a51000367fc46570",
+      "date": "2026-12-14"
+    },
+    "share": {
+      "hash": "c5be4c49fb29694b",
+      "date": "2026-12-14"
+    },
+    "store": {
+      "hash": "fdcbabf079ad9a0c",
+      "date": "2026-12-14"
+    },
+    "welcome": {
+      "hash": "3aeae6d359fcbb31",
+      "date": "2026-12-14"
+    }
+  },
+  "plugins": {
+    "ocs.plugin.blur": {
+      "version": "1.0.0",
+      "hash": "11470a43884e68e0",
+      "date": "2026-12-14"
+    },
+    "ocs.plugin.case": {
+      "version": "1.0.0",
+      "hash": "db72fddefc656c71",
+      "date": "2026-12-14"
+    },
+    "ocs.plugin.count": {
+      "version": "1.0.0",
+      "hash": "286a0ef0955c16c2",
+      "date": "2026-12-14"
+    },
+    "ocs.plugin.encode": {
+      "version": "1.0.0",
+      "hash": "0476b7a562cef0d9",
+      "date": "2026-12-14"
+    },
+    "ocs.plugin.img": {
+      "version": "1.0.0",
+      "hash": "457279a9169c121a",
+      "date": "2026-12-14"
+    },
+    "ocs.plugin.json": {
+      "version": "1.0.0",
+      "hash": "e072aaf30ed2e8f9",
+      "date": "2026-12-14"
+    },
+    "ocs.plugin.snap": {
+      "version": "1.0.0",
+      "hash": "b402e98243d8b92c",
+      "date": "2026-12-14"
+    },
+    "ocs.plugin.time": {
+      "version": "1.0.0",
+      "hash": "1c73ad2b208cea1b",
+      "date": "2026-12-14"
+    },
+    "ocs.plugin.uuid": {
+      "version": "1.0.0",
+      "hash": "ff9a2515607c5ca9",
+      "date": "2026-12-14"
+    }
+  }
+}

@@ -10,6 +10,17 @@
 
 Procedimento de e2e: skill `e2e` (`.claude/skills/e2e/SKILL.md`).
 
+## Seletivo (ADR 0018)
+| Comando | Faz |
+|---|---|
+| `pnpm e2e:status` | lista specs pendentes (hash ≠ `e2e/status.json`) e falha se plugin mudou sem bump |
+| `pnpm e2e` | build isolada + só as pendentes; ponteiro por último com contagem; grava as verdes |
+| `pnpm e2e:all` | todas |
+| `node scripts/affected.mjs --pull-ci` | importa as specs que o job `e2e` do CI validou |
+| `node scripts/plugin-bump.mjs <id> [patch\|minor\|major]` | bump de plugin oficial + unit dele |
+
+Dono de cada caminho: `e2e/impact.json`. Arquivo em `roots` sem dono = global (todas as specs).
+
 ## Setup e2e (Windows)
 1. `cargo install tauri-driver --locked`
 2. `pnpm -C e2e install`
