@@ -49,7 +49,7 @@ const under = (f, prefixes) => prefixes.some((p) => (p.endsWith("/") ? f.startsW
 // A versão do app muda a cada release (bump-version.mjs) e não muda comportamento:
 // nesses arquivos ela vira um marcador, senão toda release deixaria as specs pendentes.
 const APP_VERSION = JSON.parse(readFileSync(join(ROOT, "package.json"), "utf8")).version;
-const VERSIONED = new Set(["package.json", "src-tauri/Cargo.toml", "src-tauri/Cargo.lock", "src-tauri/tauri.conf.json"]);
+const VERSIONED = new Set(["package.json", "src-tauri/Cargo.toml", "src-tauri/Cargo.lock", "src-tauri/tauri.conf.json", "ui/sdk/package.json"]);
 
 const fileHash = new Map();
 function hashOf(f) {
