@@ -4,6 +4,9 @@ Todas as mudanças relevantes do OCS Tools. Formato baseado em [Keep a Changelog
 
 ## [Não lançado]
 
+### Corrigido
+- O aviso de atualização mostra as novidades como texto limpo, sem os símbolos de formatação (`###`, `-`, `**`).
+
 ## [0.13.0] — 2026-12-14
 
 ### Alterado

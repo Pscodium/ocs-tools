@@ -74,7 +74,9 @@ function hashList(list, extra = "") {
 }
 
 const owned = specNames.flatMap((n) => impact.specs[n].paths ?? []);
-const globalFiles = files.filter((f) => under(f, impact.roots) && !under(f, owned));
+const globalFiles = files.filter(
+  (f) => under(f, impact.roots) && !under(f, owned) && !under(f, impact.untested ?? []),
+);
 const globalHash = hashList(globalFiles);
 
 function pluginFiles(id) {

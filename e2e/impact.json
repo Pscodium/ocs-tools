@@ -23,6 +23,8 @@
     "e2e/pnpm-lock.yaml"
   ],
   "ignore": [".test.ts", ".test.mjs", ".md"],
+  "$untested": "Código que nenhuma spec exercita (cargo test cobre): não conta como global.",
+  "untested": ["src-tauri/src/core/updater.rs"],
   "specs": {
     "palette": { "open": "palette", "pointer": true, "paths": ["ui/palette/", "src-tauri/src/core/palette.rs", "src-tauri/capabilities/palette.json"] },
     "palette-tool": { "open": "palette", "pointer": true, "paths": ["ui/palette/", "src-tauri/src/core/palette.rs", "src-tauri/capabilities/palette.json", "ui/tools/ports/"] },

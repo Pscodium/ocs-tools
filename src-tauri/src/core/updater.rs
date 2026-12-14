@@ -79,7 +79,7 @@ async fn run(app: &AppHandle, manual: bool) -> Result<(), BoxError> {
     let notes = update
         .body
         .as_deref()
-        .map(truncate_notes)
+        .map(|body| truncate_notes(&plain_notes(body)))
         .unwrap_or_default();
     let accepted = app
         .dialog()
@@ -102,6 +102,55 @@ async fn run(app: &AppHandle, manual: bool) -> Result<(), BoxError> {
     app.restart();
 }
 
+/// O diálogo nativo é texto puro: o markdown do CHANGELOG vira texto legível
+/// (`### Alterado` → `Alterado:`, `- item` → `• item`, sem `**`, `` ` `` e links).
+fn plain_notes(markdown: &str) -> String {
+    markdown
+        .lines()
+        .map(|line| {
+            let line = line.trim_end();
+            let trimmed = line.trim_start();
+            if let Some(title) = trimmed.strip_prefix('#') {
+                format!("{}:", strip_inline(title.trim_start_matches('#').trim()))
+            } else if let Some(item) = trimmed
+                .strip_prefix("- ")
+                .or_else(|| trimmed.strip_prefix("* "))
+            {
+                let indent = &line[..line.len() - trimmed.len()];
+                format!("{indent}• {}", strip_inline(item))
+            } else {
+                strip_inline(line)
+            }
+        })
+        .collect::<Vec<_>>()
+        .join("\n")
+}
+
+/// Tira `**`, `__`, `` ` `` e troca `[texto](url)` por `texto`.
+fn strip_inline(text: &str) -> String {
+    let mut out = String::with_capacity(text.len());
+    let mut rest = text;
+    while let Some(start) = rest.find('[') {
+        let after = &rest[start + 1..];
+        match after
+            .find("](")
+            .and_then(|mid| after[mid + 2..].find(')').map(|end| (mid, mid + 2 + end)))
+        {
+            Some((mid, end)) => {
+                out.push_str(&rest[..start]);
+                out.push_str(&after[..mid]);
+                rest = &after[end + 1..];
+            }
+            None => {
+                out.push_str(&rest[..=start]);
+                rest = after;
+            }
+        }
+    }
+    out.push_str(rest);
+    out.replace("**", "").replace("__", "").replace('`', "")
+}
+
 fn truncate_notes(notes: &str) -> String {
     let notes = notes.trim();
     if notes.chars().count() <= MAX_NOTES_CHARS {
@@ -120,6 +169,15 @@ mod tests {
         assert_eq!(
             truncate_notes("  ### Corrigido\n- algo  "),
             "### Corrigido\n- algo"
+        );
+    }
+
+    #[test]
+    fn markdown_becomes_plain_text() {
+        let md = "### Alterado\n- Releases **mais leves**: `catalog.json` e [docs](https://x.y/z).\n  - sub\n\nTexto";
+        assert_eq!(
+            plain_notes(md),
+            "Alterado:\n• Releases mais leves: catalog.json e docs.\n  • sub\n\nTexto"
         );
     }
 
