@@ -4,6 +4,13 @@ Todas as mudanças relevantes do OCS Tools. Formato baseado em [Keep a Changelog
 
 ## [Não lançado]
 
+### Adicionado
+- **Variáveis de ambiente**: lista e busca as variáveis do usuário e do sistema, copia nome ou valor e abre o PATH (e outras listas) em linhas, destacando entradas repetidas.
+- Plugin oficial **JWT**: decodifica header e payload, mostra expiração e datas legíveis e avisa se o token expirou. Tudo local.
+- Plugin oficial **Comparar textos**: diff lado a lado com destaque das palavras trocadas; ignora maiúsculas ou espaços e copia o diff.
+- Plugin oficial **Texto para o celular**: mostra texto, link ou dados de Wi-Fi como QR code para abrir pela câmera, sem rede.
+- Plugins podem gerar QR code (`ocs.qr.svg`), sem permissão.
+
 ## [0.13.1] — 2026-12-14
 
 ### Corrigido

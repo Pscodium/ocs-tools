@@ -47,6 +47,10 @@ Cuidados aprendidos:
 | plugin uuid | `specs/plugin-uuid.e2e.ts` | ✅ `--open=dev.exemplo.uuid` (instalado no `beforeSession`) | ✅ origem `plugin.localhost`, gera e copia, `shell_open` sem permissão recusado, `ports_list` bloqueado, no-view por `--open=id/generate` | ✅ | ✅ |
 | drop | `specs/drop.e2e.ts` | ✅ `--open=dev.ocs.drop` | ✅ adiciona (comando só do build `e2e`) sem repetir nem aceitar inexistente, drag-out sem botão é cancelado sem travar, remove, limpa | ✅ | ✅ |
 | boas-vindas + tema | `specs/welcome.e2e.ts` | ✅ `--open=welcome` (settings com `theme: "light"`, `onboarded: false` no `beforeSession`, restaurado depois) | ✅ dica com o atalho (ou com a tray, se o app instalado ocupa o atalho), grava `onboarded`, `prefers-color-scheme` e `--bg` claros com o Windows escuro | — | ✅ |
+| env | `specs/env.e2e.ts` | ✅ `--open=dev.ocs.env` | ✅ lista usuário e sistema (windir expandido), busca, filtro por escopo, PATH em linhas, copia item | ✅ | CI |
+| plugin jwt | `specs/plugin-jwt.e2e.ts` | ✅ `--open=ocs.plugin.jwt/open` (Bearer no clipboard) | ✅ decodifica, válido/expirado, erro claro, copia payload | ✅ | CI |
+| plugin diff | `specs/plugin-diff.e2e.ts` | ✅ `--open=ocs.plugin.diff/open` | ✅ lado a lado, palavras marcadas, ignorar caixa, copia diff unificado | ✅ | CI |
+| plugin textshare | `specs/plugin-textshare.e2e.ts` | ✅ `--open=ocs.plugin.textshare/open` (link no clipboard) | ✅ QR pela Core API `qr.svg`, recusa > 2953 bytes, QR de Wi-Fi | ✅ | CI |
 
 ## Checklists manuais
 Preencher conforme as ferramentas forem criadas. Rodar antes de cada release que mexa na ferramenta.

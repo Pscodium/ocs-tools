@@ -32,17 +32,17 @@ Legenda:
 | Ferramenta | O que faz | Tipo | Dif. | Reuso |
 |---|---|---|---|---|
 | **ocs-json** ✅ plugin oficial | Cola JSON → formata, valida, minifica, consulta por caminho (`a.b[0]`) | 🔌 | 🟢 | — |
-| **ocs-jwt** | Decodifica JWT (header/payload/expiração legível). Nunca envia nada pra fora | 🔌 | 🟢 | — |
+| **ocs-jwt** ✅ plugin oficial | Decodifica JWT (header/payload/expiração legível). Nunca envia nada pra fora | 🔌 | 🟢 | — |
 | **ocs-encode** ✅ plugin oficial | Base64, URL encode, HTML entities, hex, ida e volta | 🔌 | 🟢 | — |
 | **ocs-hash** | Hash de texto ou arquivo arrastado (MD5, SHA-1, SHA-256); compara com hash esperado | 🦀 | 🟢 | drop |
 | **ocs-uuid** ✅ plugin oficial | Gera UUID v4/v7, ULID, nanoid; copia direto (comando no-view) | 🔌 | 🟢 | plugin de exemplo |
 | **ocs-time** ✅ plugin oficial | Timestamp Unix ⇄ data, fusos horários, "daqui a 3h em UTC" | 🔌 | 🟢 | — |
 | **ocs-regex** | Testa regex com destaque dos matches e grupos | 🔌 | 🟢 | — |
-| **ocs-diff** | Cola dois textos → diff lado a lado | 🔌 | 🟡 | — |
+| **ocs-diff** ✅ plugin oficial | Cola dois textos → diff lado a lado | 🔌 | 🟡 | — |
 | **ocs-cron** | Explica expressão cron em português e mostra próximas execuções | 🔌 | 🟢 | — |
 | **ocs-case** ✅ plugin oficial | Converte texto: camelCase, snake_case, kebab, UPPER, Title, slug | 🔌 | 🟢 | — |
 | **ocs-lorem** | Gera lorem ipsum, nomes, CPF/CNPJ válidos de teste, e-mails fake | 🔌 | 🟢 | — |
-| **ocs-env** | Lista/busca variáveis de ambiente do usuário e do sistema; copia valor; mostra PATH quebrado em linhas | 🦀 | 🟢 | — |
+| **ocs-env** ✅ nativa | Lista/busca variáveis de ambiente do usuário e do sistema; copia valor; mostra PATH quebrado em linhas | 🦀 | 🟢 | — |
 | **ocs-hosts** | Edita o arquivo `hosts` com toggle por linha (pede elevação só na hora de salvar) | 🦀 | 🟡 | — |
 | **ocs-http** | Cliente HTTP mínimo (método, headers, body) para testar endpoint rápido | 🔌 | 🟡 | — |
 
@@ -63,7 +63,7 @@ Legenda:
 | Ferramenta | O que faz | Tipo | Dif. | Reuso |
 |---|---|---|---|---|
 | **ocs-receive** ✅ nativa | Inverso do share: celular envia arquivo para o PC pela LAN via QR code | 🦀 | 🟡 | servidor `std::net` do share |
-| **ocs-text-share** | Compartilha texto/link (não arquivo) com o celular via QR, sem servidor se couber no QR | 🔌 | 🟢 | share |
+| **ocs-text-share** ✅ plugin oficial (`ocs.plugin.textshare`, QR pela Core API `qr.svg`) | Compartilha texto/link (não arquivo) com o celular via QR, sem servidor se couber no QR | 🔌 | 🟢 | share |
 | **ocs-rename** | Renomeação em lote com preview (find/replace, regex, numeração) | 🦀 | 🟡 | drop |
 | **ocs-path** | Arrasta arquivo → copia caminho em vários formatos (Windows, `/`, WSL, `file://`, escapado) | 🔌 | 🟢 | drop |
 
@@ -92,7 +92,7 @@ Legenda:
 Mais valor com menos risco, reaproveitando o que já existe:
 
 1. ~~**ocs-ocr**~~ ✅ alto uso diário, reusa region-select, OCR nativo do Windows sem dependência pesada.
-2. ~~**ocs-json / ocs-encode / ocs-uuid**~~ ✅ (falta **ocs-jwt**): bons candidatos a **plugins** de exemplo, provando que a Core API basta.
+2. ~~**ocs-json / ocs-encode / ocs-uuid / ocs-jwt**~~ ✅: bons candidatos a **plugins** de exemplo, provando que a Core API basta.
 3. ~~**ocs-receive**~~ ✅ fecha o ciclo do share com pouco código novo.
 4. **ocs-lock**: problema real no Windows, mesma família do ports.
 5. ~~**ocs-snap**~~ ✅ completa o trio pick/pin/ruler.
